@@ -41,6 +41,7 @@ INSTALLED_APPS = [
 	'import_export',
 	'crispy_forms',
 	'core',
+	'blog',
 ]
 
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
