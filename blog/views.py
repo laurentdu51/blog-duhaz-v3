@@ -15,14 +15,41 @@ from blog.models import *
 
 def blog_index(request, bcat):
 
-	template = loader.get_template('page.html')
+	print(bcat)
+
+	template = loader.get_template('listing.html')
 	page = gen_page_base()
 	page.p_adresse = reverse('blog_index')
-	page.p_titre = "Bienvenus"
+	page.p_titre = "Les articles du Blog"
 	page.p_contenu = ""
-	page.p_right = ""
+	page.p_right = "Retrouvez les tous les articles de mon blog"
 
-	page.blog_art = Blog.objects.filter( b_publier = True)[:15]
+	if bcat == "all":
+		page.blog_art = Blog.objects.filter( b_publier = True ).order_by( '-b_publdate' )[:15]
+		page.blog_cat = Cat_Blog.objects.all()[:15]
+	else :
+		page.blog_art = Blog.objects.filter( b_publier = True ).filter( b_cat__cb_titre_slgify = bcat ).order_by( '-b_publdate' )[:15]
+		page.blog_cat = Cat_Blog.objects.filter( cb_titre_slgify = bcat )[:15]
+
+	html = template.render({
+		'page': page,
+		'user': request.user,
+		}, request)
+		
+	return HttpResponse(html)
+
+def blog_play(request, bart):
+
+	template = loader.get_template('read.html')
+	page = gen_page_base()
+	page.p_adresse = reverse('blog_index')
+	page.blog_art = Blog.objects.filter( b_titre_slugify = bart)[:1]
+
+
+	for art in page.blog_art:
+		page.p_titre = art.b_titre
+		page.p_contenu = art.b_description
+		page.p_right = art.b_right
 
 	html = template.render({
 		'page': page,

@@ -6,5 +6,7 @@ from blog import views
 urlpatterns = [
 
 	path('', views.blog_index, {'bcat': "all",}, name='blog_index'),
-	#re_path(r'whois/(?P<dom>[a-zA-Z0-9_.,-]+)/$', views.t_ndd_whois, name='t_ndd_whois_with_dom'),
+	re_path(r'cat/(?P<bcat>[a-zA-Z0-9_.,-]+)$', views.blog_index, name='blog_cat'),
+	re_path(r'(?P<bart>[a-zA-Z0-9_.,-]+)$', views.blog_play, name='blog_play'),
+	re_path(r'(?P<bart>[a-zA-Z0-9_.,-]+)/$', views.blog_play, name='blog_play'),
 ]

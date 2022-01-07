@@ -31,11 +31,12 @@ class Blog(models.Model) : #Architecture pour le blog
 	b_contenu = models.TextField("Contenu", blank = True)
 	b_right = models.TextField("Contenu à droite", blank = True)
 	b_publier = models.BooleanField("Publié", default = False)
+	b_publdate = models.DateTimeField("Publié le", blank = True, null = True)
 
 	class Meta :
 		verbose_name = 'Gestion du Blog'
 		verbose_name_plural = 'Gestion du Blog'
-		ordering = ['b_titre_slugify']
+		ordering = ['-b_publdate']
 
 	def save(self, *args, **kwargs) :
 		self.b_titre_slugify = slugify(self.b_titre)

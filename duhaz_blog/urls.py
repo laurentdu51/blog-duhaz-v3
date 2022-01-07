@@ -13,8 +13,10 @@ urlpatterns = [
 
 	path('favicon.ico', RedirectView.as_view(url = '/static/favicon.ico')),
 
-	path('blog', include('blog.urls')),
+	path('blog/', include('blog.urls')),
 
+	
+	path('', RedirectView.as_view(url = 'blog/')),
 	path('' , core.index, name='core_index'),
 	# url generique
 	re_path(r'page/(?P<p_url>[a-zA-Z0-9_,-/]+)', core.page, name='core_page'),
