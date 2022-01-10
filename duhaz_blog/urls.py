@@ -13,6 +13,9 @@ urlpatterns = [
 
 	path('favicon.ico', RedirectView.as_view(url = '/static/favicon.ico')),
 
+	re_path(r'youtube/(?P<path>.*)$', RedirectView.as_view(url='https://feeds.duhaz.fr/flux/%(path)s')),
+	re_path(r'lecture_flux/(?P<path>.*)$', RedirectView.as_view(url='https://feeds.duhaz.fr/flux/lecture_flux/%(path)s')),
+
 	path('blog/', include('blog.urls')),
 
 	

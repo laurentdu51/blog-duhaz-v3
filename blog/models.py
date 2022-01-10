@@ -14,7 +14,7 @@ class Cat_Blog(models.Model) :
 		verbose_name_plural = 'Catégories'
 
 	def save(self, *args, **kwargs) :
-		self.cb_titre_slugify = slugify(self.cb_titre)
+		self.cb_titre_slgify = slugify(self.cb_titre)
 		super(Cat_Blog, self).save(*args, **kwargs)
 
 	def __unicode__(self):
@@ -26,7 +26,7 @@ class Blog(models.Model) : #Architecture pour le blog
 	b_titre = models.CharField("Titre", max_length = 128, unique = True)
 	b_titre_slugify = models.CharField("Titre Slugify", max_length = 128, blank = True, editable = False)
 	b_mots_clefs = models.CharField("Mots clefs", max_length = 512, blank = True)
-	b_cat = models.ManyToManyField(Cat_Blog)
+	b_cat = models.ManyToManyField(Cat_Blog, blank = True)
 	b_description = models.TextField("Description", blank = True)
 	b_contenu = models.TextField("Contenu", blank = True)
 	b_right = models.TextField("Contenu à droite", blank = True)

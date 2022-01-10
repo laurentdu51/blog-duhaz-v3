@@ -17,7 +17,7 @@
 			</p>
 			</div>
 			<div class="card-footer">
-				Publier le {{item.b_publdate|date:"m N Y à H:i"}} {% if item.b_cat.all %} | {%for cat in item.b_cat.all %}{{ cat.cb_titre }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+				Publier le {{item.b_publdate|date:"m N Y à H:i"}} {% if item.b_cat.all %} | {%for cat in item.b_cat.all %}<a class="text-dark text-decoration-none" href="{% url 'blog_tag' cat.cb_titre_slgify %}">{{ cat.cb_titre }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
 			</div>
 		</div>
 	{% endfor %}
@@ -30,9 +30,17 @@
 <div class="card-body">
 	<p class="card-text">{{page.p_right|safe}}</p>
 	<h4> Les Catégories </h4>
+	<p>
 	{% for cat in page.blog_cat %}
-		<a href="#" class="btn btn-dark mb-2" tabindex="-1" role="button" aria-disabled="true">{{cat.cb_titre}}</a>
+		<a href="{% url 'blog_tag' cat.cb_titre_slgify %}" class="btn btn-dark mb-2" tabindex="-1" role="button" aria-disabled="true">{{cat.cb_titre}}</a>
 	{% endfor %}
+	</p>
+	{% if page.retour %}
+	<p>
+		<a href="{% url page.retour %}" class="btn btn-dark mb-2" tabindex="-1" role="button" aria-disabled="true"><i class="fas fa-undo-alt"></i> Retour</a>
+
+	</p>
+	{% endif %}
 	
 </div>
 </div>

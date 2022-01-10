@@ -6,7 +6,17 @@ from blog import views
 urlpatterns = [
 
 	path('', views.blog_index, {'bcat': "all",}, name='blog_index'),
+
+	path('update', views.blog_update, name='blog_update'),
+
 	re_path(r'cat/(?P<bcat>[a-zA-Z0-9_.,-]+)$', views.blog_index, name='blog_cat'),
+	re_path(r'category/(?P<bcat>[a-zA-Z0-9_.,-]+)/$', RedirectView.as_view(url='/blog/cat/%(bcat)s')),
+
+	re_path(r'tag/(?P<bcat>[a-zA-Z0-9_.,-]+)$', views.blog_index, name='blog_tag'),
+	re_path(r'tag/(?P<bcat>[a-zA-Z0-9_.,-]+)/$', views.blog_index, name='blog_tag_ext'),
+
 	re_path(r'(?P<bart>[a-zA-Z0-9_.,-]+)$', views.blog_play, name='blog_play'),
-	re_path(r'(?P<bart>[a-zA-Z0-9_.,-]+)/$', views.blog_play, name='blog_play'),
+	re_path(r'(?P<bart>[a-zA-Z0-9_.,-]+)/$', views.blog_play, name='blog_play_ext'),
+
+	
 ]

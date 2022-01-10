@@ -30,6 +30,7 @@ def blog_index(request, bcat):
 	else :
 		page.blog_art = Blog.objects.filter( b_publier = True ).filter( b_cat__cb_titre_slgify = bcat ).order_by( '-b_publdate' )[:15]
 		page.blog_cat = Cat_Blog.objects.filter( cb_titre_slgify = bcat )[:15]
+		page.retour = "blog_index"
 
 	html = template.render({
 		'page': page,
@@ -57,3 +58,13 @@ def blog_play(request, bart):
 		}, request)
 		
 	return HttpResponse(html)
+
+
+def blog_update(request):
+	arts = Blog.objects.all()
+	for art in arts:
+		print(art.b_titre_slugify)
+		art.b_contenu = art.b_contenu.replace('é"','é').replace('à"','à').replace('ê"','ê').replace('è"','è').replace('ô"', 'ô').replace('«"', '«').replace('»"', '»')
+		art.b_contenu = art.b_contenu.replace('rsquo','|||').replace('|||','').replace('"',"'").replace("''","'")
+		art.save()
+	return HttpResponse("OK")
