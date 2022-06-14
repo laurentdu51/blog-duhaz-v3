@@ -12,6 +12,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-+0n0xVW2eSR5OomGNYDnhzAbDsOXxcvSN1TPprVMTNDbiYZCxYbOOl7+AMvyTG2x" crossorigin="anonymous">
 <link href="//fonts.googleapis.com/css2?family=Kufam&display=swap" rel="stylesheet">
 <script src="https://kit.fontawesome.com/7cf2a101ac.js"></script>
+<script src="https://unpkg.com/@popperjs/core@2"></script>
 {% if not request.user.is_authenticated %}
 <script data-ad-client="ca-pub-0171697375250839" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
 {% endif %}
@@ -35,7 +36,7 @@
 <header style="color: #fff; font-family: Kufam', cursive;">
 	<nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #093554;"> 
 		<div class="container-fluid">
-		<a class="navbar-brand" href="{% url 'core_index' %}"><i class="fas fa-laptop-house"></i> M'sieur Duhaz, le blog </a>
+		<a class="navbar-brand sticky-top" href="{% url 'core_index' %}"><i class="fas fa-laptop-house"></i> M'sieur Duhaz, le blog </a>
 		<div class="collapse navbar-collapse" id="navbarSupportedContent">
 		{% if page.p_menu_haut %}
 		<ul class="navbar-nav mr-auto">
@@ -44,6 +45,7 @@
 		{% endfor %}
 		</ul>
 		{% endif %}
+		{% comment %}
 		<div class="navbar-nav dropdown">
 			<a class="nav-link dropdown-toggle mr-5" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-id-badge" ></i> Mon profil</a>
 			<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
@@ -52,21 +54,25 @@
 						<a class="dropdown-item" href="{% url 'admin:index' %}" ><i class="fas fa-cog" ></i> Admin</a>
 					{% endif %}
 				{% else %}
-					{% comment %} <a class="dropdown-item" href="{% url 'core_login' %}?next={{ request.path }}" ><i class="fas fa-sign-in-alt" ></i> Se connecter</a>
-					<a class="dropdown-item" href="{% url 'core_registration' %}?next={{ request.path }}" ><i class="fas fa-edit" ></i> Inscription</a> {% endcomment %}
+					<a class="dropdown-item" href="{% url 'core_login' %}?next={{ request.path }}" ><i class="fas fa-sign-in-alt" ></i> Se connecter</a>
+					<a class="dropdown-item" href="{% url 'core_registration' %}?next={{ request.path }}" ><i class="fas fa-edit" ></i> Inscription</a>
 				{% endif %}
 			</div>
 		</div>
+		{% endcomment %}
 		
 		</div>
+		{% if page.p_menu_haut or page.blog_cat %}
 		<div class="pos-f-t d-lg-none justify-content-end">
 		<div class="collapse" id="navbarToggleExternalContent">
 			<div class="p-4" style="background-color: #093554;">
-				{% if page.p_menu_haut %}
+				
 				<ul class="navbar-nav">
 				{% for item in page.p_menu_haut %}
 					<li class="nav-item"><a class="nav-link" href="{{item.p_adresse}}">{% if item.p_icone %}<i class="{{item.p_icone}}" ></i> {% endif %}{{item.p_titre}}</a></li>
 				{% endfor %}
+				{% block exted_menu %}{% endblock %}
+				{% comment %}
 				<hr>
 				{% if request.user.is_authenticated %}
 					{% if request.user.is_staff %}
@@ -77,15 +83,17 @@
 					<li class="nav-item"><a class="nav-link" href="{% url 'core_login' %}?next={{ request.path }}" ><i class="fas fa-sign-in-alt" ></i> Se connecter</a></li>
 					<li class="nav-item"><a class="nav-link" href="{% url 'core_registration' %}?next={{ request.path }}" ><i class="fas fa-edit" ></i> Inscription</a></li>
 				{% endif %}
+				{% endcomment %}
 				</ul>
-				{% endif %}
+				
 			</div>
 		</div>
-		<nav class="navbar navbar-dark" style="background-color: #093554;">
+		<nav class="navbar navbar-dark justify-content-end" style="background-color: #093554;">
 			<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarToggleExternalContent" aria-controls="navbarToggleExternalContent" aria-expanded="false" aria-label="Toggle navigation">
 			<span class="navbar-toggler-icon"></span>
 			 </button>
 		</nav>
+		{% endif %}
 	</div>
 	</div>
 	</nav>
@@ -95,7 +103,7 @@
 	<div class="row p-2">
 		{% block left_panel %}
 		{% endblock %}
-		<div class="col-lg-8 p-0">
+		<div class="col-lg-8 p-lg-1 p-md-0 mb-sm-1">
 			{% if messages %}
 				<div class="card-body messages p-0 mr-3 ml-3">
 				{% for message in messages %}
@@ -109,7 +117,7 @@
 			{% block main %}{% endblock %}
 		</div>
 		{% if not request.user.is_authenticated or page.p_right %}
-		<div class="col-lg-4">
+		<div class="col-lg-4 p-lg-1 p-md-0">
 			<div class="card" style="background-color: rgba(250,250,250,0.88);" >
 				{% block right_panel %}
 				{% endblock %}

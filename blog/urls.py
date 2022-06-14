@@ -5,7 +5,7 @@ from blog import views
 
 urlpatterns = [
 
-	path('', views.blog_index, {'bcat': "all",}, name='blog_index'),
+	path('', views.blog_index, {'bcat': "index",}, name='blog_index'),
 
 	path('update', views.blog_update, name='blog_update'),
 

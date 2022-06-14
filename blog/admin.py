@@ -12,7 +12,7 @@ bt_b_not_publier.short_description = "Passer en Priver"
 
 class Blog_Admin(ImportExportModelAdmin):
 	form = Blog_Admin_Form
-	list_display = ('b_titre', 'b_description', 'b_publier','b_publdate')
+	list_display = ('b_titre', 'b_description', 'b_publier','b_publdate','b_reading')
 	list_filter = ('b_publier','b_cat','b_publdate')
 	filter_horizontal = ('b_cat',)
 	actions = [bt_b_publier, bt_b_not_publier]

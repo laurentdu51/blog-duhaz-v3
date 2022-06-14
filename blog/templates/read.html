@@ -16,16 +16,26 @@
 {% block right_panel %}
 <div class="card" style="background-color: rgba(250,250,250,0.88);" >
 <div class="card-body">
+	
 	<p class="card-text">{{page.p_right|safe}}</p>
+	{% for item in page.blog_art %}
+	{% if item.b_description_img != "" %}
+		<p><img src="{{item.b_description_img}}"></p>
+		<p>{{item.b_description|safe}}</p>
+	{% endif %}
+	<p>
+		<b>Nombre de Lectures </b>: {{item.b_reading}}<br>
+		<b>Date de mise en ligne </b>: {{item.b_publdate|date:"m N Y à H:i"}}
+	</p>
 	<h5> Les Catégories </h5>
 	<p>
-	{% for item in page.blog_art %}
 		{% for cat in item.b_cat.all %}
-			<a href="#" class="btn btn-dark" tabindex="-1" role="button" aria-disabled="true">{{cat.cb_titre}}</a>
+			<a href="{% url 'blog_tag' cat.cb_titre_slgify %}" class="btn btn-dark" tabindex="-1" role="button" aria-disabled="true">{{cat.cb_titre}}</a>
 		{% endfor %}
 	{% endfor %}
 	</p>
-	<p><a href="{% url 'blog_index' %}" class="btn btn-dark" tabindex="-1" role="button" aria-disabled="true"><i class="fas fa-undo"></i> Retour</a></p>
+	<hr>
+	<a href="{% url page.retour %}" class="btn btn-dark mb-2" tabindex="-1" role="button" aria-disabled="true"><i class="fas fa-undo-alt"></i> Retour</a>
 </div>
 </div>
 {% endblock %}

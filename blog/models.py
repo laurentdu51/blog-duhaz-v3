@@ -28,9 +28,11 @@ class Blog(models.Model) : #Architecture pour le blog
 	b_mots_clefs = models.CharField("Mots clefs", max_length = 512, blank = True)
 	b_cat = models.ManyToManyField(Cat_Blog, blank = True)
 	b_description = models.TextField("Description", blank = True)
+	b_description_img = models.URLField("Url de la miniature", max_length = 128, blank = True)
 	b_contenu = models.TextField("Contenu", blank = True)
 	b_right = models.TextField("Contenu à droite", blank = True)
 	b_publier = models.BooleanField("Publié", default = False)
+	b_reading = models.IntegerField("Nb Lectures", default = 0)
 	b_publdate = models.DateTimeField("Publié le", blank = True, null = True)
 
 	class Meta :
@@ -48,10 +50,13 @@ class Blog(models.Model) : #Architecture pour le blog
 		return '%s' % (self.b_titre)
 
 
+class Blog_search_Form(forms.Form):
+	b_search = forms.CharField(label='Votre recherche', max_length=100)
+
 class Blog_Admin_Form(forms.ModelForm):
 	class Meta:
 		model = Blog
-		exclude = ['b_titre_slugify']
+		exclude = ['b_titre_slugify','b_reading']
 		widgets = {
 			'b_contenu': TrumbowygWidget(),
 			'b_right': TrumbowygWidget(),
