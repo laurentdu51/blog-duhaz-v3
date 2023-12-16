@@ -51,7 +51,7 @@ class Blog(models.Model) : #Architecture pour le blog
 
 
 class Blog_search_Form(forms.Form):
-	b_search = forms.CharField(label='Votre recherche', max_length=100)
+	b_search = forms.CharField(label='Vous recherchez un article ?', max_length=100)
 
 class Blog_Admin_Form(forms.ModelForm):
 	class Meta:

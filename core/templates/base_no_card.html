@@ -11,6 +11,7 @@
 <link rel="shortcut icon" href="/static/favicon.ico">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-+0n0xVW2eSR5OomGNYDnhzAbDsOXxcvSN1TPprVMTNDbiYZCxYbOOl7+AMvyTG2x" crossorigin="anonymous">
 <link href="//fonts.googleapis.com/css2?family=Kufam&display=swap" rel="stylesheet">
+
 <script src="https://kit.fontawesome.com/7cf2a101ac.js"></script>
 <script src="https://unpkg.com/@popperjs/core@2"></script>
 {% if not request.user.is_authenticated %}
@@ -116,12 +117,12 @@
 			{% endif %}
 			{% block main %}{% endblock %}
 		</div>
-		{% if not request.user.is_authenticated or page.p_right %}
+		
 		<div class="col-lg-4 p-lg-1 p-md-0">
 			<div class="card" style="background-color: rgba(250,250,250,0.88);" >
 				{% block right_panel %}
 				{% endblock %}
-				{% if not request.user.is_authenticated %}
+				{% if not request.user.is_authenticated and page.p_right and not "account/" in request.path %}
 					<div class="card-body">
 						<h5 class="card-title"> Une Pub </h5>
 						<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
@@ -140,13 +141,12 @@
 				{% endif %}
 			</div>
 		</div>
-		{% endif %}
 	</div>
 </div>
 </main>
 <footer class="footer mt-auto py-3 text-white" style="background-color: rgba(45, 57, 72, 0.91);">
 	<div class="container">
-		Duhaz.fr - dec.2021
+		Duhaz.fr - dec.2023
 		{% if page.p_menu_pied %}
 		 - 
 		{% for item in page.p_menu_pied %}

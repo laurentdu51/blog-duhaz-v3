@@ -103,7 +103,7 @@ def p_login(request):
 			user = authenticate(request, username=username, password=password)
 			if user is not None:
 				login(request, user)
-				messages.add_message(request, messages.INFO, 'Bonjour, vous étez maintenant connecté')
+				messages.add_message(request, messages.INFO, 'Bonjour, vous êtes maintenant connecté')
 				if next :
 					return HttpResponseRedirect(next)
 				else :

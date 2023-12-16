@@ -21,21 +21,26 @@
 	{% for item in page.blog_art %}
 	{% if item.b_description_img != "" %}
 		<p><img src="{{item.b_description_img}}"></p>
+		<h4> Indroduction </h4>
 		<p>{{item.b_description|safe}}</p>
 	{% endif %}
 	<p>
 		<b>Nombre de Lectures </b>: {{item.b_reading}}<br>
 		<b>Date de mise en ligne </b>: {{item.b_publdate|date:"m N Y à H:i"}}
 	</p>
-	<h5> Les Catégories </h5>
+	<h4> Les Catégories </h4>
 	<p>
 		{% for cat in item.b_cat.all %}
-			<a href="{% url 'blog_tag' cat.cb_titre_slgify %}" class="btn btn-dark" tabindex="-1" role="button" aria-disabled="true">{{cat.cb_titre}}</a>
+			<a href="{% url 'blog_tag' cat.cb_titre_slgify %}" class="btn btn-dark mb-2" tabindex="-1" role="button" aria-disabled="true">{{cat.cb_titre}}</a>
 		{% endfor %}
 	{% endfor %}
 	</p>
-	<hr>
-	<a href="{% url page.retour %}" class="btn btn-dark mb-2" tabindex="-1" role="button" aria-disabled="true"><i class="fas fa-undo-alt"></i> Retour</a>
+
+	{% if page.retour %}
+		<p class="card-text">
+			<a href="{% url page.retour %}" class="btn btn-dark mb-2" tabindex="-1" role="button" aria-disabled="true"><i class="fas fa-undo-alt"></i> Retour</a>
+		</p>
+	{% endif %}
 </div>
 </div>
 {% endblock %}
