@@ -17,12 +17,12 @@
 <div class="card" style="background-color: rgba(250,250,250,0.88);" >
 <div class="card-body">
 	
-	<p class="card-text">{{page.p_right|safe}}</p>
 	{% for item in page.blog_art %}
 	{% if item.b_description_img != "" %}
 		<p><img src="{{item.b_description_img}}"></p>
 		<h4> Indroduction </h4>
-		<p>{{item.b_description|safe}}</p>
+		<p>{{item.b_description|safe|urlize}}</p>
+		<p class="card-text">{{page.p_right|safe|urlize}}</p>
 	{% endif %}
 	<p>
 		<b>Nombre de Lectures </b>: {{item.b_reading}}<br>
