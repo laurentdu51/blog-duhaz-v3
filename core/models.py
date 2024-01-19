@@ -2,6 +2,7 @@ from django.db import models
 from django import forms
 
 from django.template.defaultfilters import slugify
+
 from trumbowyg.widgets import TrumbowygWidget
 
 menu_pos = (
@@ -48,6 +49,24 @@ class Data (models.Model) : #stocage de donnée dynamique
 		return self.d_titre
 	def __str__(self):
 		return '%s' % (self.d_titre)
+	
+class Fichier (models.Model) : # Upload de fichier pour réutilisation dans les pages
+	f_nom = models.CharField("Nom du fichier", max_length = 128, blank = True, editable = False)
+	f_date = models.DateTimeField("Date", auto_now_add=True)
+	f_fichier = models.FileField("Fichier", upload_to='static/uploads/')
+
+	class Meta :
+		verbose_name = 'Stocage de fichiers'
+		verbose_name_plural = 'Stocage de fichiers'
+		ordering = ['f_date']
+
+	def save(self, *args, **kwargs) :
+		self.f_nom = slugify(self.f_fichier.name)
+		super(Fichier, self).save(*args, **kwargs)
+	def __unicode__(self):
+		return self.f_nom
+	def __str__(self):
+		return '%s' % (self.f_nom)
 
 class Page (models.Model) : #Architecture pour les pages static est dynamique
 	p_titre = models.CharField("Titre", max_length = 128, unique = True)
@@ -56,7 +75,8 @@ class Page (models.Model) : #Architecture pour les pages static est dynamique
 	p_type = models.CharField("Type de page",choices=page_type, max_length=8, default='page')
 	p_adresse = models.CharField("Adresse", max_length = 64)
 	p_menu_position = models.CharField("A utiliser dans un menu ?",choices=menu_pos, max_length=4, default='no')
-	p_menu_parent = models.ForeignKey('self', blank = True, null=True, on_delete=models.PROTECT)
+	p_menu_est_parent = models.BooleanField("Utilisé comme parent", default = False)
+	p_menu_parent = models.ForeignKey('self',verbose_name="Parent", blank = True, null = True, on_delete=models.PROTECT, limit_choices_to={'p_menu_est_parent': True})
 	p_menu_poid = models.PositiveSmallIntegerField("Poid si utilisé dans les menus", default=50)
 	p_mots_clefs = models.CharField("Mots clefs", max_length = 512, blank = True)
 	p_description = models.TextField("Description", blank = True)
