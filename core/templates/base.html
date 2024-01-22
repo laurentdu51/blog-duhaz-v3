@@ -9,7 +9,7 @@
 	{% block add_meta_description %}{% endblock %}
 	<title>{{page.c_sitename}}{% if page.p_meta_title %} | {{page.p_meta_title}}{% elif page.p_titre %} | {{page.p_titre}}{% endif %}</title>
 	<link rel="shortcut icon" href="/static/favicon.ico">
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-+0n0xVW2eSR5OomGNYDnhzAbDsOXxcvSN1TPprVMTNDbiYZCxYbOOl7+AMvyTG2x" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
 	<link href="//fonts.googleapis.com/css2?family=Kufam&display=swap" rel="stylesheet">
 	<script src="https://kit.fontawesome.com/7cf2a101ac.js"></script>
 	{% if not request.user.is_authenticated %}
@@ -33,7 +33,7 @@
 	</style>
 </head>
 <body class="d-flex flex-column h-100">
-<header style="color: #fff; font-family: Omnes;">
+	<header style="color: #fff; font-family: Kufam', cursive;">
 	<nav class="navbar navbar-expand-lg navbar-dark" style="background-color: {{page.c_bgcolor}};"> 
 		<div class="container-fluid">
 		<div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -46,7 +46,7 @@
 			{% if p_menu_parent.grouper != none %}
 			<div class="navbar-nav dropdown">
 			<a class="nav-link dropdown-toggle mr-5" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-bars" ></i> {{ p_menu_parent.grouper }}</a>
-				<div class="dropdown-menu" style="margin-top: 28px; margin-left: 5px;" aria-labelledby="navbarDropdownMenuLink">
+				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
 				{% for item in p_menu_parent.list|dictsortreversed:"p_menu_poid" %}
 					<a class="dropdown-item" {%if item.p_type == "lien_ext" %}target="_blank"{% endif %}  href="{{item.p_adresse}}">{% if item.p_icone %}<i class="{{item.p_icone}}" ></i> {% endif %}{{item.p_titre}}</a></li>
 				{% endfor %}
@@ -63,7 +63,7 @@
 		{% if page.c_menulogin == 'True' %}
 			<div class="navbar-nav dropdown">
 				<a class="nav-link dropdown-toggle mr-5" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-id-badge" ></i> Mon profil</a>
-				<div class="dropdown-menu" style="margin-top: 28px; margin-left: 5px;" aria-labelledby="navbarDropdownMenuLink">
+				<div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
 					{% if not request.user.is_authenticated %}
 						<a class="dropdown-item" href="{% url 'core_login' %}" ><i class="fas fa-sign-in-alt"></i> Connexion</a>
 					{% elif request.user.is_authenticated %}
@@ -75,6 +75,7 @@
 		{% endif %}
 		</div>
 		<div class="pos-f-t d-lg-none justify-content-end">
+			<a class="navbar-brand" href="{% url 'core_index' %}"><i class="{{page.c_sitelogo}}"></i> {{page.c_sitename}} </a>d
 		<div class="collapse" id="navbarToggleExternalContent">
 			<div class="p-3" style="background-color: {{page.c_bgcolor}};">
 				{% if page.p_menu_haut %}
@@ -100,7 +101,7 @@
 			<span class="navbar-toggler-icon"></span>
 			 </button>
 		</nav>
-	</div>
+		</div>
 	</div>
 	</nav>
 </header>
@@ -109,7 +110,7 @@
 	<div class="row p-2">
 		{% block left_panel %}
 		{% endblock %}
-		<div class="col-lg-9 p-0">
+		<div class="col-lg-9 p-lg-1 p-md-0 mb-sm-1">
 			{% if messages %}
 				<div class="card-body messages p-0 mr-3 ml-3">
 				{% for message in messages %}
@@ -120,32 +121,49 @@
 				{% endfor %}
 				</div>
 			{% endif %}
-			<div class="card" style="background-color: rgba(250,250,250,0.88);" >
+			{% if page.c_card_mp == 'True'%}<div class="card" style="background-color: rgba(250,250,250,0.88);" >
 				{% if page.p_see_title_and_des_in_templates == True %}
 				<div class="card-header">
 						<h2>{% block title %}{% if page.p_icone != "" %}<i class="{{page.p_icone}}"></i> {% endif %}{{page.p_titre|safe}}{% endblock %}</h2>
 				</div>
 				{% endif %}
-				{% if page.p_include %}
-					{% include page.p_include %}
-				{% else %}
-					{% block main %}{% endblock %}
-				{% endif %}
-			</div>
+			{% endif %}
+			{% if page.p_include %}
+				{% include page.p_include %}
+			{% else %}
+				{% block main %}{% endblock %}
+			{% endif %}
+			{% if page.c_card_mp != 'None'%}</div>{% endif %}
 		</div>
-		{% if not request.user.is_authenticated or page.p_right %}
-		<div class="col-lg-3">
-			<div class="card" style="background-color: rgba(250,250,250,0.88);" >
+		<div class="col-lg-3 p-lg-1 p-md-0 mb-sm-1">
+			{% if page.c_card_rp == 'True'%}<div class="card" style="background-color: rgba(250,250,250,0.88);" >{% endif %}
+				{% if page.c_includ_rp != 'None'%}{% include page.c_includ_rp %}{% endif %}
 				{% block right_panel %}
 				{% endblock %}
-			</div>
+				{% if not request.user.is_authenticated and page.p_right and not "account/" in request.path %}
+					<div class="card-body">
+						<h5 class="card-title"> Une Pub </h5>
+						<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+						<!-- Pub-1 -->
+						<ins class="adsbygoogle"
+							style="display:block"
+							data-ad-client="ca-pub-0171697375250839"
+							data-ad-slot="9918621322"
+							data-ad-format="auto"
+							data-full-width-responsive="true">
+						</ins>
+						<script>
+							(adsbygoogle = window.adsbygoogle || []).push({});
+						</script>
+				{% endif %}
+			{% if page.c_card_rp != 'None'%}</div>{% endif %}
 		</div>
-		{% endif %}
 	</div>
 </div>
 </main>
 <footer class="footer mt-auto py-1 text-white" style="background-color: {{page.c_bgcolor}};">
 	<div class="container">
+		{{page.c_sitename}} - Jan. 2024
 		{% if page.p_menu_pied %}
 		{% for item in page.p_menu_pied %}
 			<a class="link-light" href="{{item.p_adresse}}">{{item.p_titre}}</a>{% if not forloop.last %}, {% endif %}
@@ -154,9 +172,9 @@
 	</div>
 </footer>
 {% block modals %}{% endblock %}
-<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js" integrity="sha384-+sLIOodYLS7CIrQpBjl+C7nPvqq+FbNUBDunl/OZv93DB7Ln/533i8e/mZXLi/P+" crossorigin="anonymous"></script>
 {% block script %}
 {% endblock %}
 </body>
