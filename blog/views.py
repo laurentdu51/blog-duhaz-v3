@@ -83,6 +83,7 @@ def blog_play(request, bart):
 	page = gen_page_base()
 	page.p_adresse = reverse('blog_index')
 	page.blog_art = Blog.objects.filter(b_titre_slugify = bart)[:1]
+	page.c_card_mp = "True"
 
 	for art in page.blog_art:
 		page.p_titre = art.b_titre
