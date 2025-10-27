@@ -1,3 +1,20 @@
+#!/bin/bash
+# Script d'installation et de mise à jour
+
+echo "🚀 Installation et mise à jour du Blog Duhaz"
+echo "=============================================="
+
+# Couleurs pour le terminal
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Étape 1 : Création de l'environnement virtuel
+echo -e "\n${YELLOW}📦 Étape 1/5 : Création de l'environnement virtuel...${NC}"
+if [ ! -d "venv" ]; then
+    python3 -m venv venv
+    echo -e "${GREEN}✅ Environnement virtuel créé${NC}"
 else
     echo -e "${GREEN}✅ Environnement virtuel existe déjà${NC}"
 fi
