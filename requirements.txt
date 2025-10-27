@@ -12,7 +12,7 @@ django-crispy-forms>=2.1
 crispy-bootstrap4>=2.0
 
 # Rich text editor
-django-trumbowyg>=1.2
+django-tinymce>=4.0  # Compatible Django 5.1
 
 # Import/Export
 django-import-export>=3.3

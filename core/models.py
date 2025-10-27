@@ -3,7 +3,7 @@ from django import forms
 
 from django.template.defaultfilters import slugify
 
-from trumbowyg.widgets import TrumbowygWidget
+from tinymce.widgets import TinyMCE  # Remplace TrumbowygWidget
 
 menu_pos = (
 	(u'no', u'No'),
@@ -172,7 +172,9 @@ class Page_Admin_Form(forms.ModelForm):
 		model = Page
 		exclude = ['p_titre_slugify']
 		widgets = {
-			'p_contenu': TrumbowygWidget(),
+			'p_contenu': TinyMCE(),  # Remplace TrumbowygWidget
+			'p_right': TinyMCE(),
+			}
 			'p_right': TrumbowygWidget(),
 			}
 

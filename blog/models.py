@@ -3,7 +3,7 @@ from django import forms
 
 from django.template.defaultfilters import slugify
 
-from trumbowyg.widgets import TrumbowygWidget
+from tinymce.widgets import TinyMCE  # Remplace TrumbowygWidget
 
 class Cat_Blog(models.Model) :
 	cb_titre = models.CharField("Titre", max_length = 128, unique = True)
@@ -54,6 +54,6 @@ class Blog_Admin_Form(forms.ModelForm):
 		model = Blog
 		exclude = ['b_titre_slugify','b_reading']
 		widgets = {
-			'b_contenu': TrumbowygWidget(),
-			'b_right': TrumbowygWidget(),
+			'b_contenu': TinyMCE(),  # Remplace TrumbowygWidget
+			'b_right': TinyMCE(),
 			}
