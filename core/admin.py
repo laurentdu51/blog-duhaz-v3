@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.db import models
+from tinymce.widgets import TinyMCE
 from core.models import *
 
 def bt_p_publier(modeladmin, request, queryset):
@@ -30,10 +32,15 @@ def bt_sd_poid_moin(modeladmin, request, queryset):
 bt_sd_poid_moin.short_description = "Diminuer le poid de 5"
 
 class Page_Admin(admin.ModelAdmin):
-	form = Page_Admin_Form
+	# Retirer form = Page_Admin_Form pour éviter les conflits
 	list_display = ('p_titre', 'p_titre_slugify', 'p_adresse', 'p_contenu', 'p_right', 'p_type', 'p_menu_poid', 'p_publier','p_see_title_and_des_in_templates')
 	list_filter = ('p_type', 'p_menu_parent', 'p_publier', 'p_see_title_and_des_in_templates')
 	actions = [bt_p_menu_poid_plus, bt_p_menu_poid_moin, bt_p_publier, bt_p_not_publier]
+	
+	# Utiliser TinyMCE directement
+	formfield_overrides = {
+		models.TextField: {'widget': TinyMCE()},
+	}
 admin.site.register(Page, Page_Admin)
 
 class Speed_Dial_Admin(admin.ModelAdmin):

@@ -1,6 +1,8 @@
 from import_export.admin import ImportExportModelAdmin
 
 from django.contrib import admin
+from django.db import models
+from tinymce.widgets import TinyMCE
 from blog.models import *
 
 def bt_b_publier(modeladmin, request, queryset):
@@ -11,12 +13,17 @@ def bt_b_not_publier(modeladmin, request, queryset):
 bt_b_not_publier.short_description = "Passer en Priver"
 
 class Blog_Admin(ImportExportModelAdmin):
-	form = Blog_Admin_Form
+	# Retirer form = Blog_Admin_Form pour éviter les conflits
 	list_display = ('b_titre', 'b_description', 'b_publier','b_publdate','b_reading')
 	list_filter = ('b_publier','b_cat','b_publdate')
 	filter_horizontal = ('b_cat',)
 	actions = [bt_b_publier, bt_b_not_publier]
 	search_fields = ['b_titre','b_contenu']
+	
+	# Utiliser TinyMCE directement via formfield_overrides
+	formfield_overrides = {
+		models.TextField: {'widget': TinyMCE()},
+	}
 admin.site.register(Blog, Blog_Admin)
 
 class Cat_Blog_Admin(admin.ModelAdmin):
