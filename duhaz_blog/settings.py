@@ -44,10 +44,12 @@ INSTALLED_APPS = [
 	'tinymce',  # Remplace trumbowyg
 	'import_export',
 	'crispy_forms',
+	'crispy_bootstrap4',  # IMPORTANT : Ajouter pour Bootstrap 4
 	'core',
 	'blog',
 ]
 
+CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap4"
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 MIDDLEWARE = [

@@ -1,6 +1,9 @@
 # Django Framework
 Django>=5.1,<5.2
 
+# Timezone data (requis pour Python 3.9+)
+tzdata>=2024.1
+
 # Database
 # psycopg2-binary>=2.9  # Décommenter pour PostgreSQL
 
