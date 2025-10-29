@@ -1,4 +1,4 @@
-from import_export.admin import ImportExportModelAdmin
+# from import_export.admin import ImportExportModelAdmin  # Désactivé temporairement (incompatible Python 3.14)
 
 from django.contrib import admin
 from django.db import models
@@ -12,7 +12,7 @@ def bt_b_not_publier(modeladmin, request, queryset):
 	queryset.update(b_publier=False)
 bt_b_not_publier.short_description = "Passer en Priver"
 
-class Blog_Admin(ImportExportModelAdmin):
+class Blog_Admin(admin.ModelAdmin):  # Changé : admin.ModelAdmin au lieu de ImportExportModelAdmin
 	# Retirer form = Blog_Admin_Form pour éviter les conflits
 	list_display = ('b_titre', 'b_description', 'b_publier','b_publdate','b_reading')
 	list_filter = ('b_publier','b_cat','b_publdate')

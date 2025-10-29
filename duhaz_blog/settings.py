@@ -42,7 +42,7 @@ INSTALLED_APPS = [
 	'django.contrib.messages',
 	'django.contrib.staticfiles',
 	'tinymce',  # Remplace trumbowyg
-	'import_export',
+	# 'import_export',  # Désactivé : incompatible Python 3.14
 	'crispy_forms',
 	'crispy_bootstrap4',  # IMPORTANT : Ajouter pour Bootstrap 4
 	'core',
