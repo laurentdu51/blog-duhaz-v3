@@ -13,9 +13,9 @@ class Cat_Blog(models.Model) :
 		verbose_name = 'Catégories'
 		verbose_name_plural = 'Catégories'
 
-	def save(self, *args, **kwargs) :
+	def save(self, *args, **kwargs):
 		self.cb_titre_slgify = slugify(self.cb_titre)
-		super(Cat_Blog, self).save(*args, **kwargs)
+		super().save(*args, **kwargs)  # Python 3 moderne
 
 	def __str__(self):
 		return '%s' % (self.cb_titre)
@@ -38,9 +38,9 @@ class Blog(models.Model) : #Architecture pour le blog
 		verbose_name_plural = 'Gestion du Blog'
 		ordering = ['-b_publdate']
 
-	def save(self, *args, **kwargs) :
+	def save(self, *args, **kwargs):
 		self.b_titre_slugify = slugify(self.b_titre)
-		super(Blog, self).save(*args, **kwargs)
+		super().save(*args, **kwargs)  # Python 3 moderne
 
 	def __str__(self):
 		return '%s' % (self.b_titre)

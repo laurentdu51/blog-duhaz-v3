@@ -45,9 +45,9 @@ class Groupe (models.Model) : #group pour organisation
 		verbose_name = 'Groupe'
 		verbose_name_plural = 'Groupes'
 
-	def save(self, *args, **kwargs) :
+	def save(self, *args, **kwargs):
 		self.g_nom_slugify = slugify(self.g_nom)
-		super(Groupe, self).save(*args, **kwargs)
+		super().save(*args, **kwargs)  # Python 3 moderne
 	def __str__(self):
 		return '%s' % (self.g_nom)
 
@@ -62,9 +62,9 @@ class Data (models.Model) : #stocage de donnée dynamique
 		verbose_name_plural = 'Stocage de données'
 		ordering = ['d_titre']
 
-	def save(self, *args, **kwargs) :
+	def save(self, *args, **kwargs):
 		self.d_titre_slugify = slugify(self.d_titre)
-		super(Data, self).save(*args, **kwargs)
+		super().save(*args, **kwargs)  # Python 3 moderne
 
 	def __str__(self):
 		return '%s' % (self.d_titre)
@@ -79,9 +79,9 @@ class Fichier (models.Model) : # Upload de fichier pour réutilisation dans les 
 		verbose_name_plural = 'Stocage de fichiers'
 		ordering = ['f_date']
 
-	def save(self, *args, **kwargs) :
+	def save(self, *args, **kwargs):
 		self.f_nom = slugify(self.f_fichier.name)
-		super(Fichier, self).save(*args, **kwargs)
+		super().save(*args, **kwargs)  # Python 3 moderne
 	def __str__(self):
 		return '%s' % (self.f_nom)
 
@@ -122,7 +122,7 @@ class Page (models.Model) : #Architecture pour les pages static est dynamique
 			self.p_description = "."
 			self.p_contenu = "."
 
-		super(Page, self).save(*args, **kwargs)
+		super().save(*args, **kwargs)  # Python 3 moderne
 
 	def __str__(self):
 		return '%s' % (self.p_titre)
