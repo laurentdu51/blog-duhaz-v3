@@ -1,6 +1,6 @@
 from django.contrib import admin
-from django.db import models
-from tinymce.widgets import TinyMCE
+# from django.db import models  # Pas nécessaire
+# from tinymce.widgets import TinyMCE  # Désactivé temporairement
 from core.models import *
 
 def bt_p_publier(modeladmin, request, queryset):

@@ -8,7 +8,7 @@ from django.views.generic.base import RedirectView
 from core import views as core
 
 urlpatterns = [
-	path('tinymce/', include('tinymce.urls')),  # Remplace trumbowyg
+	# path('tinymce/', include('tinymce.urls')),  # Désactivé temporairement
 	path('admin/', admin.site.urls),
 
 	path('favicon.ico', RedirectView.as_view(url = '/static/favicon.ico')),

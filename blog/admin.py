@@ -1,8 +1,8 @@
 # from import_export.admin import ImportExportModelAdmin  # Désactivé temporairement (incompatible Python 3.14)
 
 from django.contrib import admin
-from django.db import models
-from tinymce.widgets import TinyMCE
+# from django.db import models  # Pas nécessaire sans formfield_overrides
+# from tinymce.widgets import TinyMCE  # Désactivé temporairement
 from blog.models import *
 
 def bt_b_publier(modeladmin, request, queryset):

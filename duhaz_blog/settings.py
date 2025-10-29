@@ -41,7 +41,7 @@ INSTALLED_APPS = [
 	'django.contrib.sessions',
 	'django.contrib.messages',
 	'django.contrib.staticfiles',
-	'tinymce',  # Remplace trumbowyg
+	# 'tinymce',  # Désactivé temporairement pour test
 	# 'import_export',  # Désactivé : incompatible Python 3.14
 	'crispy_forms',
 	'crispy_bootstrap4',  # IMPORTANT : Ajouter pour Bootstrap 4
