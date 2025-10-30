@@ -1,8 +1,5 @@
-# from import_export.admin import ImportExportModelAdmin  # Désactivé temporairement (incompatible Python 3.14)
-
+from import_export.admin import ImportExportModelAdmin  # Réactivé pour test
 from django.contrib import admin
-# from django.db import models  # Pas nécessaire sans formfield_overrides
-# from tinymce.widgets import TinyMCE  # Désactivé temporairement
 from blog.models import *
 
 def bt_b_publier(modeladmin, request, queryset):
@@ -12,7 +9,8 @@ def bt_b_not_publier(modeladmin, request, queryset):
 	queryset.update(b_publier=False)
 bt_b_not_publier.short_description = "Passer en Priver"
 
-class Blog_Admin(admin.ModelAdmin):
+class Blog_Admin(ImportExportModelAdmin):  # Réactivé
+	form = Blog_Admin_Form
 	list_display = ('b_titre', 'b_description', 'b_publier','b_publdate','b_reading')
 	list_filter = ('b_publier','b_cat','b_publdate')
 	filter_horizontal = ('b_cat',)

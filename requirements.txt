@@ -18,7 +18,7 @@ crispy-bootstrap4>=2.0
 django-tinymce>=4.0  # Compatible Django 5.1
 
 # Import/Export
-# django-import-export>=3.3  # Désactivé : incompatible avec Python 3.14 (bug 'super' object)
+django-import-export>=3.3  # Test avec Python 3.13
 
 # Development tools (optionnel)
 # django-debug-toolbar>=4.2

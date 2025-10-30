@@ -3,7 +3,7 @@ from django import forms
 
 from django.template.defaultfilters import slugify
 
-# from tinymce.widgets import TinyMCE  # Désactivé temporairement
+from tinymce.widgets import TinyMCE  # Réactivé
 
 menu_pos = (
 	(u'no', u'No'),
@@ -167,12 +167,12 @@ class ContactForm(forms.ModelForm):# formulaire de contact lié au model
 		model = Contact
 		fields = ['c_name', 'c_email', 'c_type', 'c_description']
 
-# class Page_Admin_Form(forms.ModelForm):  # Désactivé temporairement
-# 	class Meta:
-# 		model = Page
-# 		exclude = ['p_titre_slugify']
-# 		widgets = {
-# 			'p_contenu': TinyMCE(),
-# 			'p_right': TinyMCE(),
-# 		}
+class Page_Admin_Form(forms.ModelForm):  # Réactivé
+	class Meta:
+		model = Page
+		exclude = ['p_titre_slugify']
+		widgets = {
+			'p_contenu': TinyMCE(),
+			'p_right': TinyMCE(),
+		}
 
