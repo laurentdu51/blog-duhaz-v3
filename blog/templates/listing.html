@@ -228,6 +228,16 @@
 									</a>
 								{% endfor %}
 							{% endif %}
+							
+							<!-- Bouton édition pour les admins -->
+							{% if user.is_staff %}
+								<a href="/admin/blog/blog/{{item.id}}/change/" 
+								   class="btn btn-sm btn-warning" 
+								   target="_blank"
+								   title="Modifier cet article">
+									<i class="fas fa-edit"></i> Éditer
+								</a>
+							{% endif %}
 						</div>
 						<span class="text-muted">
 							<i class="far fa-eye"></i> {{item.b_reading}}
