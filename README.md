@@ -24,10 +24,10 @@ Blog personnel développé avec Django 5.1 LTS.
 cd /Users/duhaz/projets/blog-duhaz
 
 # 2. Lancer l'installation automatique
-./install.sh
+./scripts/install.sh
 
 # 3. Démarrer le serveur
-./start.sh
+./scripts/start.sh
 ```
 
 Le blog sera accessible sur : **http://127.0.0.1:8000/blog/**
@@ -79,11 +79,20 @@ blog-duhaz/
 │   ├── settings.py    # Paramètres (sécurisés)
 │   └── urls.py        # Routes principales
 ├── static/            # Fichiers statiques (CSS, JS, images)
+├── docs/              # 📚 Documentation complète
+│   ├── README.md      # Index de la documentation
+│   ├── DEMARRAGE.md   # Guide de démarrage
+│   ├── SECURITE.md    # Guide de sécurité
+│   └── ...            # Autres fichiers de documentation
+├── scripts/           # 🛠️ Scripts utilitaires
+│   ├── README.md      # Index des scripts
+│   ├── install.sh     # Installation automatique
+│   ├── start.sh       # Démarrage rapide
+│   └── ...            # Autres scripts
 ├── .env               # Variables d'environnement (NON COMMITÉ)
 ├── .env.example       # Template de configuration
 ├── requirements.txt   # Dépendances Python
-├── install.sh         # Script d'installation
-└── start.sh          # Script de démarrage
+└── manage.py          # Gestionnaire Django
 ```
 
 ---
@@ -135,7 +144,7 @@ python3 -c "import secrets; print(''.join(secrets.choice('abcdefghijklmnopqrstuv
 
 ## 🔒 Sécurité
 
-Voir le fichier [SECURITE.md](SECURITE.md) pour les détails complets.
+Voir le fichier [docs/SECURITE.md](docs/SECURITE.md) pour les détails complets.
 
 **Points clés :**
 - SECRET_KEY stockée dans `.env` (hors Git)
@@ -148,9 +157,22 @@ Voir le fichier [SECURITE.md](SECURITE.md) pour les détails complets.
 
 ## 📚 Documentation
 
-- [MISE_A_JOUR.md](MISE_A_JOUR.md) - Guide de mise à jour Django 3.2 → 5.1
-- [SECURITE.md](SECURITE.md) - Recommandations de sécurité
-- [Django 5.1 Docs](https://docs.djangoproject.com/en/5.1/)
+### Documentation Principale
+- [docs/README.md](docs/README.md) - Index complet de la documentation
+- [docs/DEMARRAGE.md](docs/DEMARRAGE.md) - Guide de démarrage rapide
+- [docs/MISE_A_JOUR.md](docs/MISE_A_JOUR.md) - Guide de mise à jour Django 3.2 → 5.1
+- [docs/SECURITE.md](docs/SECURITE.md) - Recommandations de sécurité
+- [docs/CHANGELOG.md](docs/CHANGELOG.md) - Historique des modifications
+
+### Scripts Utilitaires
+- [scripts/README.md](scripts/README.md) - Index des scripts disponibles
+- [scripts/install.sh](scripts/install.sh) - Installation automatique
+- [scripts/start.sh](scripts/start.sh) - Démarrage rapide
+- [scripts/check_seo.py](scripts/check_seo.py) - Vérification SEO
+
+### Ressources Externes
+- [Django 5.1 Documentation](https://docs.djangoproject.com/en/5.1/)
+- [Django Security](https://docs.djangoproject.com/en/5.1/topics/security/)
 
 ---
 
