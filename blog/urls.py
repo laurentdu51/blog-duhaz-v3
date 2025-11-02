@@ -1,11 +1,16 @@
+
 from django.urls import path, re_path
 from django.views.generic import RedirectView, TemplateView
 
 from blog import views
+from blog.feeds import LatestArticlesFeed
 
 urlpatterns = [
 
 	path('', views.blog_index, {'bcat': "index",}, name='blog_index'),
+
+	# Flux RSS
+	path('feed/', LatestArticlesFeed(), name='blog_rss_feed'),
 
 	path('update', views.blog_update, name='blog_update'),
 

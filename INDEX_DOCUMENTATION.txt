@@ -229,3 +229,55 @@ cd /Users/duhaz/projets/blog-duhaz
 ║  Commencez par : LISEZ_MOI_DABORD.txt                           ║
 ║                                                                  ║
 ╚══════════════════════════════════════════════════════════════════╝
+
+
+┌──────────────────────────────────────────────────────────────────┐
+│  🆕 AMÉLIORATION OPEN GRAPH - NOVEMBRE 2025                      │
+└──────────────────────────────────────────────────────────────────┘
+
+📖 AMELIORATION_OPENGRAPH.md
+   └─> Documentation complète de l'amélioration
+       - Nouvelles fonctionnalités
+       - Guide de test
+       - Bonnes pratiques
+       - Configuration avancée
+       - Checklist de déploiement
+       Temps de lecture : 20 minutes
+
+📊 GUIDE_VISUEL_OG.md
+   └─> Guide visuel des améliorations
+       - Comparaison avant/après
+       - Aperçus sur réseaux sociaux
+       - Métadonnées enrichies
+       - Impact et avantages
+       Temps de lecture : 15 minutes
+
+📋 RESUME_AMELIORATION_OG.md
+   └─> Résumé rapide des changements
+       - Fichiers modifiés
+       - Guide de test
+       - Recommandations
+       - Checklist
+       Temps de lecture : 5 minutes
+
+🧪 test_opengraph.py
+   └─> Script de test des métadonnées
+       - Validation Open Graph
+       - Validation Twitter Cards
+       - Validation Schema.org
+       - Liens vers validateurs en ligne
+       Usage : python test_opengraph.py
+
+
+Pour l'amélioration Open Graph :
+
+1. RESUME_AMELIORATION_OG.md    (5 min) ◄─── COMMENCEZ ICI
+2. GUIDE_VISUEL_OG.md           (15 min)
+3. AMELIORATION_OPENGRAPH.md    (20 min) - Pour référence
+
+Pour tester :
+
+1. Lire RESUME_AMELIORATION_OG.md
+2. Exécuter : python test_opengraph.py
+3. Consulter les liens de validation fournis
+

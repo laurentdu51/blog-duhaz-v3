@@ -15,12 +15,34 @@ class SEOMetadata:
         self.obj = obj
         self.site_name = "Mr Duhaz"
         self.site_url = "https://www.duhaz.fr"
+        # Image par défaut optimisée pour Open Graph (1200x630px recommandé)
+        self.default_image = f"{self.site_url}/static/logo-txt-Mrduhaz.png"
+        self.default_image_alt = "Logo Mr Duhaz - Blog de développement web"
+        self.twitter_handle = "@mrduhaz"  # Remplacez par votre vrai handle Twitter
         
     def get_absolute_url(self, path=''):
         """Génère une URL absolue"""
         if path:
             return f"{self.site_url}{path}"
         return self.request.build_absolute_uri()
+    
+    def get_image_url(self, image_field):
+        """
+        Génère une URL absolue pour une image
+        Vérifie si l'URL est déjà absolue ou relative
+        """
+        if not image_field:
+            return self.default_image
+        
+        # Si l'image commence par http/https, c'est déjà une URL absolue
+        if image_field.startswith(('http://', 'https://')):
+            return image_field
+        
+        # Sinon, construire l'URL absolue
+        if image_field.startswith('/'):
+            return f"{self.site_url}{image_field}"
+        else:
+            return f"{self.site_url}/{image_field}"
     
     def clean_description(self, text, max_length=160):
         """Nettoie et tronque une description pour le SEO"""
@@ -42,8 +64,8 @@ class SEOMetadata:
         )
         
         # Image de l'article (ou image par défaut)
-        image_url = article.b_description_img if article.b_description_img else \
-                    f"{self.site_url}/static/logo-txt-Mrduhaz.png"
+        image_url = self.get_image_url(article.b_description_img)
+        image_alt = f"Image de l'article : {article.b_titre}"
         
         # Description nettoyée
         description = self.clean_description(article.b_description, 160)
@@ -52,8 +74,11 @@ class SEOMetadata:
         categories = [cat.cb_titre for cat in article.b_cat.all()]
         keywords = article.b_mots_clefs if article.b_mots_clefs else ', '.join(categories)
         
-        # Date de publication au format ISO 8601
+        # Dates de publication et modification au format ISO 8601
         published_time = article.b_publdate.isoformat() if article.b_publdate else None
+        # Pour l'instant, on utilise la même date pour modified_time
+        # Plus tard, vous pourrez ajouter un champ b_modifdate dans votre modèle
+        modified_time = article.b_publdate.isoformat() if article.b_publdate else None
         
         metadata = {
             # Basiques
@@ -62,6 +87,7 @@ class SEOMetadata:
             'keywords': keywords,
             'canonical_url': article_url,
             'image': image_url,
+            'image_alt': image_alt,
             
             # Open Graph (Facebook)
             'og': {
@@ -70,9 +96,13 @@ class SEOMetadata:
                 'description': description,
                 'url': article_url,
                 'image': image_url,
+                'image:alt': image_alt,
+                'image:width': '1200',
+                'image:height': '630',
                 'site_name': self.site_name,
                 'locale': 'fr_FR',
                 'article:published_time': published_time,
+                'article:modified_time': modified_time,
                 'article:author': 'Mr Duhaz',
                 'article:section': categories[0] if categories else 'Blog',
                 'article:tag': categories,
@@ -84,25 +114,34 @@ class SEOMetadata:
                 'title': article.b_titre,
                 'description': description,
                 'image': image_url,
-                'site': '@mrduhaz',  # Remplacer par votre handle Twitter
+                'image:alt': image_alt,
+                'site': self.twitter_handle,
+                'creator': self.twitter_handle,
             },
             
             # Schema.org JSON-LD
-            'schema': self.get_article_schema(article, article_url, image_url, description),
+            'schema': self.get_article_schema(article, article_url, image_url, description, modified_time),
         }
         
         return metadata
     
-    def get_article_schema(self, article, url, image, description):
+    def get_article_schema(self, article, url, image, description, modified_time=None):
         """Génère le schema JSON-LD pour un article"""
         categories = [cat.cb_titre for cat in article.b_cat.all()]
+        
+        published_time = article.b_publdate.isoformat() if article.b_publdate else None
         
         schema = {
             "@context": "https://schema.org",
             "@type": "BlogPosting",
             "headline": article.b_titre,
             "description": description,
-            "image": image,
+            "image": {
+                "@type": "ImageObject",
+                "url": image,
+                "width": 1200,
+                "height": 630
+            },
             "author": {
                 "@type": "Person",
                 "name": "Mr Duhaz",
@@ -117,8 +156,8 @@ class SEOMetadata:
                 }
             },
             "url": url,
-            "datePublished": article.b_publdate.isoformat() if article.b_publdate else None,
-            "dateModified": article.b_publdate.isoformat() if article.b_publdate else None,
+            "datePublished": published_time,
+            "dateModified": modified_time or published_time,
             "articleSection": categories[0] if categories else "Blog",
             "keywords": article.b_mots_clefs if article.b_mots_clefs else ', '.join(categories),
             "wordCount": len(strip_tags(article.b_contenu).split()),
