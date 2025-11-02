@@ -22,6 +22,18 @@ Usage: {% include 'blog/seo_meta.html' with seo=metadata %}
 <meta property="og:description" content="{{ seo.og.description }}">
 <meta property="og:url" content="{{ seo.og.url }}">
 <meta property="og:image" content="{{ seo.og.image }}">
+{% if seo.og.image_width %}
+<meta property="og:image:width" content="{{ seo.og.image_width }}">
+{% endif %}
+{% if seo.og.image_height %}
+<meta property="og:image:height" content="{{ seo.og.image_height }}">
+{% endif %}
+{% if seo.og.image_type %}
+<meta property="og:image:type" content="{{ seo.og.image_type }}">
+{% endif %}
+{% if seo.og.image_alt %}
+<meta property="og:image:alt" content="{{ seo.og.image_alt }}">
+{% endif %}
 <meta property="og:site_name" content="{{ seo.og.site_name }}">
 <meta property="og:locale" content="{{ seo.og.locale|default:'fr_FR' }}">
 

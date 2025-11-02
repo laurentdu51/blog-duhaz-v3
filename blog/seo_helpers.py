@@ -99,6 +99,7 @@ class SEOMetadata:
                 'image_alt': image_alt,
                 'image_width': '1200',
                 'image_height': '630',
+                'image_type': 'image/jpeg',
                 'site_name': self.site_name,
                 'locale': 'fr_FR',
                 'article_published_time': published_time,
