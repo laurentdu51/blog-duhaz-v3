@@ -67,6 +67,83 @@ python scripts/migrate_to_django5.py
 
 ---
 
+### `migrate_to_mariadb.py`
+Script automatique de migration de SQLite vers MariaDB.
+
+**Usage** :
+```bash
+python scripts/migrate_to_mariadb.py
+```
+
+**Actions effectuées** :
+- Export des données depuis SQLite (JSON)
+- Création des tables dans MariaDB
+- Import des données dans MariaDB
+- Vérification de la migration
+
+**Prérequis** :
+- Conteneur MariaDB configuré et démarré
+- Fichier .env avec les paramètres MariaDB
+- mysqlclient installé (`pip install mysqlclient`)
+
+**Documentation** :
+- Guide complet : `docs/MIGRATION_MARIADB.md`
+- Aide-mémoire : `MIGRATION_MARIADB_RAPIDE.md`
+- Checklist : `CHECKLIST_MIGRATION.md`
+
+---
+
+### `setup_mariadb.sh`
+Configure la base de données MariaDB sur le conteneur Docker.
+
+**Usage** :
+```bash
+./scripts/setup_mariadb.sh
+```
+
+**Actions effectuées** :
+- Vérification du conteneur MariaDB
+- Création de la base de données
+- Création de l'utilisateur
+- Attribution des privilèges
+
+**Note** : À exécuter depuis la machine qui a accès au conteneur Docker (généralement le Raspberry Pi).
+
+---
+
+### `test_mariadb_connection.py`
+Teste la connexion à MariaDB avant la migration.
+
+**Usage** :
+```bash
+python scripts/test_mariadb_connection.py
+```
+
+**Tests effectués** :
+- Import du module MySQLdb
+- Connexion directe à MariaDB
+- Connexion via Django
+- Affichage de la version MariaDB
+
+**Recommandation** : Exécutez ce script AVANT de lancer la migration pour vérifier que tout est correctement configuré.
+
+---
+
+### `setup_mariadb.sql`
+Script SQL pour configurer manuellement MariaDB.
+
+**Usage** :
+```bash
+# Option 1 : Copier/coller dans le client MySQL
+docker exec -it mariadb mysql -u root -p
+# Puis copier le contenu du fichier
+
+# Option 2 : Exécution directe
+docker exec -i mariadb mysql -u root -p < scripts/setup_mariadb.sql
+```
+
+---
+
 ## ✅ Scripts de Test et Validation
 
 ### `check_seo.py`
@@ -173,17 +250,21 @@ Ou utilisez les scripts shell qui activent automatiquement l'environnement.
 
 ```
 scripts/
-├── README.md                 ← Vous êtes ici
+├── README.md                        ← Vous êtes ici
 │
 ├── 🚀 Démarrage
-│   ├── install.sh           ← Installation complète
-│   └── start.sh             ← Démarrage rapide
+│   ├── install.sh                  ← Installation complète
+│   └── start.sh                    ← Démarrage rapide
 │
 ├── 🗑️ Maintenance
-│   └── clean_sessions.sh    ← Nettoyage sessions
+│   └── clean_sessions.sh           ← Nettoyage sessions
 │
 ├── 🔄 Migration
-│   └── migrate_to_django5.py
+│   ├── migrate_to_django5.py       ← Migration Django 3→5
+│   ├── migrate_to_mariadb.py       ← Migration SQLite→MariaDB
+│   ├── setup_mariadb.sh            ← Config MariaDB (shell)
+│   ├── setup_mariadb.sql           ← Config MariaDB (SQL)
+│   └── test_mariadb_connection.py  ← Test connexion MariaDB
 │
 └── ✅ Tests & Validation
     ├── check_seo.py
@@ -204,4 +285,15 @@ scripts/
 
 ---
 
-**Dernière mise à jour** : 2 novembre 2025
+**Dernière mise à jour** : 3 novembre 2025
+
+## 🆕 Nouveautés
+
+### Migration vers MariaDB (nov. 2025)
+Ajout de scripts complets pour migrer de SQLite vers MariaDB :
+- Configuration automatique de MariaDB
+- Migration automatique des données
+- Tests de connexion
+- Documentation complète
+
+Consultez `MIGRATION_MARIADB_RAPIDE.md` pour démarrer rapidement.
