@@ -1,5 +1,4 @@
 # 📝 Blog Duhaz
-
 Blog personnel développé avec Django 5.1 LTS.
 
 ## ✨ Nouvelles Fonctionnalités (Octobre 2025)
