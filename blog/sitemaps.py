@@ -28,7 +28,8 @@ class CategorySitemap(Sitemap):
     protocol = 'https'
 
     def items(self):
-        return Cat_Blog.objects.all()
+        # IMPORTANT : Ordonner le QuerySet pour éviter le warning de pagination
+        return Cat_Blog.objects.all().order_by('cb_titre')
     
     def lastmod(self, obj):
         # Utilise la date du dernier article publié dans cette catégorie
@@ -53,7 +54,8 @@ class PageSitemap(Sitemap):
     protocol = 'https'
 
     def items(self):
-        return Page.objects.filter(p_publier=True, p_type='page')
+        # IMPORTANT : Ordonner le QuerySet pour éviter le warning de pagination
+        return Page.objects.filter(p_publier=True, p_type='page').order_by('p_adresse')
     
     def lastmod(self, obj):
         # Si la page a un champ de date de modification, l'utiliser

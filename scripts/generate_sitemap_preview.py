@@ -44,6 +44,9 @@ def generate_sitemap_preview():
         # Générer le sitemap
         response = views.sitemap(request, sitemaps)
         
+        # IMPORTANT : Rendre la réponse avant d'accéder au contenu
+        response.render()
+        
         # Sauvegarder dans un fichier de preview
         output_file = Path(__file__).parent.parent / 'static' / 'sitemap_preview.xml'
         
