@@ -37,3 +37,4 @@ static/uploads/*
 # Migrations (optionnel, décommenter si nécessaire)
 # */migrations/*.py
 # !*/migrations/__init__.py
+core/migrations/0026_alter_fichier_f_fichier.py
