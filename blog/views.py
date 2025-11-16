@@ -1,7 +1,7 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.template import loader
 from django.urls import reverse
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponsePermanentRedirect
 from django.utils.html import strip_tags
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -168,3 +168,26 @@ def blog_update(request):
         art.save()
     
     return HttpResponse("Mise à jour terminée")
+
+
+
+def redirect_old_category_url(request, bcat):
+    """
+    Redirection 301 permanente des anciennes URLs /category/ vers /cat/
+    Utilisé pour corriger les problèmes d'indexation Google
+    """
+    return HttpResponsePermanentRedirect(reverse('blog_cat', args=[bcat]))
+
+
+def redirect_tag_trailing_slash(request, bcat):
+    """
+    Redirection 301 pour normaliser les URLs de tags avec trailing slash
+    """
+    return HttpResponsePermanentRedirect(reverse('blog_tag', args=[bcat]))
+
+
+def redirect_article_trailing_slash(request, bart):
+    """
+    Redirection 301 pour normaliser les URLs d'articles avec trailing slash
+    """
+    return HttpResponsePermanentRedirect(reverse('blog_play', args=[bart]))

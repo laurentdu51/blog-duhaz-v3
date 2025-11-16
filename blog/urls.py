@@ -1,6 +1,5 @@
 
 from django.urls import path, re_path
-from django.views.generic import RedirectView, TemplateView
 
 from blog import views
 from blog.feeds import LatestArticlesFeed
@@ -14,14 +13,24 @@ urlpatterns = [
 
 	path('update', views.blog_update, name='blog_update'),
 
+	# URLs de catégories (canoniques - sans trailing slash)
 	re_path(r'cat/(?P<bcat>[a-zA-Z0-9_.,-]+)$', views.blog_index, name='blog_cat'),
-	re_path(r'category/(?P<bcat>[a-zA-Z0-9_.,-]+)/$', RedirectView.as_view(url='/blog/cat/%(bcat)s')),
+	
+	# Redirection 301 permanente : anciennes URLs /category/ vers /cat/
+	# Résout le problème d'indexation Google avec redirections
+	re_path(r'category/(?P<bcat>[a-zA-Z0-9_.,-]+)/?$', views.redirect_old_category_url),
 
+	# URLs de tags (canoniques - sans trailing slash)
 	re_path(r'tag/(?P<bcat>[a-zA-Z0-9_.,-]+)$', views.blog_index, name='blog_tag'),
-	re_path(r'tag/(?P<bcat>[a-zA-Z0-9_.,-]+)/$', views.blog_index, name='blog_tag_ext'),
+	
+	# Redirection 301 : normalisation des URLs de tags avec trailing slash
+	re_path(r'tag/(?P<bcat>[a-zA-Z0-9_.,-]+)/$', views.redirect_tag_trailing_slash),
 
+	# URLs d'articles (canoniques - sans trailing slash)
 	re_path(r'(?P<bart>[a-zA-Z0-9_.,-]+)$', views.blog_play, name='blog_play'),
-	re_path(r'(?P<bart>[a-zA-Z0-9_.,-]+)/$', views.blog_play, name='blog_play_ext'),
+	
+	# Redirection 301 : normalisation des URLs d'articles avec trailing slash
+	re_path(r'(?P<bart>[a-zA-Z0-9_.,-]+)/$', views.redirect_article_trailing_slash),
 
 	
 ]

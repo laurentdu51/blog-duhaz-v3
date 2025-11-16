@@ -47,6 +47,8 @@ INSTALLED_APPS = [
 	'django.contrib.sessions',
 	'django.contrib.messages',
 	'django.contrib.staticfiles',
+	'django.contrib.sites',  # Requis pour le sitemap
+	'django.contrib.sitemaps',  # Pour le sitemap dynamique
 	'tinymce',
 	'import_export',  # Réactivé pour test avec Python 3.13
 	'crispy_forms',
@@ -209,3 +211,7 @@ TINYMCE_DEFAULT_CONFIG = {
     'menubar': True,
     'statusbar': True,
 }
+
+
+# Configuration pour django.contrib.sites (requis pour sitemaps)
+SITE_ID = 1
