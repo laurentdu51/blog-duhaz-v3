@@ -42,5 +42,6 @@ spec:
             periodSeconds: 10
       volumes:
         - name: data
-          persistentVolumeClaim:
-            claimName: uptime-kuma-data
+          hostPath:
+            path: /var/lib/uptime-kuma
+            type: DirectoryOrCreate
