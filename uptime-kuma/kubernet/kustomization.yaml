@@ -4,6 +4,7 @@ namespace: uptime-kuma
 
 resources:
   - namespace.yaml
+  - pv.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml
