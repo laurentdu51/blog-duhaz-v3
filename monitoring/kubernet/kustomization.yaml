@@ -5,7 +5,6 @@ namespace: monitoring
 resources:
   - namespace.yaml
   - vm-scrape-config.yaml
-  - vm.yaml
   - ksm.yaml
   - node-exporter.yaml
   - grafana.yaml
