@@ -72,6 +72,8 @@ spec:
         - --retentionPeriod=1
         - --storageDataPath=/storage
         - --promscrape.config=/etc/vm/scrape.yml
+        - --rule=/etc/vm/rules/*.yml
+        - --notifier.url=http://alertmanager.monitoring:9093
         image: victoriametrics/victoria-metrics:v1.144.0
         imagePullPolicy: IfNotPresent
         livenessProbe:
@@ -101,6 +103,8 @@ spec:
         - mountPath: /etc/vm/scrape.yml
           name: scrape-config
           subPath: scrape.yml
+        - mountPath: /etc/vm/rules
+          name: alert-rules
       securityContext: {}
       serviceAccountName: vm-single-victoria-metrics-single-server
       terminationGracePeriodSeconds: 60
@@ -108,6 +112,9 @@ spec:
       - configMap:
           name: vm-scrape-config
         name: scrape-config
+      - configMap:
+          name: vm-alert-rules
+        name: alert-rules
   updateStrategy: {}
   volumeClaimTemplates:
   - apiVersion: v1
