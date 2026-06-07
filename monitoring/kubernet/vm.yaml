@@ -71,6 +71,7 @@ spec:
         - --loggerFormat=json
         - --retentionPeriod=1
         - --storageDataPath=/storage
+        - --promscrape.config=/etc/vm/scrape.yml
         image: victoriametrics/victoria-metrics:v1.144.0
         imagePullPolicy: IfNotPresent
         livenessProbe:
@@ -97,10 +98,16 @@ spec:
         volumeMounts:
         - mountPath: /storage
           name: server-volume
+        - mountPath: /etc/vm/scrape.yml
+          name: scrape-config
+          subPath: scrape.yml
       securityContext: {}
       serviceAccountName: vm-single-victoria-metrics-single-server
       terminationGracePeriodSeconds: 60
-      volumes: null
+      volumes:
+      - configMap:
+          name: vm-scrape-config
+        name: scrape-config
   updateStrategy: {}
   volumeClaimTemplates:
   - apiVersion: v1
