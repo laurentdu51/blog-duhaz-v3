@@ -1,0 +1,16 @@
+persistence:
+  enabled: true
+  storageClassName: nfs
+  size: 2Gi
+service:
+  type: ClusterIP
+adminPassword: admin
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: VictoriaMetrics
+        url: http://vm-single-victoria-metrics-single-server:8428
+        type: prometheus
+        access: proxy
+        isDefault: true
