@@ -5,7 +5,6 @@ namespace: monitoring
 resources:
   - namespace.yaml
   - vm-scrape-config.yaml
-  - nfs.yaml
   - victoria-metrics.yaml
   - kube-state-metrics.yaml
   - node-exporter.yaml
