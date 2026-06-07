@@ -3,17 +3,7 @@ kind: ConfigMap
 metadata:
   name: grafana-dashboard-provider
   namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
 data:
-  dashboards.yaml: |
-    apiVersion: 1
-    providers:
-    - name: gitops
-      orgId: 1
-      folder: GitOps
-      type: file
-      disableDeletion: true
-      editable: true
-      allowUiUpdates: false
-      updateIntervalSeconds: 30
-      options:
-        path: /var/lib/grafana/dashboards/gitops
+  provider.json: |
