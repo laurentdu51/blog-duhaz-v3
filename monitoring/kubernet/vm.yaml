@@ -100,7 +100,17 @@ spec:
       securityContext: {}
       serviceAccountName: vm-single-victoria-metrics-single-server
       terminationGracePeriodSeconds: 60
-      volumes:
-      - emptyDir: {}
-        name: server-volume
+      volumes: null
   updateStrategy: {}
+  volumeClaimTemplates:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: server-volume
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 10Gi
+      storageClassName: nfs
