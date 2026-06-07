@@ -265,6 +265,9 @@ spec:
         - mountPath: /var/lib/grafana/dashboards/gitops/docker-containers.json
           name: dashboard-docker
           subPath: docker-containers.json
+        - mountPath: /var/lib/grafana/dashboards/gitops/kubernetes-cluster.json
+          name: dashboard-k8s
+          subPath: kubernetes-cluster.json
       enableServiceLinks: true
       securityContext:
         fsGroup: 472
@@ -290,6 +293,9 @@ spec:
       - configMap:
           name: grafana-dashboard-docker
         name: dashboard-docker
+      - configMap:
+          name: grafana-dashboard-k8s
+        name: dashboard-k8s
 ---
 apiVersion: v1
 kind: ServiceAccount
