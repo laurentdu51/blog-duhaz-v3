@@ -1,4 +1,3 @@
-WARNING: This chart is deprecated
 ---
 apiVersion: v1
 automountServiceAccountToken: false
