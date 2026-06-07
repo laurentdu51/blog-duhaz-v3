@@ -145,10 +145,11 @@ spec:
     port: 80
     protocol: TCP
     targetPort: grafana
+    nodePort: 30000
   selector:
     app.kubernetes.io/instance: grafana
     app.kubernetes.io/name: grafana
-  type: ClusterIP
+  type: NodePort
 ---
 apiVersion: apps/v1
 kind: Deployment
