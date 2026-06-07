@@ -3,5 +3,5 @@ kind: Kustomization
 namespace: monitoring
 
 resources:
-  - namespace.yaml
-  - vm-scrape-config.yaml
+  - custom-ns.yaml
+  - custom-scrape.yaml
