@@ -22,12 +22,16 @@ data:
       - job_name: docker-node-exporter
         static_configs:
           - targets:
-              - "192.168.1.245:9101"
+              - "192.168.1.245:19100"
+              - "192.168.1.242:19100"
+              - "192.168.1.247:19100"
             labels:
               service: docker-node-exporter
       - job_name: docker-cadvisor
         static_configs:
           - targets:
-              - "192.168.1.245:8080"
+              - "192.168.1.245:18080"
+              - "192.168.1.242:18080"
+              - "192.168.1.247:18080"
             labels:
               service: docker-cadvisor
