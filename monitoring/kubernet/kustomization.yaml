@@ -11,3 +11,6 @@ resources:
   - grafana.yaml
   - vm-alert-rules.yaml
   - vmalert.yaml
+  - grafana-dashboard-provider.yaml
+  - grafana-dashboard-node-full.yaml
+  - grafana-dashboard-docker.yaml

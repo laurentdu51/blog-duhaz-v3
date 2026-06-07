@@ -256,6 +256,15 @@ spec:
         - mountPath: /etc/grafana/provisioning/datasources/datasources.yaml
           name: config
           subPath: datasources.yaml
+        - mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
+          name: dashboard-provider
+          subPath: dashboards.yaml
+        - mountPath: /var/lib/grafana/dashboards/gitops/node-exporter-full.json
+          name: dashboard-node-full
+          subPath: node-exporter-full.json
+        - mountPath: /var/lib/grafana/dashboards/gitops/docker-containers.json
+          name: dashboard-docker
+          subPath: docker-containers.json
       enableServiceLinks: true
       securityContext:
         fsGroup: 472
@@ -272,6 +281,15 @@ spec:
         name: storage
       - emptyDir: {}
         name: search
+      - configMap:
+          name: grafana-dashboard-provider
+        name: dashboard-provider
+      - configMap:
+          name: grafana-dashboard-node-full
+        name: dashboard-node-full
+      - configMap:
+          name: grafana-dashboard-docker
+        name: dashboard-docker
 ---
 apiVersion: v1
 kind: ServiceAccount
