@@ -12,7 +12,7 @@ metadata:
   namespace: monitoring
 ---
 apiVersion: v1
- data:
+data:
    ldap-toml: ''
 kind: Secret
 metadata:
