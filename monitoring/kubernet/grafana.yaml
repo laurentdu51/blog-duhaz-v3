@@ -149,6 +149,19 @@ spec:
     app.kubernetes.io/name: grafana
   type: NodePort
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: nfs
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -270,7 +283,8 @@ spec:
       - configMap:
           name: grafana
         name: config
-      - emptyDir: {}
+      - persistentVolumeClaim:
+          claimName: grafana
         name: storage
       - emptyDir: {}
         name: search
