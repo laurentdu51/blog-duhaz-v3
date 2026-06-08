@@ -257,18 +257,6 @@ spec:
         - mountPath: /etc/grafana/provisioning/datasources/datasources.yaml
           name: config
           subPath: datasources.yaml
-        - mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
-          name: dashboard-provider
-          subPath: dashboards.yaml
-        - mountPath: /var/lib/grafana/dashboards/gitops/node-exporter-full.json
-          name: dashboard-node-full
-          subPath: node-exporter-full.json
-        - mountPath: /var/lib/grafana/dashboards/gitops/docker-containers.json
-          name: dashboard-docker
-          subPath: docker-containers.json
-        - mountPath: /var/lib/grafana/dashboards/gitops/kubernetes-cluster.json
-          name: dashboard-k8s
-          subPath: kubernetes-cluster.json
         - mountPath: /etc/grafana/provisioning/alerting
           name: alerting
       enableServiceLinks: true
@@ -288,18 +276,7 @@ spec:
         name: storage
       - emptyDir: {}
         name: search
-      - configMap:
-          name: grafana-dashboard-provider
-        name: dashboard-provider
-      - configMap:
-          name: grafana-dashboard-node-full
-        name: dashboard-node-full
-      - configMap:
-          name: grafana-dashboard-docker
-        name: dashboard-docker
-      - configMap:
-          name: grafana-dashboard-k8s
-        name: dashboard-k8s
+
       - configMap:
           name: grafana-alerting
         name: alerting
