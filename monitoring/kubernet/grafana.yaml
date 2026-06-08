@@ -12,10 +12,8 @@ metadata:
   namespace: monitoring
 ---
 apiVersion: v1
-data:
-  REDACTED: REDACTED
-  REDACTED: REDACTED
-  ldap-toml: ''
+ data:
+   ldap-toml: ''
 kind: Secret
 metadata:
   labels:
@@ -190,16 +188,6 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: status.podIP
-        - name: GF_SECURITY_ADMIN_USER
-          valueFrom:
-            secretKeyRef:
-              key: REDACTED
-              name: grafana
-        - name: GF_SECURITY_ADMIN_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              key: REDACTED
-              name: grafana
         - name: GF_PATHS_DATA
           value: /var/lib/grafana/
         - name: GF_PATHS_LOGS
