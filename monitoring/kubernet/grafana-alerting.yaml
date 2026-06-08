@@ -16,17 +16,6 @@ data:
             settings:
               bottoken: "8608976533:AAHH_Ln39JI5CfG4rzTywfcWVQXF-z8ywBQ"
               chatid: "8509158440"
-  policies.yaml: |
-    apiVersion: 1
-    policies:
-      - orgId: 1
-        receiver: Telegram
-        group_by:
-          - grafana_folder
-          - alertname
-        group_wait: 30s
-        group_interval: 5m
-        repeat_interval: 1h
   rules.yaml: |
     apiVersion: 1
     groups:
