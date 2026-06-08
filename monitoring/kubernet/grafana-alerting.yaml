@@ -115,3 +115,49 @@ data:
             annotations:
               summary: "Node {{ $labels.instance }} low disk space"
               description: "Node {{ $labels.instance }} has less than 10% disk space available on /."
+
+          - uid: service_http_down
+            title: Service HTTP Down
+            condition: A
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: P4169E866C3094E38
+                model:
+                  expr: probe_success{job="blackbox-http"} == 0
+                  intervalMs: 1000
+                  maxDataPoints: 100
+                  refId: A
+            noDataState: Alerting
+            execErrState: Alerting
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Service {{ $labels.instance }} is down"
+              description: "HTTP probe to {{ $labels.instance }} failed for more than 2 minutes."
+
+          - uid: service_email_port_down
+            title: Service Email Port Down
+            condition: A
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: P4169E866C3094E38
+                model:
+                  expr: probe_success{job="blackbox-tcp"} == 0
+                  intervalMs: 1000
+                  maxDataPoints: 100
+                  refId: A
+            noDataState: Alerting
+            execErrState: Alerting
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Email port {{ $labels.instance }} is down"
+              description: "TCP probe to {{ $labels.instance }} failed for more than 2 minutes."

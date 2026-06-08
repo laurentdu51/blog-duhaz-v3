@@ -10,4 +10,5 @@ resources:
   - node-exporter.yaml
   - grafana.yaml
   - grafana-alerting.yaml
+  - blackbox-exporter.yaml
 
