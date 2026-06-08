@@ -1,0 +1,117 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerting
+  namespace: monitoring
+data:
+  contactpoints.yaml: |
+    apiVersion: 1
+    contactPoints:
+      - orgId: 1
+        name: Telegram
+        receivers:
+          - uid: telegram-default
+            type: telegram
+            settings:
+              bottoken: "8608976533:AAHH_Ln39JI5CfG4rzTywfcWVQXF-z8ywBQ"
+              chatid: "8509158440"
+  rules.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: node-alerts
+        folder: GitOps
+        interval: 30s
+        rules:
+          - uid: node_down
+            title: Node Down
+            condition: A
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: P4169E866C3094E38
+                model:
+                  expr: up{job="node-exporter"} == 0
+                  intervalMs: 1000
+                  maxDataPoints: 100
+                  refId: A
+            noDataState: NoData
+            execErrState: Alerting
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Node {{ $labels.instance }} is down"
+              description: "Node {{ $labels.instance }} has been unreachable for more than 2 minutes."
+
+          - uid: node_high_memory
+            title: Node High Memory Usage
+            condition: A
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: P4169E866C3094E38
+                model:
+                  expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+                  intervalMs: 1000
+                  maxDataPoints: 100
+                  refId: A
+            noDataState: NoData
+            execErrState: Alerting
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Node {{ $labels.instance }} high memory usage"
+              description: "Node {{ $labels.instance }} memory usage is above 90% ({{ $value | humanizePercentage }})."
+
+          - uid: node_high_cpu
+            title: Node High CPU Usage
+            condition: A
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: P4169E866C3094E38
+                model:
+                  expr: (1 - rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 > 90
+                  intervalMs: 1000
+                  maxDataPoints: 100
+                  refId: A
+            noDataState: NoData
+            execErrState: Alerting
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Node {{ $labels.instance }} high CPU usage"
+              description: "Node {{ $labels.instance }} CPU usage is above 90% ({{ $value | humanizePercentage }})."
+
+          - uid: node_disk_pressure
+            title: Node Disk Pressure
+            condition: A
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: P4169E866C3094E38
+                model:
+                  expr: (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) * 100 < 10
+                  intervalMs: 1000
+                  maxDataPoints: 100
+                  refId: A
+            noDataState: NoData
+            execErrState: Alerting
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Node {{ $labels.instance }} low disk space"
+              description: "Node {{ $labels.instance }} has less than 10% disk space available on /."

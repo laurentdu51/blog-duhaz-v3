@@ -9,8 +9,7 @@ resources:
   - ksm.yaml
   - node-exporter.yaml
   - grafana.yaml
-  - vm-alert-rules.yaml
-  - vmalert.yaml
+  - grafana-alerting.yaml
   - grafana-dashboard-provider.yaml
   - grafana-dashboard-node-full.yaml
   - grafana-dashboard-docker.yaml
