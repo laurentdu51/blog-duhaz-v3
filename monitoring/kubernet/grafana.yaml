@@ -29,7 +29,7 @@ type: Opaque
 apiVersion: v1
 data:
   datasources.yaml: "apiVersion: 1\ndatasources:\n- access: proxy\n  isDefault: true\n\
-    \  name: VictoriaMetrics\n  type: prometheus\n  url: http://vm-single-victoria-metrics-single-server:8428\n"
+    \  name: VictoriaMetrics\n  type: prometheus\n  uid: VictoriaMetrics\n  url: http://vm-single-victoria-metrics-single-server:8428\n"
   grafana.ini: '[analytics]
 
     check_for_updates = true

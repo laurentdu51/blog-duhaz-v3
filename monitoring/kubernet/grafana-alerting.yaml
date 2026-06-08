@@ -32,7 +32,7 @@ data:
                 relativeTimeRange:
                   from: 600
                   to: 0
-                datasourceUid: P4169E866C3094E38
+                datasourceUid: VictoriaMetrics
                 model:
                   expr: up{job="node-exporter"} == 0
                   intervalMs: 1000
@@ -55,7 +55,7 @@ data:
                 relativeTimeRange:
                   from: 600
                   to: 0
-                datasourceUid: P4169E866C3094E38
+                datasourceUid: VictoriaMetrics
                 model:
                   expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
                   intervalMs: 1000
@@ -78,7 +78,7 @@ data:
                 relativeTimeRange:
                   from: 600
                   to: 0
-                datasourceUid: P4169E866C3094E38
+                datasourceUid: VictoriaMetrics
                 model:
                   expr: (1 - rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 > 90
                   intervalMs: 1000
@@ -101,7 +101,7 @@ data:
                 relativeTimeRange:
                   from: 600
                   to: 0
-                datasourceUid: P4169E866C3094E38
+                datasourceUid: VictoriaMetrics
                 model:
                   expr: (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) * 100 < 10
                   intervalMs: 1000
@@ -124,7 +124,7 @@ data:
                 relativeTimeRange:
                   from: 600
                   to: 0
-                datasourceUid: P4169E866C3094E38
+                datasourceUid: VictoriaMetrics
                 model:
                   expr: probe_success{job="blackbox-http"} == 0
                   intervalMs: 1000
@@ -147,7 +147,7 @@ data:
                 relativeTimeRange:
                   from: 600
                   to: 0
-                datasourceUid: P4169E866C3094E38
+                datasourceUid: VictoriaMetrics
                 model:
                   expr: probe_success{job="blackbox-tcp"} == 0
                   intervalMs: 1000
