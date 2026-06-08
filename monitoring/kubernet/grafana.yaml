@@ -266,6 +266,12 @@ spec:
         - mountPath: /var/lib/grafana/dashboards/gitops/kubernetes-cluster.json
           name: dashboard-k8s
           subPath: kubernetes-cluster.json
+        - mountPath: /var/lib/grafana/dashboards/gitops/node-exporter-full.json
+          name: dashboard-node-full
+          subPath: node-exporter-full.json
+        - mountPath: /var/lib/grafana/dashboards/gitops/docker-containers.json
+          name: dashboard-docker
+          subPath: docker-containers.json
         - mountPath: /etc/grafana/provisioning/alerting
           name: alerting
       enableServiceLinks: true
@@ -298,6 +304,12 @@ spec:
       - configMap:
           name: grafana-dashboard-k8s
         name: dashboard-k8s
+      - configMap:
+          name: grafana-dashboard-node-full
+        name: dashboard-node-full
+      - configMap:
+          name: grafana-dashboard-docker
+        name: dashboard-docker
 ---
 apiVersion: v1
 kind: ServiceAccount

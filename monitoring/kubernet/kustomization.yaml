@@ -14,4 +14,6 @@ resources:
   - grafana-dashboard-provider.yaml
   - grafana-dashboard-uptime.yaml
   - grafana-dashboard-k8s.yaml
+  - grafana-dashboard-node-full.yaml
+  - grafana-dashboard-docker.yaml
 
