@@ -263,6 +263,9 @@ spec:
         - mountPath: /var/lib/grafana/dashboards/gitops/uptime.json
           name: dashboard-uptime
           subPath: uptime.json
+        - mountPath: /var/lib/grafana/dashboards/gitops/kubernetes-cluster.json
+          name: dashboard-k8s
+          subPath: kubernetes-cluster.json
         - mountPath: /etc/grafana/provisioning/alerting
           name: alerting
       enableServiceLinks: true
@@ -292,6 +295,9 @@ spec:
       - configMap:
           name: grafana-dashboard-uptime
         name: dashboard-uptime
+      - configMap:
+          name: grafana-dashboard-k8s
+        name: dashboard-k8s
 ---
 apiVersion: v1
 kind: ServiceAccount
