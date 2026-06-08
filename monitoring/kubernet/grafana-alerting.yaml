@@ -16,6 +16,17 @@ data:
             settings:
               bottoken: "8608976533:AAHH_Ln39JI5CfG4rzTywfcWVQXF-z8ywBQ"
               chatid: "8509158440"
+  policies.yaml: |
+    apiVersion: 1
+    policies:
+      - orgId: 1
+        receiver: Telegram
+        group_by:
+          - grafana_folder
+          - alertname
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 1h
   rules.yaml: |
     apiVersion: 1
     groups:
@@ -68,7 +79,7 @@ data:
               severity: warning
             annotations:
               summary: "Node {{ $labels.instance }} high memory usage"
-              description: "Node {{ $labels.instance }} memory usage is above 90% ({{ $value | humanizePercentage }})."
+              description: "Node {{ $labels.instance }} memory usage is above 90%."
 
           - uid: node_high_cpu
             title: Node High CPU Usage
@@ -91,7 +102,7 @@ data:
               severity: warning
             annotations:
               summary: "Node {{ $labels.instance }} high CPU usage"
-              description: "Node {{ $labels.instance }} CPU usage is above 90% ({{ $value | humanizePercentage }})."
+              description: "Node {{ $labels.instance }} CPU usage is above 90%."
 
           - uid: node_disk_pressure
             title: Node Disk Pressure
