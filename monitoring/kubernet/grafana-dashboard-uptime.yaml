@@ -83,26 +83,22 @@ data:
         },
         {
           "id": 5,
-          "type": "table",
+          "type": "bargauge",
           "title": "État des services HTTP",
           "gridPos": { "h": 12, "w": 24, "x": 0, "y": 5 },
           "datasource": { "type": "prometheus", "uid": "${ds_prometheus}" },
-          "options": { "footer": { "show": false }, "sortBy": [ { "displayName": "Value" } ] },
+          "options": { "displayMode": "basic", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "values": false }, "showUnfilled": true, "sizing": "auto", "valueMode": "color" },
           "fieldConfig": {
             "defaults": {
-              "thresholds": { "steps": [ { "color": "red", "value": null }, { "color": "red", "value": 0 }, { "color": "green", "value": 1 } ] }
+              "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "red", "value": 0 }, { "color": "green", "value": 1 } ] },
+              "unit": "none",
+              "min": 0,
+              "max": 1
             },
-            "overrides": [
-              { "matcher": { "id": "byName", "options": "Service" }, "properties": [ { "id": "custom", "value": { "width": 260 } } ] },
-              { "matcher": { "id": "byName", "options": "Status" }, "properties": [ { "id": "unit", "value": "none" }, { "id": "custom", "value": { "displayMode": "color-background", "width": 100 } } ] }
-            ]
+            "overrides": []
           },
-          "transformations": [
-            { "id": "seriesToRows", "options": {} },
-            { "id": "organize", "options": { "excludeByName": { "Time": true }, "indexByName": { "Metric": 0, "Value": 1 }, "renameByName": { "Metric": "Service", "Value": "Status" } } }
-          ],
           "targets": [
-            { "expr": "probe_success{job=\"blackbox-http\"}", "instant": true, "legendFormat": "{{instance}}", "refId": "A" }
+            { "expr": "probe_success{job=\"blackbox-http\"}", "format": "time_series", "instant": true, "legendFormat": "{{instance}}", "refId": "A" }
           ]
         },
         {
@@ -172,26 +168,22 @@ data:
         },
         {
           "id": 10,
-          "type": "table",
+          "type": "bargauge",
           "title": "État des ports Email",
           "gridPos": { "h": 8, "w": 24, "x": 0, "y": 32 },
           "datasource": { "type": "prometheus", "uid": "${ds_prometheus}" },
-          "options": { "footer": { "show": false }, "sortBy": [ { "displayName": "Value" } ] },
+          "options": { "displayMode": "basic", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "values": false }, "showUnfilled": true, "sizing": "auto", "valueMode": "color" },
           "fieldConfig": {
             "defaults": {
-              "thresholds": { "steps": [ { "color": "red", "value": null }, { "color": "red", "value": 0 }, { "color": "green", "value": 1 } ] }
+              "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "red", "value": 0 }, { "color": "green", "value": 1 } ] },
+              "unit": "none",
+              "min": 0,
+              "max": 1
             },
-            "overrides": [
-              { "matcher": { "id": "byName", "options": "Service" }, "properties": [ { "id": "custom", "value": { "width": 260 } } ] },
-              { "matcher": { "id": "byName", "options": "Status" }, "properties": [ { "id": "unit", "value": "none" }, { "id": "custom", "value": { "displayMode": "color-background", "width": 100 } } ] }
-            ]
+            "overrides": []
           },
-          "transformations": [
-            { "id": "seriesToRows", "options": {} },
-            { "id": "organize", "options": { "excludeByName": { "Time": true }, "indexByName": { "Metric": 0, "Value": 1 }, "renameByName": { "Metric": "Service", "Value": "Status" } } }
-          ],
           "targets": [
-            { "expr": "probe_success{job=\"blackbox-tcp\"}", "instant": true, "legendFormat": "{{instance}}", "refId": "A" }
+            { "expr": "probe_success{job=\"blackbox-tcp\"}", "format": "time_series", "instant": true, "legendFormat": "{{instance}}", "refId": "A" }
           ]
         }
       ]
