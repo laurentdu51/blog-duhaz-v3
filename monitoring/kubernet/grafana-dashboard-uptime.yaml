@@ -90,11 +90,11 @@ data:
           "options": { "footer": { "show": false }, "sortBy": [ { "displayName": "Value" } ] },
           "fieldConfig": {
             "defaults": {
-              "thresholds": { "steps": [ { "color": "red", "value": null }, { "color": "red", "value": 0 }, { "color": "green", "value": 1 } ] },
-              "displayName": "Status"
+              "thresholds": { "steps": [ { "color": "red", "value": null }, { "color": "red", "value": 0 }, { "color": "green", "value": 1 } ] }
             },
             "overrides": [
-              { "matcher": { "id": "byName", "options": "Status" }, "properties": [ { "id": "displayName", "value": "Status" }, { "id": "unit", "value": "none" }, { "id": "custom", "value": { "displayMode": "color-background", "width": 100 } } ] }
+              { "matcher": { "id": "byName", "options": "instance" }, "properties": [ { "id": "displayName", "value": "Service" }, { "id": "custom", "value": { "width": 260 } } ] },
+              { "matcher": { "id": "byName", "options": "Value" }, "properties": [ { "id": "displayName", "value": "Status" }, { "id": "unit", "value": "none" }, { "id": "custom", "value": { "displayMode": "color-background", "width": 100 } } ] }
             ]
           },
           "transformations": [
@@ -178,11 +178,11 @@ data:
           "options": { "footer": { "show": false }, "sortBy": [ { "displayName": "Value" } ] },
           "fieldConfig": {
             "defaults": {
-              "thresholds": { "steps": [ { "color": "red", "value": null }, { "color": "red", "value": 0 }, { "color": "green", "value": 1 } ] },
-              "displayName": "Status"
+              "thresholds": { "steps": [ { "color": "red", "value": null }, { "color": "red", "value": 0 }, { "color": "green", "value": 1 } ] }
             },
             "overrides": [
-              { "matcher": { "id": "byName", "options": "Status" }, "properties": [ { "id": "displayName", "value": "Status" }, { "id": "unit", "value": "none" }, { "id": "custom", "value": { "displayMode": "color-background", "width": 100 } } ] }
+              { "matcher": { "id": "byName", "options": "instance" }, "properties": [ { "id": "displayName", "value": "Service" }, { "id": "custom", "value": { "width": 260 } } ] },
+              { "matcher": { "id": "byName", "options": "Value" }, "properties": [ { "id": "displayName", "value": "Status" }, { "id": "unit", "value": "none" }, { "id": "custom", "value": { "displayMode": "color-background", "width": 100 } } ] }
             ]
           },
           "transformations": [
