@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blog-duhaz
+  namespace: blog-duhaz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blog-duhaz
+  template:
+    metadata:
+      labels:
+        app: blog-duhaz
+    spec:
+      initContainers:
+        - name: init-dirs
+          image: busybox:1.36
+          command: ["mkdir", "-p", "/opt/blog/media"]
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: media
+              mountPath: /opt/blog/media
+
+      containers:
+        - name: django
+          image: 127.0.0.1:30500/blog-duhaz:latest
+          imagePullPolicy: Always
+          command: ["./entrypoint.sh"]
+          envFrom:
+            - configMapRef:
+                name: blog-duhaz-config
+            - secretRef:
+                name: blog-duhaz-secret
+          resources:
+            requests:
+              cpu: 100m
+              memory: 300Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: media
+              mountPath: /opt/blog/media
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: blog-duhaz-media
