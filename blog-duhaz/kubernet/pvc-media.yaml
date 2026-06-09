@@ -4,8 +4,9 @@ metadata:
   name: blog-duhaz-media
   namespace: blog-duhaz
 spec:
+  storageClassName: nfs
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
   resources:
     requests:
-      storage: 1Gi
+      storage: 5Gi

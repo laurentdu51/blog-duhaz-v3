@@ -6,7 +6,6 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - secret.yaml
-  - pv.yaml
   - pvc-media.yaml
   - redis.yaml
   - deployment.yaml

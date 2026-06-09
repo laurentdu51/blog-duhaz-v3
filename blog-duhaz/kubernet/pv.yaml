@@ -4,19 +4,12 @@ metadata:
   name: pv-blog-media
 spec:
   capacity:
-    storage: 1Gi
+    storage: 5Gi
   volumeMode: Filesystem
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
-  local:
-    path: /var/lib/blog-duhaz/media
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
-            - key: kubernetes.io/hostname
-              operator: In
-              values:
-                - k8s-cp-1
+  nfs:
+    server: 192.168.1.24
+    path: /share/container/blog-duhaz-v3/media
