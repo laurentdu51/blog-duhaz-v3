@@ -206,7 +206,7 @@
           "refId": "A"
         }
       ],
-      "title": "\ud83d\udcca Total Moniteur",
+      "title": "📊 Total Moniteur",
       "type": "stat"
     },
     {
@@ -266,7 +266,7 @@
           "refId": "A"
         }
       ],
-      "title": "\ud83d\udcc8 Disponibilit\u00e9",
+      "title": "📈 Disponibilit\u00e9",
       "type": "stat"
     },
     {
@@ -279,7 +279,7 @@
       },
       "id": 200,
       "panels": [],
-      "title": "\ud83c\udf10 SERVICES WEB (HTTP)",
+      "title": "🌐 SERVICES WEB (HTTP)",
       "type": "row"
     },
     {
@@ -297,11 +297,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -370,11 +370,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -443,11 +443,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -516,11 +516,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -589,11 +589,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -662,11 +662,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -735,11 +735,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -808,11 +808,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -881,11 +881,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -954,11 +954,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -1027,11 +1027,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -1100,11 +1100,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -1173,11 +1173,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -1246,11 +1246,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -1314,7 +1314,7 @@
       },
       "id": 300,
       "panels": [],
-      "title": "\ud83d\udce7 PORTS EMAIL (TCP)",
+      "title": "📧 PORTS EMAIL (TCP)",
       "type": "row"
     },
     {
@@ -1332,11 +1332,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -1405,11 +1405,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -1478,11 +1478,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -1551,11 +1551,11 @@
               "options": {
                 "0": {
                   "color": "red",
-                  "text": "\ud83d\udd34"
+                  "text": "🔴"
                 },
                 "1": {
                   "color": "green",
-                  "text": "\ud83d\udfe2"
+                  "text": "🟢"
                 }
               },
               "type": "value"
@@ -1619,7 +1619,7 @@
       },
       "id": 400,
       "panels": [],
-      "title": "\ud83d\udcca HISTORIQUE & TENDANCES",
+      "title": "📊 HISTORIQUE & TENDANCES",
       "type": "row"
     },
     {
