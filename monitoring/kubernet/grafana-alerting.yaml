@@ -416,7 +416,7 @@ data:
               4. Monitor resource usage on target node
           labels:
             severity: warning
-            team: application
+            team: infrastructure
             environment: production
           isPaused: false
 
@@ -577,12 +577,37 @@ data:
               3. Network connectivity issues
               4. Prometheus disk full or corrupted
               
-              **Actions:**
-              1. Check VictoriaMetrics status
-              2. Verify Prometheus targets
-              3. Check storage availability
+               **Actions:**
+               1. Check VictoriaMetrics status
+               2. Verify Prometheus targets
+               3. Check storage availability
           labels:
             severity: warning
             team: infrastructure
             environment: production
           isPaused: false
+
+  contact-points.yaml: |
+    apiVersion: 1
+    contactPoints:
+      - name: Telegram
+        receivers:
+          - uid: telegram-default
+            type: telegram
+            settings:
+              bottoken: ${TELEGRAM_BOT_TOKEN}
+              chatid: "8509158440"
+
+  templates.yaml: |
+    apiVersion: 1
+    templates:
+      - name: telegram-template
+        template: |
+          {{ define "telegram.message" }}
+          {{- range .Alerts -}}
+          {{- if eq .Labels.severity "critical" }}🔴
+          {{- else if eq .Labels.severity "warning" }}⚠️
+          {{- else }}ℹ️
+          {{- end }} [{{ .Status | toUpper }}] {{ .Labels.alertname }}{{ if .Labels.instance }} - {{ .Labels.instance }}{{ end }}{{ if .Annotations.summary }} | {{ .Annotations.summary }}{{ end }}
+          {{- end -}}
+          {{ end }}

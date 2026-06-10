@@ -224,7 +224,6 @@ spec:
           args:
             - --config.file=/config/blackbox.yml
             - --history.limit=100
-            - --web.telemetry-path=/metrics
           
           ports:
             - name: http
