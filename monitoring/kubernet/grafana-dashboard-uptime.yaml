@@ -4,7 +4,7 @@ metadata:
   name: grafana-dashboard-uptime
   namespace: monitoring
 data:
-  uptime-services.json: |
+  uptime.json: |
     {
       "annotations": {
         "list": [
