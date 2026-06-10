@@ -345,16 +345,27 @@ data:
                 intervalMs: 1000
                 maxDataPoints: 100
                 refId: A
+            - refId: B
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: VictoriaMetrics
+              model:
+                expr: probe_http_status_code{job="blackbox-http"}
+                intervalMs: 1000
+                maxDataPoints: 100
+                refId: B
           dashboardUid: ""
           panelId: 0
           noDataState: Alerting
           execErrState: Alerting
           for: 2m
           annotations:
-            summary: "🔴 Service {{ $labels.instance }} HTTP is DOWN"
+            summary: "🔴 Service {{ $labels.instance }} HTTP is DOWN ({{ $values.B }})"
             description: |
               **Service:** {{ $labels.instance }}
               **Check Type:** HTTP/HTTPS Probe
+              **HTTP Status Code:** {{ $values.B }}
               **Failure Duration:** > 2 minutes
               
               **Quick diagnostics:**
