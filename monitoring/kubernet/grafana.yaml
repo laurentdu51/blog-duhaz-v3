@@ -195,6 +195,18 @@ spec:
         helm.sh/chart: grafana-10.5.15
     spec:
       automountServiceAccountToken: true
+      initContainers:
+      - name: fix-permissions
+        image: docker.io/busybox:1.37
+        command:
+          - sh
+          - -c
+          - chown -R 472:472 /var/lib/grafana
+        securityContext:
+          runAsUser: 0
+        volumeMounts:
+        - mountPath: /var/lib/grafana
+          name: storage
       containers:
       - env:
         - name: POD_IP
@@ -243,6 +255,7 @@ spec:
           httpGet:
             path: /api/health
             port: grafana
+          initialDelaySeconds: 30
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
