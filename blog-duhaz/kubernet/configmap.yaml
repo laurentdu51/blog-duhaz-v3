@@ -13,3 +13,4 @@ data:
   DB_PORT: "3306"
   REDIS_HOST: "redis.blog-duhaz.svc.cluster.local"
   REDIS_PORT: "6379"
+  SECURE_SSL_REDIRECT: "False"

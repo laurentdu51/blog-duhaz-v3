@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: carb-cycling
+  namespace: carb-cycling
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: carb.duhaz.fr
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: carb-cycling-web
+                port:
+                  number: 80

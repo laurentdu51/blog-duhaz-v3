@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carb-cycling
+  namespace: carb-cycling
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: carb-cycling
+  template:
+    metadata:
+      labels:
+        app: carb-cycling
+    spec:
+      containers:
+        - name: django
+          image: 127.0.0.1:30500/carb-cycling:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: carb-cycling-config
+            - secretRef:
+                name: carb-cycling-secret
+          volumeMounts:
+            - name: sqlite
+              mountPath: /app/project/data
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 15
+      volumes:
+        - name: sqlite
+          persistentVolumeClaim:
+            claimName: carb-cycling-sqlite
