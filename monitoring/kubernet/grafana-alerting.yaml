@@ -16,6 +16,7 @@ data:
             settings:
               bottoken: "8608976533:AAHH_Ln39JI5CfG4rzTywfcWVQXF-z8ywBQ"
               chatid: "8509158440"
+              message: "{{ if .Alerts.Firing }}{{ if eq .Labels.severity \"critical\" }}🔴{{ else }}🟡{{ end }}{{ else }}🟢{{ end }} {{ .CommonLabels.alertname }} — {{ .Annotations.summary }} ({{ .Labels.severity }})"
   rules.yaml: |
     apiVersion: 1
     groups:
