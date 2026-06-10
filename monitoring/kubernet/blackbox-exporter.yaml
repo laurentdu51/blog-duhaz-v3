@@ -613,14 +613,9 @@ spec:
           port: 110  # POP3
         - protocol: TCP
           port: 995  # POP3 SSL
-    
-    # ICMP (ping)
-    - to:
-        - namespaceSelector: {}
-      ports:
-        - protocol: ICMP
 
 ---
+
 # ============================================================
 # HORIZONTAL POD AUTOSCALER (optionnel)
 # En cas de charges élevées
