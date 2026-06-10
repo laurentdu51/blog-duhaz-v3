@@ -341,31 +341,25 @@ data:
                 to: 0
               datasourceUid: VictoriaMetrics
               model:
-                expr: probe_success{job="blackbox-http"} == 0
+                expr: >
+                  probe_http_status_code{job="blackbox-http"} != 200
+                  and probe_http_status_code{job="blackbox-http"} != 301
+                  and probe_http_status_code{job="blackbox-http"} != 302
+                  and probe_http_status_code{job="blackbox-http"} != 304
                 intervalMs: 1000
                 maxDataPoints: 100
                 refId: A
-            - refId: B
-              relativeTimeRange:
-                from: 600
-                to: 0
-              datasourceUid: VictoriaMetrics
-              model:
-                expr: probe_http_status_code{job="blackbox-http"}
-                intervalMs: 1000
-                maxDataPoints: 100
-                refId: B
           dashboardUid: ""
           panelId: 0
           noDataState: Alerting
           execErrState: Alerting
           for: 2m
           annotations:
-            summary: "🔴 Service {{ $labels.instance }} HTTP is DOWN ({{ $values.B }})"
+            summary: "🔴 Service {{ $labels.instance }} HTTP is DOWN ({{ $value }})"
             description: |
               **Service:** {{ $labels.instance }}
               **Check Type:** HTTP/HTTPS Probe
-              **HTTP Status Code:** {{ $values.B }}
+              **HTTP Status Code:** {{ $value }}
               **Failure Duration:** > 2 minutes
               
               **Quick diagnostics:**
@@ -597,17 +591,6 @@ data:
             settings:
               bottoken: ${TELEGRAM_BOT_TOKEN}
               chatid: "8509158440"
-
-  templates.yaml: |
-    apiVersion: 1
-    templates:
-      - name: telegram-template
-        template: |
-          {{ define "telegram.message" }}
-          {{- range .Alerts -}}
-          {{- if eq .Labels.severity "critical" }}🔴
-          {{- else if eq .Labels.severity "warning" }}⚠️
-          {{- else }}ℹ️
-          {{- end }} [{{ .Status | toUpper }}] {{ .Labels.alertname }}{{ if .Labels.instance }} - {{ .Labels.instance }}{{ end }}{{ if .Annotations.summary }} | {{ .Annotations.summary }}{{ end }}
-          {{- end -}}
-          {{ end }}
+              parse_mode: "HTML"
+              message: |
+            {{- range .Alerts -}}{{- if eq .Labels.severity "critical" }}🔴{{- else if eq .Labels.severity "warning" }}⚠️{{- else }}ℹ️{{- end }} [{{ .Status | toUpper }}] {{ .Labels.alertname }}{{ if .Labels.instance }} - {{ .Labels.instance }}{{ end }}{{ if .Values.A }} (HTTP {{ .Values.A }}){{ end }}{{- end -}}
