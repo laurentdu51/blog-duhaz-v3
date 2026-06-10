@@ -599,9 +599,4 @@ data:
               chatid: "8509158440"
               parse_mode: "HTML"
               message: |
-                {{- range .Alerts -}}
-                {{- if eq .Labels.severity "critical" }}🔴
-                {{- else if eq .Labels.severity "warning" }}⚠️
-                {{- else }}ℹ️
-                {{- end }} [{{ .Status | toUpper }}] {{ .Labels.alertname }}{{ if .Labels.instance }} - {{ .Labels.instance }}{{ end }}
-                {{- end -}}
+            {{- range .Alerts -}}{{- if eq .Labels.severity "critical" }}🔴{{- else if eq .Labels.severity "warning" }}⚠️{{- else }}ℹ️{{- end }} [{{ .Status | toUpper }}] {{ .Labels.alertname }}{{ if .Labels.instance }} - {{ .Labels.instance }}{{ end }}{{- end -}}
