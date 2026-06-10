@@ -597,17 +597,11 @@ data:
             settings:
               bottoken: ${TELEGRAM_BOT_TOKEN}
               chatid: "8509158440"
-
-  templates.yaml: |
-    apiVersion: 1
-    templates:
-      - name: telegram-template
-        template: |
-          {{ define "telegram.message" }}
-          {{- range .Alerts -}}
-          {{- if eq .Labels.severity "critical" }}🔴
-          {{- else if eq .Labels.severity "warning" }}⚠️
-          {{- else }}ℹ️
-          {{- end }} [{{ .Status | toUpper }}] {{ .Labels.alertname }}{{ if .Labels.instance }} - {{ .Labels.instance }}{{ end }}{{ if .Annotations.summary }} | {{ .Annotations.summary }}{{ end }}
-          {{- end -}}
-          {{ end }}
+              parse_mode: "HTML"
+              message: |
+                {{- range .Alerts -}}
+                {{- if eq .Labels.severity "critical" }}🔴
+                {{- else if eq .Labels.severity "warning" }}⚠️
+                {{- else }}ℹ️
+                {{- end }} [{{ .Status | toUpper }}] {{ .Labels.alertname }}{{ if .Labels.instance }} - {{ .Labels.instance }}{{ end }}{{ if .Annotations.summary }} | {{ .Annotations.summary }}{{ end }}
+                {{- end -}}
