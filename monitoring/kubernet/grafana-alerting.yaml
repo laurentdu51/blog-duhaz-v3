@@ -603,5 +603,5 @@ data:
                 {{- if eq .Labels.severity "critical" }}🔴
                 {{- else if eq .Labels.severity "warning" }}⚠️
                 {{- else }}ℹ️
-                {{- end }} [{{ .Status | toUpper }}] {{ .Labels.alertname }}{{ if .Labels.instance }} - {{ .Labels.instance }}{{ end }}{{ if .Annotations.summary }} | {{ .Annotations.summary }}{{ end }}
+                {{- end }} [{{ .Status | toUpper }}] {{ .Labels.alertname }}{{ if .Labels.instance }} - {{ .Labels.instance }}{{ end }}
                 {{- end -}}
