@@ -323,6 +323,9 @@ spec:
       - configMap:
           name: grafana-dashboard-docker
         name: dashboard-docker
+      - configMap:
+          name: grafana-dashboard-uptime-laurent
+        name: dashboard-uptime-laurent   
 ---
 apiVersion: v1
 kind: ServiceAccount
