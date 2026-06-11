@@ -288,9 +288,6 @@ spec:
         - mountPath: /var/lib/grafana/dashboards/gitops/docker-containers.json
           name: dashboard-docker
           subPath: docker-containers.json
-        - mountPath: /var/lib/grafana/dashboards/gitops/grafana-dashboard-uptime-laurent.yaml
-          name: dashboard-uptime-laurent
-          subPath: grafana-dashboard-uptime-laurent.yaml
         - mountPath: /etc/grafana/provisioning/alerting
           name: alerting
       enableServiceLinks: true
