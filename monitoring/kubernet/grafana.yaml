@@ -291,6 +291,12 @@ spec:
         - mountPath: /var/lib/grafana/dashboards/gitops/docker-containers.json
           name: dashboard-docker
           subPath: docker-containers.json
+        - mountPath: /var/lib/grafana/dashboards/gitops/uptime-services-dynamique.json
+          name: dashboard-uptime-dynamic
+          subPath: uptime-services-dynamique.json
+        - mountPath: /var/lib/grafana/dashboards/gitops/uptime-services-laurent.json
+          name: dashboard-uptime-laurent
+          subPath: uptime-services-laurent.json
         - mountPath: /etc/grafana/provisioning/alerting
           name: alerting
       enableServiceLinks: true
@@ -329,6 +335,12 @@ spec:
       - configMap:
           name: grafana-dashboard-docker
         name: dashboard-docker
+      - configMap:
+          name: grafana-dashboard-uptime-dynamic
+        name: dashboard-uptime-dynamic
+      - configMap:
+          name: grafana-dashboard-uptime-laurent
+        name: dashboard-uptime-laurent
 ---
 apiVersion: v1
 kind: ServiceAccount
