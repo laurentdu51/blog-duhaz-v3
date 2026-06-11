@@ -15,11 +15,7 @@ resources:
   - grafana-dashboard-k8s.yaml
   - grafana-dashboard-node-full.yaml
   - grafana-dashboard-docker.yaml
-
-configMapGenerator:
-  - name: grafana-dashboard-uptime-laurent
-    files:
-      - uptime-services-laurent.json=grafana-dashboard-uptime-laurent.yaml
+  - grafana-dashboard-uptime-laurent.yaml
 
 generatorOptions:
   disableNameSuffixHash: true
