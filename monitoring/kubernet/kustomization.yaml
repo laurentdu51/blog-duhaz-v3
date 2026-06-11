@@ -19,7 +19,7 @@ resources:
 configMapGenerator:
   - name: grafana-dashboard-uptime-laurent
     files:
-      - uptime-laurent.json=grafana-dashboard-uptime-laurent.yaml
+      - uptime-services-laurent.json=grafana-dashboard-uptime-laurent.yaml
 
 generatorOptions:
   disableNameSuffixHash: true

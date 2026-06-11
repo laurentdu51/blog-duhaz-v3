@@ -279,7 +279,6 @@ spec:
         - mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
           name: dashboard-provider
           subPath: dashboards.yaml
-          subPath: uptime.json
         - mountPath: /var/lib/grafana/dashboards/gitops/kubernetes-cluster.json
           name: dashboard-k8s
           subPath: kubernetes-cluster.json
