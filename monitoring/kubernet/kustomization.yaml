@@ -12,10 +12,8 @@ resources:
   - grafana-alerting.yaml
   - blackbox-exporter.yaml
   - grafana-dashboard-provider.yaml
-  - grafana-dashboard-uptime.yaml
   - grafana-dashboard-k8s.yaml
   - grafana-dashboard-node-full.yaml
   - grafana-dashboard-docker.yaml
-  - grafana-dashboard-uptime-dynamic.yaml
   - grafana-dashboard-uptime-laurent.yaml
 
