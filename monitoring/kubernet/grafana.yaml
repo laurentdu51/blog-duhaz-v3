@@ -279,8 +279,6 @@ spec:
         - mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
           name: dashboard-provider
           subPath: dashboards.yaml
-        - mountPath: /var/lib/grafana/dashboards/gitops/uptime.json
-          name: dashboard-uptime
           subPath: uptime.json
         - mountPath: /var/lib/grafana/dashboards/gitops/kubernetes-cluster.json
           name: dashboard-k8s
@@ -291,9 +289,6 @@ spec:
         - mountPath: /var/lib/grafana/dashboards/gitops/docker-containers.json
           name: dashboard-docker
           subPath: docker-containers.json
-        - mountPath: /var/lib/grafana/dashboards/gitops/uptime-services-dynamique.json
-          name: dashboard-uptime-dynamic
-          subPath: uptime-services-dynamique.json
         - mountPath: /var/lib/grafana/dashboards/gitops/uptime-services-laurent.json
           name: dashboard-uptime-laurent
           subPath: uptime-services-laurent.json
@@ -324,9 +319,6 @@ spec:
           name: grafana-dashboard-provider
         name: dashboard-provider
       - configMap:
-          name: grafana-dashboard-uptime
-        name: dashboard-uptime
-      - configMap:
           name: grafana-dashboard-k8s
         name: dashboard-k8s
       - configMap:
@@ -335,9 +327,6 @@ spec:
       - configMap:
           name: grafana-dashboard-docker
         name: dashboard-docker
-      - configMap:
-          name: grafana-dashboard-uptime-dynamic
-        name: dashboard-uptime-dynamic
       - configMap:
           name: grafana-dashboard-uptime-laurent
         name: dashboard-uptime-laurent
