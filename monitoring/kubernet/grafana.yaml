@@ -201,10 +201,9 @@ spec:
         command:
           - sh
           - -c
-          - chmod -R 2775 /var/lib/grafana || true
+          - chown -R 472:472 /var/lib/grafana
         securityContext:
-          runAsUser: 472
-          runAsGroup: 472
+          runAsUser: 0
         volumeMounts:
         - mountPath: /var/lib/grafana
           name: storage
