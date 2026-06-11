@@ -4,7 +4,7 @@ metadata:
   name: carb-cycling
   namespace: carb-cycling
 spec:
-  ingressClassName: nginx
+  ingressClassName: traefik
   rules:
     - host: carb.duhaz.fr
       http:
