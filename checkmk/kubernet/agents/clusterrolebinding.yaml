@@ -1,0 +1,12 @@
+apiVersion: REDACTED/v1
+kind: ClusterRoleBinding
+metadata:
+  name: checkmk-k8s-collector
+roleRef:
+  apiGroup: REDACTED
+  kind: ClusterRole
+  name: checkmk-k8s-collector
+subjects:
+  - kind: ServiceAccount
+    name: checkmk-k8s-collector
+    namespace: checkmk

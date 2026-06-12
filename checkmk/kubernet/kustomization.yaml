@@ -7,6 +7,12 @@ resources:
   - pvc.yaml
   - service.yaml
   - deployment.yaml
+  - agents/agent-configmap.yaml
+  - agents/daemonset.yaml
+  - agents/serviceaccount.yaml
+  - agents/clusterrole.yaml
+  - agents/clusterrolebinding.yaml
+  - agents/k8s-collector.yaml
 
 generatorOptions:
   disableNameSuffixHash: true
