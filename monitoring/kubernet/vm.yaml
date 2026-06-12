@@ -46,7 +46,7 @@ metadata:
   namespace: monitoring
 spec:
   podManagementPolicy: OrderedReady
-  replicas: 1
+  replicas: 0 #temps que je teste le déploiement, à mettre à 1 ensuite
   selector:
     matchLabels:
       app: server
