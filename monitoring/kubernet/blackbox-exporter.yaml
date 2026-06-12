@@ -190,7 +190,7 @@ metadata:
     app: blackbox-exporter
     version: v0.25.0
 spec:
-  replicas: 1
+  replicas: 0 #temps que je teste le déploiement, à mettre à 1 ensuite
   strategy:
     type: RollingUpdate
     rollingUpdate:

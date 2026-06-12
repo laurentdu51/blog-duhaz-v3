@@ -239,7 +239,7 @@ spec:
     matchLabels:      
       app.kubernetes.io/name: kube-state-metrics
       app.kubernetes.io/instance: ksm
-  replicas: 1
+  replicas: 0 #temps que je teste le déploiement, à mettre à 1 ensuite
   strategy:
     type: RollingUpdate
   revisionHistoryLimit: 10

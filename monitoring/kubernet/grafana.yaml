@@ -173,7 +173,7 @@ metadata:
   name: grafana
   namespace: monitoring
 spec:
-  replicas: 1
+  replicas: 0 #temps que je teste le déploiement, à mettre à 1 ensuite
   revisionHistoryLimit: 10
   selector:
     matchLabels:
