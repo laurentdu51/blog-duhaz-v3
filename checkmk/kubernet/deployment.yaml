@@ -27,20 +27,20 @@ spec:
               name: http
           env:
             - name: SITE_ID
-              value: "mysite"
+              value: "cmk"
           volumeMounts:
             - name: checkmk-data
               mountPath: /var/lib/checkmk
           livenessProbe:
             httpGet:
-              path: /mysite/
+              path: /cmk/
               port: 5000
             initialDelaySeconds: 120
             periodSeconds: 30
             timeoutSeconds: 10
           readinessProbe:
             httpGet:
-              path: /mysite/
+              path: /cmk/
               port: 5000
             initialDelaySeconds: 60
             periodSeconds: 10
