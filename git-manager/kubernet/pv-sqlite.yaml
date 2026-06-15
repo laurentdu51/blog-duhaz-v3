@@ -12,4 +12,4 @@ spec:
   storageClassName: ""
   nfs:
     server: 192.168.1.24
-    path: /share/container/git-manager/sqlite
+    path: /kubernet/git-manager/sqlite
