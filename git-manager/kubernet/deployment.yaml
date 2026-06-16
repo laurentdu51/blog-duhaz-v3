@@ -13,6 +13,18 @@ spec:
       labels:
         app: git-manager
     spec:
+      initContainers:
+        - name: fix-permissions
+          image: busybox
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              chmod 700 /ssh 2>/dev/null || true
+              chmod 600 /ssh/* 2>/dev/null || true
+              ls -la /ssh/
+          volumeMounts:
+            - name: ssh
+              mountPath: /ssh
       containers:
         - name: django
           image: 127.0.0.1:30500/git-manager:latest
