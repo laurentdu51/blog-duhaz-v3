@@ -4,7 +4,11 @@ metadata:
   name: carb-cycling
   namespace: carb-cycling
 spec:
+<<<<<<< HEAD
   replicas: 1
+=======
+  replicas: 3
+>>>>>>> ae174c2 (update)
   selector:
     matchLabels:
       app: carb-cycling
@@ -28,10 +32,17 @@ spec:
               mountPath: /app/project/data
           resources:
             requests:
+<<<<<<< HEAD
               memory: "128Mi"
               cpu: "100m"
             limits:
               memory: "256Mi"
+=======
+                        memory: 512Mi
+              cpu: "100m"
+            limits:
+                        memory: 512Mi
+>>>>>>> ae174c2 (update)
               cpu: "250m"
           readinessProbe:
             tcpSocket:

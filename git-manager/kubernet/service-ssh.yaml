@@ -11,4 +11,8 @@ spec:
       port: 22
       targetPort: 22
       nodePort: 30222
+<<<<<<< HEAD
   type: NodePort
+=======
+  type: LoadBalancer
+>>>>>>> ae174c2 (update)

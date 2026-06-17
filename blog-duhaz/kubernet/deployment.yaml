@@ -6,12 +6,19 @@ metadata:
 spec:
   replicas: 1
   selector:
+<<<<<<< HEAD
     matchLabels:
       app: blog-duhaz
   template:
     metadata:
       labels:
         app: blog-duhaz
+=======
+    replicas: 3\n  selector:\n    matchLabels:\n      app: blog-duhaz\n
+  template:
+    metadata:
+      replicas: 3\n  selector:\n    matchLabels:\n      app: blog-duhaz\n
+>>>>>>> ae174c2 (update)
     spec:
       containers:
         - name: django

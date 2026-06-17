@@ -8,6 +8,10 @@ spec:
     app: git-manager
   ports:
     - protocol: TCP
+<<<<<<< HEAD
       port: 80
+=======
+      port: 8888
+>>>>>>> ae174c2 (update)
       targetPort: 8000
   type: NodePort

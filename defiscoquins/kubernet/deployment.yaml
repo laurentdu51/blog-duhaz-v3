@@ -5,9 +5,13 @@ metadata:
   namespace: defiscoquins
 spec:
   replicas: 1
+<<<<<<< HEAD
   selector:
     matchLabels:
       app: defiscoquins
+=======
+  replicas: 3\n  selector:\n    matchLabels:\n      app: defiscoquins\n
+>>>>>>> ae174c2 (update)
   template:
     metadata:
       labels:
