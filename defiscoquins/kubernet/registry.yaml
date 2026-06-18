@@ -60,9 +60,17 @@ metadata:
   name: registry
   namespace: defiscoquins
 spec:
-  type: NodePort
-  ports:
-    - port: 5000
-      nodePort: 30500
-  selector:
-    app: registry
+  # type: NodePort
+  # ports:
+  #   - port: 5000
+  #     nodePort: 30500
+  # selector:
+  #   app: registry
+  type: LoadBalancer
+    selector:
+      app: defiscoquins
+    ports:
+      - protocol: TCP
+        port: 80
+        targetPort: 8000
+        name: web
