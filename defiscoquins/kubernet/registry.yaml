@@ -13,8 +13,6 @@ spec:
       labels:
         app: registry
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: k8s-cp-1
       tolerations:
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
