@@ -60,11 +60,10 @@ metadata:
   name: registry
   namespace: defiscoquins
 spec:
-  type: LoadBalancer
-    selector:
-      app: defiscoquins
-    ports:
-      - protocol: TCP
-        port: 80
-        targetPort: 8000
-        name: web
+  selector:
+    app: registry
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
+      name: registry
