@@ -10,12 +10,5 @@ spec:
     - protocol: TCP
       port: 80
       targetPort: 8000
-#  type: NodePort
+      name: web
   type: LoadBalancer
-    selector:
-      app: defiscoquins
-    ports:
-      - protocol: TCP
-        port: 80
-        targetPort: 8000
-        name: web

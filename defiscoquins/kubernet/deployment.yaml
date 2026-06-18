@@ -57,6 +57,5 @@ spec:
 
       volumes:
         - name: media
-          hostPath:
-            path: /var/lib/defiscoquins/media
-            type: DirectoryOrCreate
+          persistentVolumeClaim:
+            claimName: defiscoquins-media

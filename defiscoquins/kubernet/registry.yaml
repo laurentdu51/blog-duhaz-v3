@@ -38,9 +38,8 @@ spec:
               mountPath: /var/lib/registry
       volumes:
         - name: data
-          hostPath:
-            path: /var/lib/defiscoquins/registry
-            type: DirectoryOrCreate
+          persistentVolumeClaim:
+            claimName: registry-pvc
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -60,11 +59,11 @@ metadata:
   name: registry
   namespace: defiscoquins
 spec:
+  selector:
+    app: registry
+  ports:
+    - protocol: TCP
+      port: 5000
+      targetPort: 5000
+      name: registry
   type: LoadBalancer
-    selector:
-      app: defiscoquins
-    ports:
-      - protocol: TCP
-        port: 80
-        targetPort: 8000
-        name: web
