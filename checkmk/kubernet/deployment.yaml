@@ -7,15 +7,11 @@ metadata:
     app.kubernetes.io/name: checkmk
     app.kubernetes.io/component: server
 spec:
-<<<<<<< HEAD
-  replicas: 1
-  selector:
-    matchLabels:
-=======
-  replicas: 3\n  selector:\n    matchLabels:
->>>>>>> ae174c2 (update)
-      app.kubernetes.io/name: checkmk
-      app.kubernetes.io/component: server
+  replicas: 3
+    selector:
+      matchLabels:
+        app.kubernetes.io/name: checkmk
+        app.kubernetes.io/component: server
   template:
     metadata:
       labels:
