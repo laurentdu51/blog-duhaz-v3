@@ -9,6 +9,7 @@ resources:
   - registry.yaml
   # - caddy-configmap.yaml  # Caddy est sur Docker, pas en sidecar
   - pv.yaml
+  - pvc-media.yaml
   - redis.yaml
   - deployment.yaml
   - service.yaml

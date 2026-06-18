@@ -47,6 +47,7 @@ metadata:
   name: registry-pvc
   namespace: defiscoquins
 spec:
+  storageClassName: ""
   accessModes:
     - ReadWriteOnce
   resources:

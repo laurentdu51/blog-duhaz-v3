@@ -4,6 +4,7 @@ metadata:
   name: defiscoquins-media
   namespace: defiscoquins
 spec:
+  storageClassName: ""
   accessModes:
     - ReadWriteOnce
   resources:
