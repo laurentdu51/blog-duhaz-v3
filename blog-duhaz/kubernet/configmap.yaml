@@ -1,11 +1,16 @@
 apiVersion: v1
 data:
-  ALLOWED_HOSTS: www.duhaz.fr,duhaz.fr,localhost,127.0.0.1
+  ALLOWED_HOSTS: www.duhaz.fr,duhaz.fr,localhost,127.0.0.1,192.168.1.247
   CSRF_TRUSTED_ORIGINS: https://www.duhaz.fr,https://duhaz.fr
-  DB_ENGINE: sqlite3
+  DB_ENGINE: mysql
+  DB_NAME: duhaz_blog
+  DB_USER: root
+  DB_HOST: "192.168.1.245"
+  DB_PORT: "3306"
   DEBUG: "True"
   REDIS_HOST: redis.blog-duhaz.svc.cluster.local
   REDIS_PORT: "6379"
+  SECURE_SSL_REDIRECT: "False"
 kind: ConfigMap
 metadata:
   name: blog-duhaz-config
