@@ -17,7 +17,17 @@ spec:
         - name: django
           image: 127.0.0.1:30500/blog-duhaz:latest
           imagePullPolicy: Always
-          command: ["./entrypoint.sh"]
+          command:
+            - sh
+            - -c
+            - |
+              python manage.py migrate --noinput
+              python manage.py collectstatic --noinput --clear 2>/dev/null || true
+              exec gunicorn duhaz_blog.wsgi:application \
+                --bind 0.0.0.0:8000 \
+                --workers 3 \
+                --timeout 120 \
+                --log-level=info
           envFrom:
             - configMapRef:
                 name: blog-duhaz-config

@@ -7,7 +7,7 @@ data:
   DB_USER: root
   DB_HOST: "192.168.1.245"
   DB_PORT: "3306"
-  DEBUG: "True"
+  DEBUG: "False"
   REDIS_HOST: redis.blog-duhaz.svc.cluster.local
   REDIS_PORT: "6379"
   SECURE_SSL_REDIRECT: "False"
