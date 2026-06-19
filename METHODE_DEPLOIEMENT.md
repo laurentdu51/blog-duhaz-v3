@@ -317,6 +317,46 @@ kubectl patch application <app> -n argocd --type merge \
 
 ---
 
+## Reverse proxy externe (Caddy)
+
+Un serveur Caddy sur `87.91.198.92` (duhazland) fait office de proxy inverse pour les domaines pointant vers des IP publiques.
+
+### Architecture
+
+```
+Client → tools.duhaz.fr (DNS → 87.91.198.92)
+         ↓
+       Caddy (TLS termination, redirection HTTP→HTTPS)
+         ↓
+       Port forward → 192.168.1.249:80 (Traefik Ingress)
+         ↓
+       Ingress → Service ClusterIP → Pod
+```
+
+### Rôle
+
+- **Terminaison TLS** : Caddy gère les certificats Let's Encrypt automatiquement
+- **Redirection HTTP→HTTPS** : Caddy redirige le port 80 vers 443
+- **Proxy** : Forwarde les requêtes vers Traefik du cluster Kube en HTTP
+
+### Configuration Caddy (exemple)
+
+```
+tools.duhaz.fr {
+    reverse_proxy 192.168.1.249:80
+}
+```
+
+> **Note** : Caddy ne fait pas partie du cluster Kube. Il est hébergé sur une machine externe (duhazland). Le DNS des domaines doit pointer vers `87.91.198.92`, pas vers l'IP du cluster.
+
+### Checklist DNS
+
+- [ ] Domaine → `87.91.198.92` (Caddy externe)
+- [ ] Caddy reverse_proxy → `192.168.1.249:80` (Traefik)
+- [ ] Vérifier avec `curl https://<domaine>`
+
+---
+
 ## Checklist de validation
 
 - [ ] Image buildée et push dans le registry
@@ -326,6 +366,6 @@ kubectl patch application <app> -n argocd --type merge \
 - [ ] ArgoCD App créée et sync
 - [ ] Pod `Running 1/1`
 - [ ] Ingress créé (vérifier `kubectl get ingress -n <app>`)
-- [ ] DNS pointe vers `192.168.1.249` (Traefik)
-- [ ] HTTP 200 sur le domaine
+- [ ] DNS pointe vers `192.168.1.249` (Traefik, interne) **ou** `87.91.198.92` (Caddy, externe)
+- [ ] HTTP 200 sur le domaine (`curl -I https://<domaine>`)
 - [ ] `DEBUG=False` et `SECURE_SSL_REDIRECT=True` en prod
