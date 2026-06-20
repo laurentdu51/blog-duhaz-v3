@@ -29,7 +29,7 @@ spec:
         - name: django
           image: 127.0.0.1:30500/git-manager:latest
           imagePullPolicy: Always
-          command: ["/entrypoint.sh"]
+          command: ["/bin/sh", "/entrypoint-custom.sh"]
           envFrom:
             - configMapRef:
                 name: git-manager-config
@@ -48,6 +48,9 @@ spec:
             - containerPort: 22
               name: ssh
           volumeMounts:
+            - name: custom-entrypoint
+              mountPath: /entrypoint-custom.sh
+              subPath: entrypoint.sh
             - name: sqlite
               mountPath: /app/data
             - name: ssh
@@ -65,6 +68,10 @@ spec:
             initialDelaySeconds: 20
             periodSeconds: 10
       volumes:
+        - name: custom-entrypoint
+          configMap:
+            name: git-manager-entrypoint
+            defaultMode: 0755
         - name: sqlite
           persistentVolumeClaim:
             claimName: git-manager-sqlite
