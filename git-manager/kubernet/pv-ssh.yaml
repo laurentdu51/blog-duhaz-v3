@@ -2,6 +2,8 @@ apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: pv-git-manager-ssh
+  labels:
+    volume: git-manager-ssh
 spec:
   capacity:
     storage: 1Gi
