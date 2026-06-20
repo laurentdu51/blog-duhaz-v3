@@ -70,16 +70,16 @@ data:
     cron &
 
     cat > /tmp/gunicorn_conf.py << 'PYEOF'
-import os
+    import os
 
-def when_ready(server):
-    host = os.environ.get('GIT_SSH_HOST')
-    if host:
-        import git_manager.utils
-        orig = git_manager.utils.detect_server_ip
-        git_manager.utils.detect_server_ip = lambda request: host
-        server.log.info(f"🐳 detect_server_ip -> {host}")
-PYEOF
+    def when_ready(server):
+        host = os.environ.get('GIT_SSH_HOST')
+        if host:
+            import git_manager.utils
+            orig = git_manager.utils.detect_server_ip
+            git_manager.utils.detect_server_ip = lambda request: host
+            server.log.info(f"GIT_SSH_HOST -> {host}")
+    PYEOF
 
     WORKERS="${GUNICORN_WORKERS:-2}"
     echo "🚀 Gunicorn ($WORKERS workers) sur :8000 (preload)"
