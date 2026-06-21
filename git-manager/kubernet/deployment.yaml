@@ -19,7 +19,7 @@ spec:
           command:
             - sh
             - -c
-            - chmod 700 /root/.ssh || true
+            - chmod 700 /root/.ssh && chmod 600 /root/.ssh/github /root/.ssh/id_ed25519 /root/.ssh/authorized_keys 2>/dev/null || true
           securityContext:
             runAsUser: 0
           volumeMounts:
