@@ -8,7 +8,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: git-manager.intra
+    - host: git-manager.duhaz.fr
       http:
         paths:
           - pathType: Prefix
