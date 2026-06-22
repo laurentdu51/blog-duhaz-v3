@@ -14,5 +14,5 @@ data:
   GUNICORN_WORKERS: "2"
   ENABLE_SSH_SERVER: "true"
   CRON_SCHEDULE: "*/15 * * * *"
-  GIT_SSH_HOST: "git-manager.duhaz.fr"
-  SSH_PORT: "2222"
+  GIT_SSH_HOST: "192.168.1.240"
+  SSH_PORT: "32222"

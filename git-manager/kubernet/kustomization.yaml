@@ -16,4 +16,3 @@ resources:
   - deployment.yaml
   - service-web.yaml
   - service-ssh.yaml
-  - ingress.yaml
