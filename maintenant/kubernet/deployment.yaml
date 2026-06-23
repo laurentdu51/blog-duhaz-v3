@@ -39,7 +39,6 @@ spec:
               drop:
                 - ALL
           volumeMounts:
-          volumeMounts:
             - name: data
               mountPath: /data
             - name: tmp
@@ -48,14 +47,16 @@ spec:
             httpGet:
               path: /api/v1/health
               port: 8080
-            initialDelaySeconds: 5
+            initialDelaySeconds: 120
             periodSeconds: 30
+            failureThreshold: 5
           readinessProbe:
             httpGet:
               path: /api/v1/health
               port: 8080
-            initialDelaySeconds: 3
+            initialDelaySeconds: 60
             periodSeconds: 10
+            failureThreshold: 5
           resources:
             requests:
               cpu: 50m
