@@ -18,16 +18,10 @@ spec:
         app: maintenant
     spec:
       serviceAccountName: maintenant
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 65534
-        runAsGroup: 65534
-        fsGroup: 65534
       containers:
         - name: maintenant
           image: 127.0.0.1:30500/maintenant:latest
           imagePullPolicy: Always
-          command: ["/app/maintenant"]
           envFrom:
             - configMapRef:
                 name: maintenant-config
@@ -39,8 +33,12 @@ spec:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
+              add:
+                - SETUID
+                - SETGID
               drop:
                 - ALL
+          volumeMounts:
           volumeMounts:
             - name: data
               mountPath: /data
