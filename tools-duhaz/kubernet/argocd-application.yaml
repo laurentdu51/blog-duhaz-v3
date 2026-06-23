@@ -10,7 +10,7 @@ spec:
   project: default
   source:
     path: tools-duhaz/kubernet
-    repoURL: ssh://root@vm2:2222/repot/k8s-manifests
+    repoURL: ssh://root@192.168.1.240:32222/repos/k8s-manifests
     targetRevision: main
   syncPolicy:
     automated:

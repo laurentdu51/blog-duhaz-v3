@@ -246,7 +246,7 @@ kubectl -n registry run kaniko-build-<app> --restart=Never --image=gcr.io/kaniko
     "initContainers": [{
       "name": "prepare-context",
       "image": "alpine/git",
-      "command": ["git", "clone", "ssh://git@vm2:2222/repot/<app>.git", "/workspace"],
+      "command": ["git", "clone", "ssh://git@192.168.1.240:32222/repos/<app>.git", "/workspace"],
       "volumeMounts": [{"name": "workspace", "mountPath": "/workspace"}]
     }],
     "containers": [{
@@ -286,7 +286,7 @@ spec:
   project: default
   source:
     path: <app>/kubernet
-    repoURL: ssh://root@vm2:2222/repot/k8s-manifests
+    repoURL: ssh://root@192.168.1.240:32222/repos/k8s-manifests
     targetRevision: main
   syncPolicy:
     automated:
