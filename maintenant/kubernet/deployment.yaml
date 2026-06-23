@@ -25,8 +25,9 @@ spec:
         fsGroup: 65534
       containers:
         - name: maintenant
-          image: 127.0.0.1:30500/maintenant:latest
+          image: 192.168.1.250:5000/maintenant:latest
           imagePullPolicy: Always
+          command: ["/app/maintenant"]
           envFrom:
             - configMapRef:
                 name: maintenant-config
