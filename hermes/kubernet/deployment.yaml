@@ -13,6 +13,10 @@ spec:
       labels:
         app: hermes
     spec:
+      hostAliases:
+        - ip: "192.168.1.49"
+          hostnames:
+            - "pc-tv"
       initContainers:
         - name: init-dirs
           image: busybox:1.36
@@ -26,7 +30,7 @@ spec:
         - name: hermes
           image: nousresearch/hermes-agent:latest
           imagePullPolicy: Always
-          command: ["hermes", "gateway", "run"]
+          args: ["gateway", "run"]
           resources:
             requests:
               cpu: 100m
@@ -42,6 +46,10 @@ spec:
               value: "true"
             - name: API_SERVER_HOST
               value: "0.0.0.0"
+            - name: API_SERVER_KEY
+              value: "209b69eb344bf41b06460f39c171c78a47efa22bfa08008a5e771953efa52d68"
+            - name: GATEWAY_ALLOW_ALL_USERS
+              value: "true"
           volumeMounts:
             - name: data
               mountPath: /opt/data

@@ -1,0 +1,56 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: data-migrate
+  namespace: agent-tim
+spec:
+  restartPolicy: Never
+  containers:
+    - name: migrator
+      image: alpine:3.19
+      command:
+        - /bin/sh
+        - -c
+        - |
+          apk add --no-cache rsync
+          echo "Waiting for NFS directories to be created..."
+          sleep 15
+          echo "=== Available NFS dirs ==="
+          ls -la /mnt/old/
+          echo ""
+          echo "=== Old data paths ==="
+          ls -la /mnt/old/hermes-hermes-data-pvc-416c8e6d-67e1-4ba7-bf3c-6f6b91a1cc91/ 2>&1 | head -5
+          ls -la /mnt/old/open-webui-open-webui-data-pvc-2d9ce04c-b294-45b5-899b-defd92575170/ 2>&1 | head -5
+          echo ""
+          echo "=== New PVC mount points ==="
+          ls -la /mnt/new/hermes/ /mnt/new/open-webui/ 2>&1
+          echo ""
+          echo "--- Copying Hermes data ---"
+          rsync -av /mnt/old/hermes-hermes-data-pvc-416c8e6d-67e1-4ba7-bf3c-6f6b91a1cc91/ /mnt/new/hermes/ 2>&1
+          echo ""
+          echo "--- Copying Open WebUI data ---"
+          rsync -av /mnt/old/open-webui-open-webui-data-pvc-2d9ce04c-b294-45b5-899b-defd92575170/ /mnt/new/open-webui/ 2>&1
+          echo ""
+          echo "--- Verification ---"
+          echo "Hermes new: $(du -sh /mnt/new/hermes/ | cut -f1)"
+          echo "Open WebUI new: $(du -sh /mnt/new/open-webui/ | cut -f1)"
+          echo "Done."
+      volumeMounts:
+        - name: nfs-root
+          mountPath: /mnt/old
+          readOnly: true
+        - name: new-hermes
+          mountPath: /mnt/new/hermes
+        - name: new-openwebui
+          mountPath: /mnt/new/open-webui
+  volumes:
+    - name: nfs-root
+      nfs:
+        server: 192.168.1.24
+        path: /kubernet
+    - name: new-hermes
+      persistentVolumeClaim:
+        claimName: hermes-data
+    - name: new-openwebui
+      persistentVolumeClaim:
+        claimName: open-webui-data
