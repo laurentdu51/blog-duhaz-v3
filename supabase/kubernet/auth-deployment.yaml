@@ -1,0 +1,152 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: supabase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supabase
+      component: auth
+  template:
+    metadata:
+      labels:
+        app: supabase
+        component: auth
+    spec:
+      containers:
+        - name: gotrue
+          image: supabase/gotrue:v2.150.0
+          ports:
+            - containerPort: 9999
+          env:
+            - name: GOTRUE_API_HOST
+              value: "0.0.0.0"
+            - name: API_EXTERNAL_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: API_EXTERNAL_URL
+            - name: GOTRUE_SITE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: SITE_URL
+            - name: GOTRUE_MAILER_URLPATHS_CONFIRMATION
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: MAILER_URLPATHS_CONFIRMATION
+            - name: GOTRUE_MAILER_URLPATHS_INVITE
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: MAILER_URLPATHS_INVITE
+            - name: GOTRUE_MAILER_URLPATHS_RECOVERY
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: MAILER_URLPATHS_RECOVERY
+            - name: GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: MAILER_URLPATHS_EMAIL_CHANGE
+            - name: GOTRUE_DB_DRIVER
+              value: "postgres"
+            - name: GOTRUE_DB_DATABASE_URL
+              value: "postgres://postgres:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+            - name: GOTRUE_DB_DISABLE_QUERY_CACHE
+              value: "false"
+            - name: GOTRUE_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
+            - name: GOTRUE_JWT_EXP
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: JWT_EXPIRY
+            - name: GOTRUE_JWT_ISSUER
+              value: "supabase"
+            - name: GOTRUE_DISABLE_SIGNUP
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: DISABLE_SIGNUP
+            - name: GOTRUE_EXTERNAL_EMAIL_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: ENABLE_EMAIL_SIGNUP
+            - name: GOTRUE_MAILER_AUTOCONFIRM
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: ENABLE_EMAIL_AUTOCONFIRM
+            - name: GOTRUE_SMTP_ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: smtp-admin-email
+            - name: GOTRUE_SMTP_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: smtp-host
+            - name: GOTRUE_SMTP_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: smtp-port
+            - name: GOTRUE_SMTP_USER
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: smtp-user
+            - name: GOTRUE_SMTP_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: smtp-pass
+            - name: GOTRUE_SMTP_SENDER_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: smtp-sender-name
+            - name: GOTRUE_LOG_LEVEL
+              value: "info"
+            - name: GOTRUE_OPERATOR_TOKEN
+              value: "supabase-operator-token"
+            - name: GOTRUE_MAILER_SUBJECTS_CONFIRMATION
+              value: "Confirm Your Signup"
+            - name: GOTRUE_MAILER_SUBJECTS_INVITE
+              value: "You have been invited"
+            - name: GOTRUE_MAILER_SUBJECTS_RECOVERY
+              value: "Reset Your Password"
+            - name: GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE
+              value: "Confirm Email Change"
+            - name: GOTRUE_EXTERNAL_PHONE_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: ENABLE_PHONE_SIGNUP
+            - name: GOTRUE_SMS_AUTOCONFIRM
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: ENABLE_PHONE_AUTOCONFIRM
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

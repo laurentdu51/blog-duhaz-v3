@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: realtime
+  namespace: supabase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supabase
+      component: realtime
+  template:
+    metadata:
+      labels:
+        app: supabase
+        component: realtime
+    spec:
+      containers:
+        - name: realtime
+          image: supabase/realtime:v2.30.0
+          ports:
+            - containerPort: 4000
+          env:
+            - name: PORT
+              value: "4000"
+            - name: DB_HOST
+              value: "postgres.supabase.svc.cluster.local"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "postgres"
+            - name: DB_USER
+              value: "postgres"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
+            - name: DB_AFTER_CONNECT_QUERY
+              value: "SET search_path TO _realtime"
+            - name: SLOT_NAME
+              value: "supabase_realtime"
+            - name: DB_IP_VERSION
+              value: "4"
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: secret-key-base
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
+            - name: REPLICATION_MODE
+              value: "stream"
+            - name: REPLICATION_DB_NAME
+              value: "postgres"
+            - name: REPLICATION_POLL_INTERVAL
+              value: "100"
+            - name: REPLICATION_MAX_SLOTS_PER_USER
+              value: "10"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

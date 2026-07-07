@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: supabase
+  namespace: argocd
+spec:
+  destination:
+    namespace: supabase
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: supabase/kubernet
+    repoURL: ssh://root@192.168.1.240:32222/repos/k8s-manifests
+    targetRevision: main
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

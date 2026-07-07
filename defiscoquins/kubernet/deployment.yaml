@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: defiscoquins
+        app.kubernetes.io/part-of: duhaz
     spec:
       containers:
         - name: django
@@ -25,10 +26,10 @@ spec:
                 name: defiscoquins-secret
           resources:
             requests:
-              cpu: 100m
-              memory: 300Mi
+              cpu: 50m
+              memory: 200Mi
             limits:
-              cpu: 500m
+              cpu: 200m
               memory: 1Gi
           ports:
             - containerPort: 8000
@@ -46,6 +47,13 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 10
 
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: duhaz
       volumes:
         - name: media
           persistentVolumeClaim:

@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: studio
+  namespace: supabase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supabase
+      component: studio
+  template:
+    metadata:
+      labels:
+        app: supabase
+        component: studio
+    spec:
+      containers:
+        - name: studio
+          image: supabase/studio:2024.12.18
+          ports:
+            - containerPort: 3000
+          env:
+            - name: STUDIO_PG_META_URL
+              value: "http://meta.supabase.svc.cluster.local:8080"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
+            - name: SUPABASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: SUPABASE_PUBLIC_URL
+            - name: SUPABASE_ANON_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: anon-key
+            - name: SUPABASE_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: service-role-key
+            - name: SUPABASE_PUBLIC_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: SUPABASE_PUBLIC_URL
+            - name: DEFAULT_ORGANIZATION
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: STUDIO_DEFAULT_ORGANIZATION
+            - name: DEFAULT_PROJECT
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: STUDIO_DEFAULT_PROJECT
+            - name: AUTH_ENDPOINT
+              value: "https://data.duhaz.fr/auth/v1"
+            - name: API_ENDPOINT
+              value: "https://data.duhaz.fr/rest/v1"
+            - name: STORAGE_ENDPOINT
+              value: "https://data.duhaz.fr/storage/v1"
+            - name: REALTIME_ENDPOINT
+              value: "https://data.duhaz.fr/realtime/v1"
+            - name: LOGFLARE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: logflare-public-token
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

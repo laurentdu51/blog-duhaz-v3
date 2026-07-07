@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storage
+  namespace: supabase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supabase
+      component: storage
+  template:
+    metadata:
+      labels:
+        app: supabase
+        component: storage
+    spec:
+      containers:
+        - name: storage-api
+          image: supabase/storage-api:v1.0.0
+          ports:
+            - containerPort: 5000
+          env:
+            - name: ANON_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: anon-key
+            - name: SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: service-role-key
+            - name: DATABASE_URL
+              value: "postgres://postgres:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+            - name: PGURL
+              value: "postgres://postgres:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+            - name: REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: REGION
+            - name: GLOBAL_S3_BUCKET
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: GLOBAL_S3_BUCKET
+            - name: STORAGE_BACKEND
+              value: "file"
+            - name: FILE_STORAGE_BACKEND_PATH
+              value: "/var/lib/storage"
+            - name: TENANT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: STORAGE_TENANT_ID
+            - name: PG_META_HOST
+              value: "meta.supabase.svc.cluster.local"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
+          volumeMounts:
+            - name: storage
+              mountPath: /var/lib/storage
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: supabase-storage

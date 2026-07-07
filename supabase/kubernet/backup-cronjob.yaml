@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: supabase-backup
+  namespace: supabase
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: backup
+              image: postgres:16-alpine
+              command:
+                - sh
+                - -c
+                - |
+                  DST=/nfs/backup/supabase
+                  mkdir -p "$DST"
+
+                  DATE=$(date +%Y%m%d)
+                  FILE="$DST/supabase-dump-$DATE.sql.zst"
+
+                  echo "[$(date)] Backup PostgreSQL -> $FILE"
+                  PGPASSWORD="$POSTGRES_PASSWORD" pg_dumpall \
+                    -h postgres.supabase.svc.cluster.local \
+                    -U postgres \
+                    | zstd > "$FILE"
+
+                  SIZE=$(du -h "$FILE" | cut -f1)
+                  echo "[$(date)] Termine ($SIZE)"
+
+                  find "$DST" -name "supabase-dump-*.sql.zst" -mtime +28 -delete
+                  echo "[$(date)] Nettoyage fait"
+              env:
+                - name: POSTGRES_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: supabase-secret
+                      key: postgres-password
+              volumeMounts:
+                - name: backup
+                  mountPath: /nfs
+          volumes:
+            - name: backup
+              nfs:
+                server: 192.168.1.24
+                path: /kubernet
