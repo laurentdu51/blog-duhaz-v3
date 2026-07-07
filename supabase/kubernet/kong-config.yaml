@@ -17,7 +17,7 @@ data:
           - name: auth-routes
             paths:
               - /auth/v1
-            strip_path: false
+            strip_path: true
 
       - name: rest
         host: rest.supabase.svc.cluster.local
@@ -27,7 +27,7 @@ data:
           - name: rest-routes
             paths:
               - /rest/v1
-            strip_path: false
+            strip_path: true
 
       - name: realtime
         host: realtime.supabase.svc.cluster.local
@@ -37,7 +37,7 @@ data:
           - name: realtime-routes
             paths:
               - /realtime/v1
-            strip_path: false
+            strip_path: true
 
       - name: storage
         host: storage.supabase.svc.cluster.local
@@ -47,7 +47,7 @@ data:
           - name: storage-routes
             paths:
               - /storage/v1
-            strip_path: false
+            strip_path: true
 
       - name: meta
         host: meta.supabase.svc.cluster.local
@@ -57,7 +57,7 @@ data:
           - name: meta-routes
             paths:
               - /pg
-            strip_path: false
+            strip_path: true
 
       - name: studio
         host: studio.supabase.svc.cluster.local
