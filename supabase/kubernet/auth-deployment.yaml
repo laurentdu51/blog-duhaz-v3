@@ -39,6 +39,11 @@ spec:
           ports:
             - containerPort: 9999
           env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
             - name: GOTRUE_API_HOST
               value: "0.0.0.0"
             - name: API_EXTERNAL_URL
@@ -156,11 +161,6 @@ spec:
                 configMapKeyRef:
                   name: supabase-config
                   key: ENABLE_PHONE_AUTOCONFIRM
-            - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: supabase-secret
-                  key: postgres-password
           resources:
             requests:
               cpu: 100m

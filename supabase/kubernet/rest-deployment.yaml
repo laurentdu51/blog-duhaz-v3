@@ -21,6 +21,11 @@ spec:
           ports:
             - containerPort: 3000
           env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
             - name: PGRST_DB_URI
               value: "postgres://postgres:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
             - name: PGRST_DB_SCHEMAS
@@ -45,11 +50,6 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: jwt-secret
-            - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: supabase-secret
-                  key: postgres-password
           resources:
             requests:
               cpu: 100m

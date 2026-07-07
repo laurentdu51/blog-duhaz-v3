@@ -21,6 +21,11 @@ spec:
           ports:
             - containerPort: 5000
           env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
             - name: ANON_KEY
               valueFrom:
                 secretKeyRef:
@@ -56,11 +61,6 @@ spec:
                   key: STORAGE_TENANT_ID
             - name: PG_META_HOST
               value: "meta.supabase.svc.cluster.local"
-            - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: supabase-secret
-                  key: postgres-password
           volumeMounts:
             - name: storage
               mountPath: /var/lib/storage
