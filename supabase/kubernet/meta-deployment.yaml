@@ -37,7 +37,7 @@ spec:
                   name: supabase-secret
                   key: postgres-password
             - name: PG_META_DB_ENCRYPT
-              value: "verify-ca"
+              value: "disable"
             - name: PG_META_SECRET_KEY
               valueFrom:
                 secretKeyRef:
