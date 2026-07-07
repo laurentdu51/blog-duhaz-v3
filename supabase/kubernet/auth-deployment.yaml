@@ -79,7 +79,7 @@ spec:
             - name: GOTRUE_DB_DRIVER
               value: "postgres"
             - name: GOTRUE_DB_DATABASE_URL
-              value: "postgres://postgres:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+              value: "postgres://supabase_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
             - name: GOTRUE_DB_DISABLE_QUERY_CACHE
               value: "false"
             - name: GOTRUE_JWT_SECRET

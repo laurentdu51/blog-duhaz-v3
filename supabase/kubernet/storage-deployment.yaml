@@ -37,9 +37,9 @@ spec:
                   name: supabase-secret
                   key: service-role-key
             - name: DATABASE_URL
-              value: "postgres://postgres:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+              value: "postgres://supabase_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
             - name: PGURL
-              value: "postgres://postgres:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+              value: "postgres://supabase_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
             - name: REGION
               valueFrom:
                 configMapKeyRef:

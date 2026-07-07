@@ -27,7 +27,7 @@ spec:
                   echo "[$(date)] Backup PostgreSQL -> $FILE"
                   PGPASSWORD="$POSTGRES_PASSWORD" pg_dumpall \
                     -h postgres.supabase.svc.cluster.local \
-                    -U postgres \
+                    -U supabase_admin \
                     | zstd > "$FILE"
 
                   SIZE=$(du -h "$FILE" | cut -f1)

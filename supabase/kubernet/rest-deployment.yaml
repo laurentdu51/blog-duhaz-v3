@@ -27,7 +27,7 @@ spec:
                   name: supabase-secret
                   key: postgres-password
             - name: PGRST_DB_URI
-              value: "postgres://postgres:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+              value: "postgres://supabase_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
             - name: PGRST_DB_SCHEMAS
               valueFrom:
                 configMapKeyRef:
