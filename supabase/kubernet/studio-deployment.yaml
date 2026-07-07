@@ -84,10 +84,18 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: logflare-public-token
-          resources:
-            requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
+            - name: EDGE_FUNCTIONS_MANAGEMENT_FOLDER
+              value: "/home/deno/functions"
+          volumeMounts:
+            - name: edge-functions
+              mountPath: "/home/deno/functions"
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 512Mi
+      volumes:
+        - name: edge-functions
+          emptyDir: {}
