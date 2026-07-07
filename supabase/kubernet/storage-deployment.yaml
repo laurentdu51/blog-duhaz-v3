@@ -61,6 +61,11 @@ spec:
                   key: STORAGE_TENANT_ID
             - name: PG_META_HOST
               value: "meta.supabase.svc.cluster.local"
+            - name: PGRST_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
           volumeMounts:
             - name: storage
               mountPath: /var/lib/storage
