@@ -23,6 +23,24 @@ data:
         host: rest.supabase.svc.cluster.local
         port: 3000
         protocol: http
+        plugins:
+          - name: cors
+            config:
+              origins:
+                - https://feeds.duhaz.fr
+              methods:
+                - GET
+                - POST
+                - PATCH
+                - DELETE
+                - OPTIONS
+              headers:
+                - Accept
+                - Authorization
+                - Content-Type
+                - X-Client-Info
+              credentials: true
+              preflight_continue: false
         routes:
           - name: rest-routes
             paths:

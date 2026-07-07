@@ -38,6 +38,12 @@ spec:
               value: "0.0.0.0:8001"
             - name: KONG_NGINX_WORKER_PROCESSES
               value: "1"
+            - name: KONG_NGINX_PROXY_PROXY_BUFFER_SIZE
+              value: "128k"
+            - name: KONG_NGINX_PROXY_PROXY_BUFFERS
+              value: "8 128k"
+            - name: KONG_NGINX_PROXY_PROXY_BUSY_BUFFERS_SIZE
+              value: "128k"
           volumeMounts:
             - name: config
               mountPath: /etc/kong/kong.yml
