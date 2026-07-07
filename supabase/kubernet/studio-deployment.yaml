@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: studio
-          image: supabase/studio:2024.12.18
+          image: supabase/studio:2026.07.06-sha-66cf431
           ports:
             - containerPort: 3000
           env:

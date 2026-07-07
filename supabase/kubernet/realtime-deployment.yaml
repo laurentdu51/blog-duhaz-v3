@@ -23,6 +23,8 @@ spec:
           env:
             - name: PORT
               value: "4000"
+            - name: RLIMIT_NOFILE
+              value: "1048576"
             - name: DB_HOST
               value: "postgres.supabase.svc.cluster.local"
             - name: DB_PORT

@@ -15,6 +15,24 @@ spec:
         app: supabase
         component: auth
     spec:
+      initContainers:
+        - name: wait-postgres
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h postgres.supabase.svc.cluster.local -U postgres; do
+                echo "Waiting for postgres..."
+                sleep 2
+              done
+              echo "Postgres is ready"
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
       containers:
         - name: gotrue
           image: supabase/gotrue:v2.150.0
