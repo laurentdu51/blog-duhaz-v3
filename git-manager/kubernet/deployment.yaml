@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: git-manager
+        app.kubernetes.io/part-of: duhaz
     spec:
       initContainers:
         - name: init-ssh
@@ -67,6 +68,13 @@ spec:
               port: 8000
             initialDelaySeconds: 20
             periodSeconds: 10
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: duhaz
       volumes:
         - name: custom-entrypoint
           configMap:

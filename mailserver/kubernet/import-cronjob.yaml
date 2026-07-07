@@ -1,0 +1,71 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: imapsync
+  namespace: mailserver
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: imapsync
+              image: gilleslamiral/imapsync:latest
+              imagePullPolicy: IfNotPresent
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  IMAP_HOST="dovecot-internal.mailserver.svc.cluster.local"
+                  IMAP_PORT=143
+
+                  grep -v '^\s*#' /etc/config/import-users | while IFS='|' read -r gmail_user local_user gmail_pass_var dovecot_pass_var; do
+                    [ -z "$gmail_user" ] && continue
+                    gmail_password=$(eval "echo \"\$$gmail_pass_var\"")
+                    dovecot_password=$(eval "echo \"\$$dovecot_pass_var\"")
+                    echo "[$(date)] Syncing $gmail_user → $local_user ..."
+                    imapsync \
+                      --host1 imap.gmail.com --port1 993 --ssl1 \
+                      --user1 "$gmail_user" --password1 "$gmail_password" \
+                      --host2 "$IMAP_HOST" --port2 "$IMAP_PORT" --tls2 \
+                      --user2 "$local_user" --password2 "$dovecot_password" \
+                      --folder "INBOX" --regextrans2 "s/INBOX/Archive/" \
+                      2>&1 || echo "[$(date)] WARN: sync failed for $gmail_user"
+                  done
+              env:
+                - name: GMAIL_5154_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mailserver-secret
+                      key: GMAIL_5154_PASSWORD
+                - name: GMAIL_51_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mailserver-secret
+                      key: GMAIL_51_PASSWORD
+                - name: DOVECOT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mailserver-secret
+                      key: DOVECOT_PASSWORD
+              volumeMounts:
+                - name: config
+                  mountPath: /etc/config
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 256Mi
+                limits:
+                  cpu: 1000m
+                  memory: 1Gi
+          volumes:
+            - name: config
+              configMap:
+                name: mailserver-config
+                items:
+                  - key: import-users
+                    path: import-users

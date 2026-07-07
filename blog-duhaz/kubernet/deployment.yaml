@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: blog-duhaz
+        app.kubernetes.io/part-of: duhaz
     spec:
       containers:
         - name: django
@@ -56,6 +57,13 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 10
 
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: duhaz
       volumes:
         - name: media
           persistentVolumeClaim:

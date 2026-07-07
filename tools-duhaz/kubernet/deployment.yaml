@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: tools-duhaz
+        app.kubernetes.io/part-of: duhaz
     spec:
       initContainers:
         - name: init-dirs
@@ -54,6 +55,13 @@ spec:
               port: 8080
             initialDelaySeconds: 15
             periodSeconds: 10
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: duhaz
       volumes:
         - name: media
           persistentVolumeClaim:

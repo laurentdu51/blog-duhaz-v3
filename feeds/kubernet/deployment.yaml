@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: feeds
+        app.kubernetes.io/part-of: duhaz
     spec:
       containers:
         - name: nginx
@@ -38,3 +39,10 @@ spec:
               port: 80
             initialDelaySeconds: 5
             periodSeconds: 10
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: duhaz

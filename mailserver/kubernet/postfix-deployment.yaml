@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postfix
+  namespace: mailserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postfix
+  template:
+    metadata:
+      labels:
+        app: postfix
+    spec:
+      containers:
+        - name: postfix
+          image: instrumentisto/postfix:latest
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+
+              # Install SASL modules for SMTP relay auth (PLAIN/LOGIN)
+              # Debian 9 (Stretch) EOL - repos moved to archive.debian.org
+              if [ ! -f /usr/lib/sasl2/libplain.so ]; then
+                cat /etc/apt/sources.list | sort -u > /tmp/sources.list && cp /tmp/sources.list /etc/apt/sources.list
+                sed -i 's/deb.debian.org/archive.debian.org/g; s/security.debian.org/archive.debian.org/g; s|http://archive.debian.org stretch/updates|http://archive.debian.org/debian stretch|g' /etc/apt/sources.list
+                apt-get update -qq 2>/dev/null || true
+                apt-get install -y -qq --allow-unauthenticated libsasl2-modules 2>/dev/null || true
+                cp /usr/lib/x86_64-linux-gnu/sasl2/libplain.so* /usr/lib/sasl2/ 2>/dev/null || true
+                cp /usr/lib/x86_64-linux-gnu/sasl2/liblogin.so* /usr/lib/sasl2/ 2>/dev/null || true
+              fi
+
+              # Start syslog daemon in no-detach mode (logs to /dev/stdout per /etc/syslog.conf)
+              syslogd -n 2>&1 &
+              sleep 1
+
+              # Generate self-signed TLS cert if LE certs not yet available
+              if [ ! -f /etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem ]; then
+                mkdir -p /etc/letsencrypt/live/mail.duhaz.fr
+                openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
+                  -keyout /etc/letsencrypt/live/mail.duhaz.fr/privkey.pem \
+                  -out /etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem \
+                  -subj "/CN=mail.duhaz.fr" 2>/dev/null || true
+              fi
+
+              cp /etc/postfix-custom/postfix-main.cf /etc/postfix/main.cf
+              cp /etc/postfix-custom/postfix-master.cf /etc/postfix/master.cf
+              cp /etc/postfix-custom/postfix-vmailbox /etc/postfix/vmailbox
+              cp /etc/postfix-custom/postfix-valias /etc/postfix/valias
+
+              # Generate sasl_passwd from secret
+              echo "[smtp.smtp2go.com]:587 duhaz.fr:${SMTP2GO_PASSWORD}" > /etc/postfix/sasl_passwd
+
+              # Apply env var overrides
+              postconf -e "myhostname=${MAILNAME}"
+              postconf -e "mydomain=${MYDOMAIN}"
+              postconf -e "mynetworks=${MYNETWORKS}"
+
+              # Generate databases
+              echo "postmaster: root" > /etc/aliases
+              newaliases 2>/dev/null || true
+              postmap /etc/postfix/vmailbox 2>/dev/null || true
+              postmap /etc/postfix/valias 2>/dev/null || true
+              postmap /etc/postfix/sasl_passwd 2>/dev/null || true
+
+              postfix start 2>&1 || true
+              # Keep container alive
+              tail -f /dev/null
+          env:
+            - name: MAILNAME
+              value: mail.duhaz.fr
+            - name: MYDOMAIN
+              value: duhaz.fr
+            - name: MYNETWORKS
+              value: "127.0.0.0/8 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16"
+            - name: SMTP2GO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mailserver-secret
+                  key: SMTP2GO_PASSWORD
+          ports:
+            - containerPort: 25
+              name: smtp
+            - containerPort: 587
+              name: submission
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/postfix-custom
+            - name: certs
+              mountPath: /etc/letsencrypt
+      volumes:
+        - name: config
+          configMap:
+            name: mailserver-config
+        - name: certs
+          persistentVolumeClaim:
+            claimName: mailserver-certs

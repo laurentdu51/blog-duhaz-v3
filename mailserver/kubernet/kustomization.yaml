@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mailserver
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - pvc-certs.yaml
+  - pvc-mail.yaml
+  - pvc-postgres.yaml
+  - postfix-deployment.yaml
+  - dovecot-deployment.yaml
+  - service-smtp.yaml
+  - service-imap.yaml
+  - service-dovecot-internal.yaml
+  - postgres-deployment.yaml
+  - postgres-service.yaml
+  - roundcube-deployment.yaml
+  - roundcube-service.yaml
+  - roundcube-ingress.yaml
+  - getmail-cronjob.yaml
+  - backup-cronjob.yaml

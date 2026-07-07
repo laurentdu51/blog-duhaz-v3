@@ -1,0 +1,66 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: imapsync-yahoo
+  namespace: mailserver
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: imapsync
+              image: gilleslamiral/imapsync:latest
+              imagePullPolicy: IfNotPresent
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  IMAP_HOST="dovecot-internal.mailserver.svc.cluster.local"
+                  IMAP_PORT=143
+
+                  grep -v '^\s*#' /etc/config/import-users-yahoo | while IFS='|' read -r yahoo_user local_user yahoo_pass_var dovecot_pass_var; do
+                    [ -z "$yahoo_user" ] && continue
+                    yahoo_password=$(eval "echo \"\$$yahoo_pass_var\"")
+                    dovecot_password=$(eval "echo \"\$$dovecot_pass_var\"")
+                    echo "[$(date)] Syncing $yahoo_user → $local_user ..."
+                    imapsync \
+                      --host1 imap.mail.yahoo.com --port1 993 --ssl1 \
+                      --user1 "$yahoo_user" --password1 "$yahoo_password" \
+                      --host2 "$IMAP_HOST" --port2 "$IMAP_PORT" --tls2 \
+                      --user2 "$local_user" --password2 "$dovecot_password" \
+                      --folder "INBOX" --regextrans2 "s/INBOX/Archive/" \
+                      2>&1 || echo "[$(date)] WARN: sync failed for $yahoo_user"
+                  done
+              env:
+                - name: YAHOO_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mailserver-secret
+                      key: YAHOO_PASSWORD
+                - name: DOVECOT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mailserver-secret
+                      key: DOVECOT_PASSWORD
+              volumeMounts:
+                - name: config
+                  mountPath: /etc/config
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 256Mi
+                limits:
+                  cpu: 1000m
+                  memory: 1Gi
+          volumes:
+            - name: config
+              configMap:
+                name: mailserver-config
+                items:
+                  - key: import-users-yahoo
+                    path: import-users-yahoo

@@ -1,0 +1,86 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: getmail
+  namespace: mailserver
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: getmail
+              image: alpine:3.21
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  apk add --no-cache py3-pip >/dev/null 2>&1
+                  pip3 install --break-system-packages -q getmail6 >/dev/null 2>&1
+
+                  fetch_account() {
+                    local user="$1" pass="$2" server="$3"
+                    local safe=$(echo "$user" | tr '@.' '_-')
+                    printf '%s\n' \
+                      '[options]' \
+                      'verbose = 1' \
+                      'read_all = false' \
+                      'delete = true' \
+                      '' \
+                      '[retriever]' \
+                      'type = SimpleIMAPSSLRetriever' \
+                      "server = ${server}" \
+                      "username = ${user}" \
+                      "password = ${pass}" \
+                      'mailboxes = ("INBOX",)' \
+                      '' \
+                      '[destination]' \
+                      'type = Maildir' \
+                      "path = /var/spool/mail/vhosts/duhaz.fr/laurent/" \
+                      > "/tmp/${safe}.rc"
+                    echo "[$(date)] Fetching ${user} ..."
+                    su vmail -s /bin/sh -c "PATH=/usr/bin:/bin getmail --getmaildir=/var/spool/mail/.getmail --rcfile=/tmp/${safe}.rc" 2>&1 || echo "[$(date)] WARN: ${user} failed"
+                  }
+
+                  addgroup -g 5000 vmail >/dev/null 2>&1
+                  adduser -D -u 5000 -G vmail -h /var/spool/mail -s /sbin/nologin vmail >/dev/null 2>&1
+                  mkdir -p /var/spool/mail/.getmail /var/spool/mail/vhosts/duhaz.fr/laurent/{new,cur,tmp}
+                  chown -R 5000:5000 /var/spool/mail/.getmail /var/spool/mail/vhosts/duhaz.fr/laurent/ 2>/dev/null || true
+
+                  fetch_account "laurentdu5154@gmail.com" "$GMAIL_5154_PASSWORD" "imap.gmail.com"
+                  fetch_account "laurentdu51@gmail.com" "$GMAIL_51_PASSWORD" "imap.gmail.com"
+                  fetch_account "hazl51@yahoo.fr" "$YAHOO_PASSWORD" "imap.mail.yahoo.com"
+              env:
+                - name: GMAIL_5154_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mailserver-secret
+                      key: GMAIL_5154_PASSWORD
+                - name: GMAIL_51_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mailserver-secret
+                      key: GMAIL_51_PASSWORD
+                - name: YAHOO_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mailserver-secret
+                      key: YAHOO_PASSWORD
+              volumeMounts:
+                - name: mail
+                  mountPath: /var/spool/mail
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 256Mi
+                limits:
+                  cpu: 1000m
+                  memory: 1Gi
+          volumes:
+            - name: mail
+              persistentVolumeClaim:
+                claimName: mailserver-mail

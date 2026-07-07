@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: localai
+  namespace: agent-tim
+  labels:
+    app: localai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: localai
+  template:
+    metadata:
+      labels:
+        app: localai
+    spec:
+      hostAliases:
+        - ip: "192.168.1.49"
+          hostnames:
+            - "pc-tv"
+      containers:
+        - name: local-ai
+          image: quay.io/go-skynet/local-ai:latest
+          imagePullPolicy: Always
+          args:
+            - llama-3.2-1b
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: DEBUG
+              value: "true"
+            - name: MODELS_PATH
+              value: "/build/models"
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 2000m
+              memory: 4Gi
+          volumeMounts:
+            - name: models
+              mountPath: /build/models
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: localai-models

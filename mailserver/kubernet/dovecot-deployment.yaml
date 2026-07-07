@@ -1,0 +1,139 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dovecot
+  namespace: mailserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dovecot
+  template:
+    metadata:
+      labels:
+        app: dovecot
+    spec:
+      initContainers:
+        - name: init-certs
+          image: alpine:3.21
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /etc/letsencrypt/live/mail.duhaz.fr
+              if [ ! -f /etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem ]; then
+                apk add --no-cache openssl
+                openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
+                  -keyout /etc/letsencrypt/live/mail.duhaz.fr/privkey.pem \
+                  -out /etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem \
+                  -subj "/CN=mail.duhaz.fr"
+                echo "Generated self-signed TLS cert for mail.duhaz.fr"
+              fi
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: certs
+              mountPath: /etc/letsencrypt
+        - name: init-perms
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              addgroup -g 5000 vmail
+              adduser -D -u 5000 -G vmail -h /var/spool/mail -s /sbin/nologin vmail
+
+              mkdir -p /var/spool/mail/etc /var/spool/mail/vhosts/duhaz.fr /var/spool/mail/sieve
+
+              if [ ! -f /var/spool/mail/etc/passwd ]; then
+                {
+                  echo 'laurent@duhaz.fr:{plain}hespuyUf8ZaP:5000:5000:/var/spool/mail/vhosts/duhaz.fr/laurent/'
+                  echo 'nath@duhaz.fr:{plain}Nathetlolo:5000:5000:/var/spool/mail/vhosts/duhaz.fr/nath/'
+                } > /var/spool/mail/etc/passwd
+                chmod 644 /var/spool/mail/etc/passwd
+              fi
+
+              if [ ! -f /var/spool/mail/sieve/default.sieve ]; then
+                {
+                  echo 'require ["fileinto","mailbox"];'
+                  echo ''
+                  echo 'if anyof ('
+                  echo '  address :matches "From" "*@ikoula.com",'
+                  echo '  address :matches "From" "*@ca-nord-est.fr",'
+                  echo '  address :matches "From" "*@malakoffmederic.com",'
+                  echo '  address :matches "From" "*@caf.fr",'
+                  echo '  address :matches "From" "*@maaf.fr"'
+                  echo ') {'
+                  echo '  fileinto :create "Banque";'
+                  echo '  stop;'
+                  echo '}'
+                  echo ''
+                  echo 'if address :matches "From" "jacky.duchemin@live.fr" {'
+                  echo '  fileinto :create "Jacky";'
+                  echo '  stop;'
+                  echo '}'
+                  echo ''
+                  echo 'if address :matches "From" "notification@wish.com" {'
+                  echo '  fileinto :create "Banque";'
+                  echo '  stop;'
+                  echo '}'
+                } > /var/spool/mail/sieve/default.sieve
+              fi
+
+              chown -R 5000:5000 /var/spool/mail
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: mail
+              mountPath: /var/spool/mail
+      containers:
+        - name: dovecot
+          image: dovecot/dovecot:2.3-latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 24
+              name: lmtp
+            - containerPort: 143
+              name: imap
+            - containerPort: 993
+              name: imaps
+            - containerPort: 12345
+              name: auth
+            - containerPort: 4190
+              name: sieve
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/dovecot/dovecot.conf
+              subPath: dovecot.conf
+            - name: certs
+              mountPath: /etc/letsencrypt
+              readOnly: true
+            - name: mail
+              mountPath: /var/spool/mail
+          livenessProbe:
+            tcpSocket:
+              port: 143
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 143
+            initialDelaySeconds: 10
+            periodSeconds: 15
+      volumes:
+        - name: config
+          configMap:
+            name: mailserver-config
+        - name: certs
+          persistentVolumeClaim:
+            claimName: mailserver-certs
+        - name: mail
+          persistentVolumeClaim:
+            claimName: mailserver-mail
