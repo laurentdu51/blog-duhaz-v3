@@ -28,6 +28,19 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: postgres-password
+            - name: POSTGRES_HOST
+              value: "postgres.supabase.svc.cluster.local"
+            - name: POSTGRES_DB
+              value: "postgres"
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_USER_READ_WRITE
+              value: "supabase_admin"
+            - name: PG_META_CRYPTO_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: pg-meta-crypto-key
             - name: SUPABASE_URL
               valueFrom:
                 configMapKeyRef:
