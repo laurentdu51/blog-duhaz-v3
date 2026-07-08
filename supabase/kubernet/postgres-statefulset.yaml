@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: supabase/postgres:15.8.1.050
+          image: supabase/postgres:15.8.1.085
           ports:
             - containerPort: 5432
           env:
@@ -27,10 +27,51 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: postgres-password
+            - name: POSTGRES_HOST
+              value: "/var/run/postgresql"
+            - name: PGPORT
+              value: "5432"
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: PGDATABASE
+              value: "postgres"
+            - name: POSTGRES_DB
+              value: "postgres"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
+            - name: JWT_EXP
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: JWT_EXPIRY
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
               subPath: postgres
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d/migrations/97-_supabase.sql
+              subPath: "97-_supabase.sql"
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d/migrations/99-realtime.sql
+              subPath: "99-realtime.sql"
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d/migrations/99-logs.sql
+              subPath: "99-logs.sql"
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d/migrations/99-pooler.sql
+              subPath: "99-pooler.sql"
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql
+              subPath: "98-webhooks.sql"
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d/init-scripts/99-roles.sql
+              subPath: "99-roles.sql"
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d/init-scripts/99-jwt.sql
+              subPath: "99-jwt.sql"
           livenessProbe:
             exec:
               command:
@@ -58,3 +99,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: supabase-postgres
+        - name: init-scripts
+          configMap:
+            name: postgres-init

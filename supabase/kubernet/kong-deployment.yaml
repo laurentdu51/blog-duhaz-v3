@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: gateway
-          image: kong:3.7
+          image: kong/kong:3.9.1
           ports:
             - containerPort: 8000
             - containerPort: 8001
@@ -26,8 +26,14 @@ spec:
               value: "off"
             - name: KONG_DECLARATIVE_CONFIG
               value: "/etc/kong/kong.yml"
+            - name: KONG_DNS_ORDER
+              value: "LAST,A,CNAME"
+            - name: KONG_DNS_NOT_FOUND_TTL
+              value: "1"
+            - name: KONG_PLUGINS
+              value: "request-transformer,cors,key-auth,acl,basic-auth,request-termination,ip-restriction,post-function"
             - name: KONG_PROXY_ACCESS_LOG
-              value: "/dev/stdout"
+              value: "/dev/stdout combined"
             - name: KONG_ADMIN_ACCESS_LOG
               value: "/dev/stdout"
             - name: KONG_PROXY_ERROR_LOG
@@ -39,11 +45,41 @@ spec:
             - name: KONG_NGINX_WORKER_PROCESSES
               value: "1"
             - name: KONG_NGINX_PROXY_PROXY_BUFFER_SIZE
-              value: "128k"
+              value: "160k"
             - name: KONG_NGINX_PROXY_PROXY_BUFFERS
-              value: "8 128k"
+              value: "64 160k"
             - name: KONG_NGINX_PROXY_PROXY_BUSY_BUFFERS_SIZE
-              value: "128k"
+              value: "160k"
+            - name: SUPABASE_ANON_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: anon-key
+            - name: SUPABASE_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: service-role-key
+            - name: SUPABASE_PUBLISHABLE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: supabase-publishable-key
+            - name: SUPABASE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: supabase-secret-key
+            - name: DASHBOARD_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: dashboard-username
+            - name: DASHBOARD_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: dashboard-password
           volumeMounts:
             - name: config
               mountPath: /etc/kong/kong.yml

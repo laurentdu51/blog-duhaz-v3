@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics
+  namespace: supabase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supabase
+      component: analytics
+  template:
+    metadata:
+      labels:
+        app: supabase
+        component: analytics
+    spec:
+      initContainers:
+        - name: wait-postgres
+          image: postgres:16-alpine
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h postgres.supabase.svc.cluster.local -U supabase_admin; do
+                echo "Waiting for postgres..."
+                sleep 2
+              done
+              echo "Postgres is ready"
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
+      containers:
+        - name: logflare
+          image: supabase/logflare:1.31.2
+          ports:
+            - containerPort: 4000
+          env:
+            - name: LOGFLARE_NODE_HOST
+              value: "127.0.0.1"
+            - name: DB_USERNAME
+              value: "supabase_admin"
+            - name: DB_DATABASE
+              value: "_supabase"
+            - name: DB_HOSTNAME
+              value: "postgres.supabase.svc.cluster.local"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
+            - name: DB_SCHEMA
+              value: "_analytics"
+            - name: LOGFLARE_PUBLIC_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: logflare-public-token
+            - name: LOGFLARE_PRIVATE_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: logflare-private-token
+            - name: LOGFLARE_SINGLE_TENANT
+              value: "true"
+            - name: LOGFLARE_SUPABASE_MODE
+              value: "true"
+            - name: POSTGRES_BACKEND_URL
+              value: "postgresql://supabase_admin:$(DB_PASSWORD)@postgres.supabase.svc.cluster.local:5432/_supabase"
+            - name: POSTGRES_BACKEND_SCHEMA
+              value: "_analytics"
+            - name: LOGFLARE_FEATURE_FLAG_OVERRIDE
+              value: "multibackend=true"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: 1
+              memory: 1Gi

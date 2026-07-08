@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: realtime
-          image: supabase/realtime:v2.30.0
+          image: supabase/realtime:v2.76.5
           ports:
             - containerPort: 4000
           env:
@@ -26,7 +26,7 @@ spec:
             - name: APP_NAME
               value: "realtime"
             - name: RLIMIT_NOFILE
-              value: "1048576"
+              value: "10000"
             - name: DB_HOST
               value: "postgres.supabase.svc.cluster.local"
             - name: DB_PORT
@@ -42,6 +42,8 @@ spec:
                   key: postgres-password
             - name: DB_AFTER_CONNECT_QUERY
               value: "SET search_path TO _realtime"
+            - name: DB_ENC_KEY
+              value: "supabaserealtime"
             - name: SLOT_NAME
               value: "supabase_realtime"
             - name: DB_IP_VERSION
@@ -56,6 +58,26 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: jwt-secret
+            - name: API_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
+            - name: METRICS_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
+            - name: ERL_AFLAGS
+              value: "-proto_dist inet_tcp"
+            - name: DNS_NODES
+              value: "''"
+            - name: SEED_SELF_HOST
+              value: "true"
+            - name: RUN_JANITOR
+              value: "true"
+            - name: DISABLE_HEALTHCHECK_LOGGING
+              value: "true"
             - name: REPLICATION_MODE
               value: "stream"
             - name: REPLICATION_DB_NAME

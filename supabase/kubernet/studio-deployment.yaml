@@ -17,10 +17,12 @@ spec:
     spec:
       containers:
         - name: studio
-          image: supabase/studio:2026.07.06-sha-66cf431
+          image: supabase/studio:2026.03.16-sha-5528817
           ports:
             - containerPort: 3000
           env:
+            - name: HOSTNAME
+              value: "::"
             - name: STUDIO_PG_META_URL
               value: "http://meta.supabase.svc.cluster.local:8080"
             - name: POSTGRES_PASSWORD
@@ -34,14 +36,44 @@ spec:
               value: "postgres"
             - name: POSTGRES_PORT
               value: "5432"
-            - name: POSTGRES_USER_READ_WRITE
-              value: "supabase_admin"
             - name: PG_META_CRYPTO_KEY
               valueFrom:
                 secretKeyRef:
                   name: supabase-secret
                   key: pg-meta-crypto-key
+            - name: PGRST_DB_SCHEMAS
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: PGRST_DB_SCHEMAS
+            - name: PGRST_DB_MAX_ROWS
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: PGRST_DB_MAX_ROWS
+            - name: PGRST_DB_EXTRA_SEARCH_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: PGRST_DB_EXTRA_SEARCH_PATH
+            - name: DEFAULT_ORGANIZATION_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: STUDIO_DEFAULT_ORGANIZATION
+            - name: DEFAULT_PROJECT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: STUDIO_DEFAULT_PROJECT
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: openai-api-key
             - name: SUPABASE_URL
+              value: "http://kong:8000"
+            - name: SUPABASE_PUBLIC_URL
               valueFrom:
                 configMapKeyRef:
                   name: supabase-config
@@ -56,40 +88,40 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: service-role-key
-            - name: SUPABASE_PUBLIC_URL
+            - name: AUTH_JWT_SECRET
               valueFrom:
-                configMapKeyRef:
-                  name: supabase-config
-                  key: SUPABASE_PUBLIC_URL
-            - name: DEFAULT_ORGANIZATION
-              valueFrom:
-                configMapKeyRef:
-                  name: supabase-config
-                  key: STUDIO_DEFAULT_ORGANIZATION
-            - name: DEFAULT_PROJECT
-              valueFrom:
-                configMapKeyRef:
-                  name: supabase-config
-                  key: STUDIO_DEFAULT_PROJECT
-            - name: AUTH_ENDPOINT
-              value: "https://data.duhaz.fr/auth/v1"
-            - name: API_ENDPOINT
-              value: "https://data.duhaz.fr/rest/v1"
-            - name: STORAGE_ENDPOINT
-              value: "https://data.duhaz.fr/storage/v1"
-            - name: REALTIME_ENDPOINT
-              value: "https://data.duhaz.fr/realtime/v1"
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
             - name: LOGFLARE_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: supabase-secret
                   key: logflare-public-token
+            - name: LOGFLARE_PUBLIC_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: logflare-public-token
+            - name: LOGFLARE_PRIVATE_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: logflare-private-token
+            - name: LOGFLARE_URL
+              value: "http://analytics:4000"
+            - name: NEXT_PUBLIC_ENABLE_LOGS
+              value: "true"
+            - name: NEXT_ANALYTICS_BACKEND_PROVIDER
+              value: "postgres"
             - name: EDGE_FUNCTIONS_MANAGEMENT_FOLDER
-              value: "/home/deno/functions"
+              value: "/app/edge-functions"
           volumeMounts:
             - name: edge-functions
-              mountPath: "/home/deno/functions"
-            resources:
+              mountPath: "/app/edge-functions"
+            - name: snippets
+              mountPath: "/app/snippets"
+          resources:
               requests:
                 cpu: 100m
                 memory: 128Mi
@@ -98,4 +130,7 @@ spec:
                 memory: 512Mi
       volumes:
         - name: edge-functions
+          persistentVolumeClaim:
+            claimName: supabase-functions
+        - name: snippets
           emptyDir: {}

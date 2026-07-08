@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: postgrest
-          image: postgrest/postgrest:v12.0.0
+          image: postgrest/postgrest:v14.6
           ports:
             - containerPort: 3000
           env:
@@ -27,7 +27,7 @@ spec:
                   name: supabase-secret
                   key: postgres-password
             - name: PGRST_DB_URI
-              value: "postgres://supabase_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+              value: "postgres://authenticator:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
             - name: PGRST_DB_SCHEMAS
               valueFrom:
                 configMapKeyRef:
@@ -45,11 +45,23 @@ spec:
                   key: PGRST_DB_EXTRA_SEARCH_PATH
             - name: PGRST_DB_ANON_ROLE
               value: "anon"
+            - name: PGRST_DB_USE_LEGACY_GUCS
+              value: "false"
             - name: PGRST_JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: supabase-secret
                   key: jwt-secret
+            - name: PGRST_APP_SETTINGS_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
+            - name: PGRST_APP_SETTINGS_JWT_EXP
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: JWT_EXPIRY
           resources:
             requests:
               cpu: 100m

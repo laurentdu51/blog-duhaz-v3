@@ -7,6 +7,8 @@ resources:
   - configmap.yaml
   - pvc-postgres.yaml
   - pvc-storage.yaml
+  - pvc-functions.yaml
+  - postgres-init-configmap.yaml
   - postgres-statefulset.yaml
   - postgres-service.yaml
   - kong-config.yaml
@@ -26,5 +28,14 @@ resources:
   - meta-service.yaml
   - studio-deployment.yaml
   - studio-service.yaml
+  - edge-runtime-deployment.yaml
+  - edge-runtime-service.yaml
+  - logflare-deployment.yaml
+  - logflare-service.yaml
+  - supavisor-configmap.yaml
+  - supavisor-deployment.yaml
+  - supavisor-service.yaml
+  - vector-configmap.yaml
+  - vector-daemonset.yaml
   - ingress.yaml
   - backup-cronjob.yaml

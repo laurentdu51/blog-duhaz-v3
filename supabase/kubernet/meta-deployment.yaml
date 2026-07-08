@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: pg-meta
-          image: supabase/postgres-meta:v0.80.0
+          image: supabase/postgres-meta:v0.95.2
           ports:
             - containerPort: 8080
           env:

@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: storage-api
-          image: supabase/storage-api:v1.62.7
+          image: supabase/storage-api:v1.44.2
           ports:
             - containerPort: 5000
           env:
@@ -36,10 +36,15 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: service-role-key
+            - name: AUTH_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
             - name: DATABASE_URL
-              value: "postgres://supabase_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+              value: "postgres://supabase_storage_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
             - name: PGURL
-              value: "postgres://supabase_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+              value: "postgres://supabase_storage_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
             - name: REGION
               valueFrom:
                 configMapKeyRef:
@@ -54,18 +59,36 @@ spec:
               value: "file"
             - name: FILE_STORAGE_BACKEND_PATH
               value: "/var/lib/storage"
+            - name: FILE_SIZE_LIMIT
+              value: "52428800"
             - name: TENANT_ID
               valueFrom:
                 configMapKeyRef:
                   name: supabase-config
                   key: STORAGE_TENANT_ID
-            - name: PG_META_HOST
-              value: "meta.supabase.svc.cluster.local"
-            - name: PGRST_JWT_SECRET
+            - name: POSTGREST_URL
+              value: "http://rest:3000"
+            - name: STORAGE_PUBLIC_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: SUPABASE_PUBLIC_URL
+            - name: REQUEST_ALLOW_X_FORWARDED_PATH
+              value: "true"
+            - name: ENABLE_IMAGE_TRANSFORMATION
+              value: "true"
+            - name: IMGPROXY_URL
+              value: "http://imgproxy:5001"
+            - name: S3_PROTOCOL_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
                   name: supabase-secret
-                  key: jwt-secret
+                  key: s3-access-key-id
+            - name: S3_PROTOCOL_ACCESS_KEY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: s3-secret-access-key
           volumeMounts:
             - name: storage
               mountPath: /var/lib/storage

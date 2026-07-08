@@ -35,7 +35,7 @@ spec:
                   key: postgres-password
       containers:
         - name: gotrue
-          image: supabase/gotrue:v2.150.0
+          image: supabase/gotrue:v2.186.0
           ports:
             - containerPort: 9999
           env:
@@ -46,6 +46,8 @@ spec:
                   key: postgres-password
             - name: GOTRUE_API_HOST
               value: "0.0.0.0"
+            - name: GOTRUE_API_PORT
+              value: "9999"
             - name: API_EXTERNAL_URL
               valueFrom:
                 configMapKeyRef:
@@ -56,6 +58,11 @@ spec:
                 configMapKeyRef:
                   name: supabase-config
                   key: SITE_URL
+            - name: GOTRUE_URI_ALLOW_LIST
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: ADDITIONAL_REDIRECT_URLS
             - name: GOTRUE_MAILER_URLPATHS_CONFIRMATION
               valueFrom:
                 configMapKeyRef:
@@ -79,7 +86,7 @@ spec:
             - name: GOTRUE_DB_DRIVER
               value: "postgres"
             - name: GOTRUE_DB_DATABASE_URL
-              value: "postgres://supabase_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+              value: "postgres://supabase_auth_admin:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
             - name: GOTRUE_DB_DISABLE_QUERY_CACHE
               value: "false"
             - name: GOTRUE_JWT_SECRET
@@ -92,6 +99,12 @@ spec:
                 configMapKeyRef:
                   name: supabase-config
                   key: JWT_EXPIRY
+            - name: GOTRUE_JWT_ADMIN_ROLES
+              value: "service_role"
+            - name: GOTRUE_JWT_AUD
+              value: "authenticated"
+            - name: GOTRUE_JWT_DEFAULT_GROUP_NAME
+              value: "authenticated"
             - name: GOTRUE_JWT_ISSUER
               value: "supabase"
             - name: GOTRUE_DISABLE_SIGNUP
@@ -104,6 +117,11 @@ spec:
                 configMapKeyRef:
                   name: supabase-config
                   key: ENABLE_EMAIL_SIGNUP
+            - name: GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: ENABLE_ANONYMOUS_USERS
             - name: GOTRUE_MAILER_AUTOCONFIRM
               valueFrom:
                 configMapKeyRef:
@@ -139,18 +157,6 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: smtp-sender-name
-            - name: GOTRUE_LOG_LEVEL
-              value: "info"
-            - name: GOTRUE_OPERATOR_TOKEN
-              value: "supabase-operator-token"
-            - name: GOTRUE_MAILER_SUBJECTS_CONFIRMATION
-              value: "Confirm Your Signup"
-            - name: GOTRUE_MAILER_SUBJECTS_INVITE
-              value: "You have been invited"
-            - name: GOTRUE_MAILER_SUBJECTS_RECOVERY
-              value: "Reset Your Password"
-            - name: GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE
-              value: "Confirm Email Change"
             - name: GOTRUE_EXTERNAL_PHONE_ENABLED
               valueFrom:
                 configMapKeyRef:

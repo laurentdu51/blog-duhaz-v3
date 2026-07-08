@@ -1,0 +1,143 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: supabase
+data:
+  "97-_supabase.sql": |
+    \set pguser `echo "$POSTGRES_USER"`
+    CREATE DATABASE _supabase WITH OWNER :pguser;
+  "99-realtime.sql": |
+    \set pguser `echo "$POSTGRES_USER"`
+    create schema if not exists _realtime;
+    alter schema _realtime owner to :pguser;
+  "99-roles.sql": |
+    \set pgpass `echo "$POSTGRES_PASSWORD"`
+    ALTER USER authenticator WITH PASSWORD :'pgpass';
+    ALTER USER pgbouncer WITH PASSWORD :'pgpass';
+    ALTER USER supabase_auth_admin WITH PASSWORD :'pgpass';
+    ALTER USER supabase_functions_admin WITH PASSWORD :'pgpass';
+    ALTER USER supabase_storage_admin WITH PASSWORD :'pgpass';
+  "99-jwt.sql": |
+    \set jwt_secret `echo "$JWT_SECRET"`
+    \set jwt_exp `echo "$JWT_EXP"`
+    ALTER DATABASE postgres SET "app.settings.jwt_secret" TO :'jwt_secret';
+    ALTER DATABASE postgres SET "app.settings.jwt_exp" TO :'jwt_exp';
+  "99-logs.sql": |
+    \set pguser `echo "$POSTGRES_USER"`
+    \c _supabase
+    create schema if not exists _analytics;
+    alter schema _analytics owner to :pguser;
+    \c postgres
+  "99-pooler.sql": |
+    \set pguser `echo "$POSTGRES_USER"`
+    \c _supabase
+    create schema if not exists _supavisor;
+    alter schema _supavisor owner to :pguser;
+    \c postgres
+  "98-webhooks.sql": |
+    BEGIN;
+      CREATE EXTENSION IF NOT EXISTS pg_net SCHEMA extensions;
+      CREATE SCHEMA supabase_functions AUTHORIZATION supabase_admin;
+      GRANT USAGE ON SCHEMA supabase_functions TO postgres, anon, authenticated, service_role;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA supabase_functions GRANT ALL ON TABLES TO postgres, anon, authenticated, service_role;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA supabase_functions GRANT ALL ON FUNCTIONS TO postgres, anon, authenticated, service_role;
+      ALTER DEFAULT PRIVILEGES IN SCHEMA supabase_functions GRANT ALL ON SEQUENCES TO postgres, anon, authenticated, service_role;
+      CREATE TABLE supabase_functions.migrations (
+        version text PRIMARY KEY,
+        inserted_at timestamptz NOT NULL DEFAULT NOW()
+      );
+      INSERT INTO supabase_functions.migrations (version) VALUES ('initial');
+      CREATE TABLE supabase_functions.hooks (
+        id bigserial PRIMARY KEY,
+        hook_table_id integer NOT NULL,
+        hook_table_schema text,
+        hook_name text,
+        created_at timestamptz NOT NULL DEFAULT NOW()
+      );
+      CREATE TABLE supabase_functions.secrets (
+        id bigserial PRIMARY KEY,
+        name text NOT NULL UNIQUE,
+        secret text NOT NULL,
+        decrypted_secret text,
+        created_at timestamptz NOT NULL DEFAULT NOW()
+      );
+      CREATE OR REPLACE FUNCTION supabase_functions.http_request()
+        RETURNS trigger
+        LANGUAGE plpgsql
+        AS $function$
+        DECLARE
+          request_id bigint;
+          payload jsonb;
+          url text := TG_ARGV[0]::text;
+          method text := TG_ARGV[1]::text;
+          headers jsonb DEFAULT '{}'::jsonb;
+          params text DEFAULT TG_ARGV[2]::text;
+          timeout_ms integer DEFAULT 1000;
+        BEGIN
+          IF url IS NULL OR url = 'null' THEN
+            RAISE EXCEPTION 'url argument is missing';
+          END IF;
+
+          IF method IS NULL OR method = 'null' THEN
+            method = 'POST';
+          END IF;
+
+          IF params IS NULL OR params = 'null' THEN
+            params = '{}';
+          END IF;
+
+          IF TG_OP = 'UPDATE' THEN
+            IF TG_LEVEL = 'ROW' THEN
+              IF TG_NARG = 5 THEN
+                headers = TG_ARGV[4]::jsonb;
+              END IF;
+              payload = jsonb_build_object(
+                'type', TO_JSON(TG_OP),
+                'table', TO_JSON(TG_TABLE_NAME),
+                'schema', TO_JSON(TG_TABLE_SCHEMA),
+                'record', TO_JSON(NEW),
+                'old_record', TO_JSON(OLD),
+                'headers', headers
+              );
+              SELECT extensions.http_request(url, method, headers, payload, params, timeout_ms) INTO request_id;
+            END IF;
+          ELSIF TG_OP = 'INSERT' THEN
+            IF TG_LEVEL = 'ROW' THEN
+              IF TG_NARG = 5 THEN
+                headers = TG_ARGV[4]::jsonb;
+              END IF;
+              payload = jsonb_build_object(
+                'type', TO_JSON(TG_OP),
+                'table', TO_JSON(TG_TABLE_NAME),
+                'schema', TO_JSON(TG_TABLE_SCHEMA),
+                'record', TO_JSON(NEW),
+                'old_record', TO_JSON(OLD),
+                'headers', headers
+              );
+              SELECT extensions.http_request(url, method, headers, payload, params, timeout_ms) INTO request_id;
+            END IF;
+          ELSIF TG_OP = 'DELETE' THEN
+            IF TG_LEVEL = 'ROW' THEN
+              IF TG_NARG = 5 THEN
+                headers = TG_ARGV[4]::jsonb;
+              END IF;
+              payload = jsonb_build_object(
+                'type', TO_JSON(TG_OP),
+                'table', TO_JSON(TG_TABLE_NAME),
+                'schema', TO_JSON(TG_TABLE_SCHEMA),
+                'record', TO_JSON(NEW),
+                'old_record', TO_JSON(OLD),
+                'headers', headers
+              );
+              SELECT extensions.http_request(url, method, headers, payload, params, timeout_ms) INTO request_id;
+            END IF;
+          END IF;
+          IF request_id IS NOT NULL THEN
+            RETURN NEW;
+          ELSE
+            RETURN NULL;
+          END IF;
+        END;
+      $function$;
+    COMMIT;
