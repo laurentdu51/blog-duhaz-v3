@@ -40,9 +40,6 @@ spec:
                   key: IMGPROXY_AUTO_WEBP
             - name: IMGPROXY_MAX_SRC_RESOLUTION
               value: "16.8"
-          volumeMounts:
-            - name: storage
-              mountPath: /var/lib/storage
           resources:
             requests:
               cpu: 100m
