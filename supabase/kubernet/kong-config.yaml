@@ -135,9 +135,16 @@ data:
                 - OPTIONS
               headers:
                 - Accept
+                - Accept-Profile
                 - Authorization
                 - Content-Type
+                - Content-Profile
                 - X-Client-Info
+                - apikey
+                - X-Requested-With
+                - Range
+                - Prefer
+                - If-Range
               credentials: true
               preflight_continue: false
           - name: key-auth
