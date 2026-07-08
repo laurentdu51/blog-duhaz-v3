@@ -56,6 +56,8 @@ spec:
                   key: postgres-password
             - name: DB_SCHEMA
               value: "_analytics"
+            - name: DB_POOL_SIZE
+              value: "10"
             - name: LOGFLARE_PUBLIC_ACCESS_TOKEN
               valueFrom:
                 secretKeyRef:
