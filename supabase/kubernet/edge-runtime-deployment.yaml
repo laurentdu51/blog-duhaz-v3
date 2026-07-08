@@ -28,7 +28,7 @@ spec:
             - sh
             - -c
             - |
-              until wget -qO- http://kong:8000/status 2>/dev/null; do
+              until wget -qO- http://kong:8001/status 2>/dev/null; do
                 echo "Waiting for kong..."
                 sleep 2
               done
