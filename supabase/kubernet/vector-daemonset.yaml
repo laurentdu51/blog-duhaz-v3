@@ -62,7 +62,7 @@ metadata:
   name: vector
 rules:
   - apiGroups: [""]
-    resources: ["pods", "pods/log", "nodes", "nodes/proxy"]
+    resources: ["pods", "pods/log", "nodes", "nodes/proxy", "namespaces"]
     verbs: ["get", "list", "watch"]
 ---
 apiVersion: REDACTED/v1
