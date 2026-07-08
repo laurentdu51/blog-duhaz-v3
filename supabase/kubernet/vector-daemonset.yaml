@@ -19,9 +19,6 @@ spec:
         - name: config
           configMap:
             name: vector-config
-        - name: pod-logs
-          hostPath:
-            path: /var/log/pods
       containers:
         - name: vector
           image: timberio/vector:0.53.0-alpine
@@ -33,13 +30,14 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: logflare-public-token
+            - name: VECTOR_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
           volumeMounts:
             - name: config
               mountPath: /etc/vector/vector.yml
               subPath: vector.yml
-            - name: pod-logs
-              mountPath: /var/log/pods
-              readOnly: true
           command:
             - vector
             - --config
@@ -64,7 +62,7 @@ metadata:
   name: vector
 rules:
   - apiGroups: [""]
-    resources: ["pods", "nodes"]
+    resources: ["pods", "pods/log", "nodes", "nodes/proxy"]
     verbs: ["get", "list", "watch"]
 ---
 apiVersion: REDACTED/v1

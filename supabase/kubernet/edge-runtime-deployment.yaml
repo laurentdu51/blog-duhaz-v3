@@ -82,7 +82,7 @@ spec:
               mountPath: /home/deno/functions
             - name: deno-cache
               mountPath: /root/.cache/deno
-          command:
+          args:
             - start
             - --main-service
             - /home/deno/functions/main
