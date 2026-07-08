@@ -30,7 +30,7 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: logflare-public-token
-            - name: VECTOR_NODE_NAME
+            - name: VECTOR_SELF_NODE_NAME
               valueFrom:
                 fieldRef:
                   fieldPath: spec.nodeName
