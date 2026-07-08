@@ -19,6 +19,10 @@ spec:
         - name: config
           configMap:
             name: vector-config
+        - name: pod-logs
+          hostPath:
+            path: /var/log/pods
+            type: Directory
       containers:
         - name: vector
           image: timberio/vector:0.53.0-alpine
@@ -38,6 +42,9 @@ spec:
             - name: config
               mountPath: /etc/vector/vector.yml
               subPath: vector.yml
+            - name: pod-logs
+              mountPath: /var/log/pods
+              readOnly: true
           command:
             - vector
             - --config

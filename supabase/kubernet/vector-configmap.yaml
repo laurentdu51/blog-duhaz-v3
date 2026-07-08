@@ -13,10 +13,7 @@ data:
       kubernetes_logs:
         type: kubernetes_logs
         self_node_name: ${VECTOR_SELF_NODE_NAME}
-        kubelet_host: ${KUBERNETES_SERVICE_HOST}
-        kubelet_port: "10250"
-        tls:
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        auto_partial_merge: true
 
     transforms:
       project_logs:
