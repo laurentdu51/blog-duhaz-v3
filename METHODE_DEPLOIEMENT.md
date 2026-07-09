@@ -317,43 +317,66 @@ kubectl patch application <app> -n argocd --type merge \
 
 ---
 
-## Reverse proxy externe (Caddy)
+## HAProxy Ingress (dans le cluster)
 
-Un serveur Caddy sur `87.91.198.92` (duhazland) fait office de proxy inverse pour les domaines pointant vers des IP publiques.
+HAProxy dans le cluster (`haproxy` namespace) remplace progressivement Caddy pour les sites K8s.
+Il est déployé via ArgoCD (`haproxy/kubernet/`) avec cert-manager pour la terminaison TLS.
 
 ### Architecture
 
 ```
-Client → tools.duhaz.fr (DNS → 87.91.198.92)
+Client → DNS site K8s → 192.168.1.253 (HAProxy LB)
          ↓
-       Caddy (TLS termination, redirection HTTP→HTTPS)
+       HAProxy (TLS cert-manager, redirection HTTP→HTTPS)
          ↓
-       Port forward → 192.168.1.249:80 (Traefik Ingress)
-         ↓
-       Ingress → Service ClusterIP → Pod
+       Si domaine connu → Traefik (192.168.1.250:80) → Ingress → Service → Pod
+       Si domaine inconnu → Caddy (87.91.198.92:443, fallback)
 ```
 
 ### Rôle
 
-- **Terminaison TLS** : Caddy gère les certificats Let's Encrypt automatiquement
-- **Redirection HTTP→HTTPS** : Caddy redirige le port 80 vers 443
-- **Proxy** : Forwarde les requêtes vers Traefik du cluster Kube en HTTP
+- **Terminaison TLS** : cert-manager (Let's Encrypt) dans le cluster
+- **Redirection HTTP→HTTPS** : HAProxy port 80 → 301
+- **Proxy** : Route par SNI vers Traefik (sites K8s) ou Caddy (fallback)
 
-### Configuration Caddy (exemple)
+### Ajouter un site dans HAProxy
 
-```
-tools.duhaz.fr {
-    reverse_proxy 192.168.1.249:80
-}
-```
+1. Ajouter une ACL + `use_backend` dans `haproxy.cfg` :
+   ```
+   acl is_nouveau-site hdr(Host) -i nouveau-site.duhaz.fr
+   use_backend traefik if is_nouveau-site
+   ```
+2. Ajouter un `Certificate` dans `certificates.yaml` si besoin
+3. Ajouter le volume TLS secret dans `haproxy-deployment.yaml`
+4. Commit & push → ArgoCD sync automatiquement
 
-> **Note** : Caddy ne fait pas partie du cluster Kube. Il est hébergé sur une machine externe (duhazland). Le DNS des domaines doit pointer vers `87.91.198.92`, pas vers l'IP du cluster.
+### Renouvellement des certificats
 
-### Checklist DNS
+Le sidecar `cert-watch` (dans le pod HAProxy) :
+- Scrute les dossiers `/etc/tls/*/` toutes les 5 minutes
+- Concatène `tls.crt` + `tls.key` en PEM quand un secret change
+- Envoie `SIGHUP` à HAProxy pour un reload graceful
 
-- [ ] Domaine → `87.91.198.92` (Caddy externe)
-- [ ] Caddy reverse_proxy → `192.168.1.249:80` (Traefik)
-- [ ] Vérifier avec `curl https://<domaine>`
+Pour les changements de config (routes) : ArgoCD met à jour la ConfigMap, Kustomize change le hash → rolling update du Deployment.
+
+### Migration depuis Caddy
+
+1. Changer le DNS du site vers `192.168.1.253`
+2. L'admin HAProxy par défaut forwarde vers Caddy (fallback)
+3. Ajouter une ACL explicite dans `haproxy.cfg` pour basculer vers Traefik
+4. Supprimer la route correspondante dans la config Caddy sur duhazland
+
+---
+
+## Reverse proxy externe (Caddy - sites non K8s)
+
+Un serveur Caddy sur `87.91.198.92` (duhazland) gère les sites NON gérés par le cluster K8s.
+
+### Sites encore sur Caddy
+
+Tant que le DNS pointe encore vers `87.91.198.92` :
+- Sites non-K8s (n8n.duhaz.fr, ia.duhaz.fr, etc.)
+- Fallback pour les sites K8s pas encore migrés
 
 ---
 
@@ -366,6 +389,6 @@ tools.duhaz.fr {
 - [ ] ArgoCD App créée et sync
 - [ ] Pod `Running 1/1`
 - [ ] Ingress créé (vérifier `kubectl get ingress -n <app>`)
-- [ ] DNS pointe vers `192.168.1.249` (Traefik, interne) **ou** `87.91.198.92` (Caddy, externe)
+- [ ] DNS pointe vers `192.168.1.249` (Traefik, interne) **ou** `87.91.198.92` (Caddy, externe) **ou** `192.168.1.253` (HAProxy)
 - [ ] HTTP 200 sur le domaine (`curl -I https://<domaine>`)
 - [ ] `DEBUG=False` et `SECURE_SSL_REDIRECT=True` en prod
