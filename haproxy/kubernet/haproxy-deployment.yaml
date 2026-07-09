@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: haproxy
+  namespace: haproxy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: haproxy
+  template:
+    metadata:
+      labels:
+        app: haproxy
+    spec:
+      shareProcessNamespace: true
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: haproxy
+          image: haproxy:lts-alpine
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: false
+          ports:
+            - containerPort: 80
+              name: http
+            - containerPort: 443
+              name: https
+          volumeMounts:
+            - name: config
+              mountPath: /usr/local/etc/haproxy/haproxy.cfg
+              subPath: haproxy.cfg
+              readOnly: true
+            - name: certs
+              mountPath: /etc/haproxy/certs
+            - name: run
+              mountPath: /var/run/haproxy
+          livenessProbe:
+            httpGet:
+              path: /haproxy_health
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /haproxy_ready
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+        - name: cert-watch
+          image: alpine:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: false
+          command:
+            - /bin/sh
+            - /scripts/cert-watch.sh
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts/cert-watch.sh
+              subPath: cert-watch.sh
+              readOnly: true
+            - name: certs
+              mountPath: /etc/haproxy/certs
+            - name: run
+              mountPath: /var/run/haproxy
+            - name: tls-www-duhaz-fr
+              mountPath: /etc/tls/www.duhaz.fr
+              readOnly: true
+            - name: tls-defiscoquins-fr
+              mountPath: /etc/tls/defiscoquins.fr
+              readOnly: true
+            - name: tls-feeds-duhaz-fr
+              mountPath: /etc/tls/feeds.duhaz.fr
+              readOnly: true
+            - name: tls-tools-duhaz-fr
+              mountPath: /etc/tls/tools.duhaz.fr
+              readOnly: true
+            - name: tls-data-duhaz-fr
+              mountPath: /etc/tls/data.duhaz.fr
+              readOnly: true
+            - name: tls-webmail-duhaz-fr
+              mountPath: /etc/tls/webmail.duhaz.fr
+              readOnly: true
+            - name: tls-duhaz-fr
+              mountPath: /etc/tls/duhaz.fr
+              readOnly: true
+
+      volumes:
+        - name: config
+          configMap:
+            name: haproxy-config
+        - name: scripts
+          configMap:
+            name: haproxy-config
+            defaultMode: 0755
+        - name: certs
+          emptyDir: {}
+        - name: run
+          emptyDir: {}
+        - name: tls-www-duhaz-fr
+          secret:
+            secretName: tls-www-duhaz-fr
+            optional: true
+        - name: tls-defiscoquins-fr
+          secret:
+            secretName: tls-defiscoquins-fr
+            optional: true
+        - name: tls-feeds-duhaz-fr
+          secret:
+            secretName: tls-feeds-duhaz-fr
+            optional: true
+        - name: tls-tools-duhaz-fr
+          secret:
+            secretName: tls-tools-duhaz-fr
+            optional: true
+        - name: tls-data-duhaz-fr
+          secret:
+            secretName: tls-data-duhaz-fr
+            optional: true
+        - name: tls-webmail-duhaz-fr
+          secret:
+            secretName: tls-webmail-duhaz-fr
+            optional: true
+        - name: tls-duhaz-fr
+          secret:
+            secretName: tls-duhaz-fr
+            optional: true
