@@ -17,3 +17,7 @@ spec:
       protocol: TCP
       port: 443
       targetPort: 443
+    - name: stats
+      protocol: TCP
+      port: 8404
+      targetPort: 8404

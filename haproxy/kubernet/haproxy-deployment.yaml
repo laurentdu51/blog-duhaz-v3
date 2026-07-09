@@ -32,6 +32,8 @@ spec:
               name: http
             - containerPort: 443
               name: https
+            - containerPort: 8404
+              name: stats
           volumeMounts:
             - name: config
               mountPath: /usr/local/etc/haproxy/haproxy.cfg
