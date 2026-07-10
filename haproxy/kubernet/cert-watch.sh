@@ -10,16 +10,6 @@ TLS_DIR=/etc/tls
 PID_FILE=/var/run/haproxy/haproxy.pid
 EXPECTED_DOMAINS="data.duhaz.fr defiscoquins.fr duhaz.fr feeds.duhaz.fr mymusic.duhaz.fr n8n.duhaz.fr remote.duhaz.fr tools.duhaz.fr webmail.duhaz.fr www.duhaz.fr"
 
-generate_default_cert() {
-  if [ ! -f "${CERT_DIR}/_default.pem" ]; then
-    openssl req -x509 -newkey rsa:2048 -keyout /tmp/default.key \
-      -out /tmp/default.crt -days 3650 -nodes \
-      -subj "/CN=haproxy-default/O=HAProxy/C=FR" 2>/dev/null
-    cat /tmp/default.crt /tmp/default.key > "${CERT_DIR}/_default.pem"
-    echo "cert-watch: generated _default.pem self-signed cert"
-  fi
-}
-
 generate_pems() {
   reload_needed=false
 
@@ -66,8 +56,6 @@ wait_for_all_certs() {
   echo "cert-watch: all expected PEM files are present"
   return 0
 }
-
-generate_default_cert
 
 if [ "${CERTWATCH_MODE}" = "init" ]; then
   echo "cert-watch: running in INIT mode (one-shot)"
