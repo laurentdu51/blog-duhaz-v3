@@ -10,6 +10,3 @@ resources:
   - hermes-service.yaml
   - open-webui-deployment.yaml
   - open-webui-service.yaml
-  - localai-pvc.yaml
-  - localai-deployment.yaml
-  - localai-service.yaml
