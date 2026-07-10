@@ -1,6 +1,10 @@
 #!/bin/sh
 set -e
 
+if ! command -v openssl >/dev/null 2>&1; then
+  apk add --no-cache openssl >/dev/null 2>&1
+fi
+
 CERT_DIR=/etc/haproxy/certs
 TLS_DIR=/etc/tls
 PID_FILE=/var/run/haproxy/haproxy.pid
