@@ -97,6 +97,15 @@ spec:
             - name: tls-duhaz-fr
               mountPath: /etc/tls/duhaz.fr
               readOnly: true
+            - name: tls-n8n-duhaz-fr
+              mountPath: /etc/tls/n8n.duhaz.fr
+              readOnly: true
+            - name: tls-mymusic-duhaz-fr
+              mountPath: /etc/tls/mymusic.duhaz.fr
+              readOnly: true
+            - name: tls-remote-duhaz-fr
+              mountPath: /etc/tls/remote.duhaz.fr
+              readOnly: true
 
       volumes:
         - name: config
@@ -137,4 +146,16 @@ spec:
         - name: tls-duhaz-fr
           secret:
             secretName: tls-duhaz-fr
+            optional: true
+        - name: tls-n8n-duhaz-fr
+          secret:
+            secretName: tls-n8n-duhaz-fr
+            optional: true
+        - name: tls-mymusic-duhaz-fr
+          secret:
+            secretName: tls-mymusic-duhaz-fr
+            optional: true
+        - name: tls-remote-duhaz-fr
+          secret:
+            secretName: tls-remote-duhaz-fr
             optional: true

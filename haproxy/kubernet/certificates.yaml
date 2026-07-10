@@ -96,3 +96,45 @@ spec:
   commonName: duhaz.fr
   dnsNames:
     - duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: n8n-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-n8n-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: n8n.duhaz.fr
+  dnsNames:
+    - n8n.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mymusic-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-mymusic-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: mymusic.duhaz.fr
+  dnsNames:
+    - mymusic.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: remote-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-remote-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: remote.duhaz.fr
+  dnsNames:
+    - remote.duhaz.fr
