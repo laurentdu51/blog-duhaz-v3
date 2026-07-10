@@ -16,7 +16,6 @@ generate_default_cert() {
       -out /tmp/default.crt -days 3650 -nodes \
       -subj "/CN=haproxy-default/O=HAProxy/C=FR" 2>/dev/null
     cat /tmp/default.crt /tmp/default.key > "${CERT_DIR}/_default.pem"
-    chmod 600 "${CERT_DIR}/_default.pem"
     echo "cert-watch: generated _default.pem self-signed cert"
   fi
 }
