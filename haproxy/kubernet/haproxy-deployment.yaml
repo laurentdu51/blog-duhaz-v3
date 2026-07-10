@@ -18,6 +18,58 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        - name: cert-init
+          image: alpine:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: false
+          env:
+            - name: CERTWATCH_MODE
+              value: "init"
+          command:
+            - /bin/sh
+            - /scripts/cert-watch.sh
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts/cert-watch.sh
+              subPath: cert-watch.sh
+              readOnly: true
+            - name: certs
+              mountPath: /etc/haproxy/certs
+            - name: tls-www-duhaz-fr
+              mountPath: /etc/tls/www.duhaz.fr
+              readOnly: true
+            - name: tls-defiscoquins-fr
+              mountPath: /etc/tls/defiscoquins.fr
+              readOnly: true
+            - name: tls-feeds-duhaz-fr
+              mountPath: /etc/tls/feeds.duhaz.fr
+              readOnly: true
+            - name: tls-tools-duhaz-fr
+              mountPath: /etc/tls/tools.duhaz.fr
+              readOnly: true
+            - name: tls-data-duhaz-fr
+              mountPath: /etc/tls/data.duhaz.fr
+              readOnly: true
+            - name: tls-webmail-duhaz-fr
+              mountPath: /etc/tls/webmail.duhaz.fr
+              readOnly: true
+            - name: tls-duhaz-fr
+              mountPath: /etc/tls/duhaz.fr
+              readOnly: true
+            - name: tls-n8n-duhaz-fr
+              mountPath: /etc/tls/n8n.duhaz.fr
+              readOnly: true
+            - name: tls-mymusic-duhaz-fr
+              mountPath: /etc/tls/mymusic.duhaz.fr
+              readOnly: true
+            - name: tls-remote-duhaz-fr
+              mountPath: /etc/tls/remote.duhaz.fr
+              readOnly: true
       containers:
         - name: haproxy
           image: haproxy:lts-alpine
