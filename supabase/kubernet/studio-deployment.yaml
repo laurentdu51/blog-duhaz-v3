@@ -118,6 +118,8 @@ spec:
               value: "/app/edge-functions"
             - name: ENABLED_FEATURES_LOGS_ALL
               value: "true"
+            - name: SNIPPETS_MANAGEMENT_FOLDER
+              value: "/app/snippets"
           volumeMounts:
             - name: edge-functions
               mountPath: "/app/edge-functions"
