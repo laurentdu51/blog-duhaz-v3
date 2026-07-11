@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: studio
-          image: supabase/studio:2026.03.16-sha-5528817
+          image: supabase/studio:2026.06.03-sha-0bca601
           ports:
             - containerPort: 3000
           env:
@@ -116,6 +116,8 @@ spec:
               value: "postgres"
             - name: EDGE_FUNCTIONS_MANAGEMENT_FOLDER
               value: "/app/edge-functions"
+            - name: ENABLED_FEATURES_LOGS_ALL
+              value: "true"
           volumeMounts:
             - name: edge-functions
               mountPath: "/app/edge-functions"
