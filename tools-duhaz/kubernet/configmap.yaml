@@ -9,7 +9,7 @@ data:
   DB_ENGINE: django.db.backends.mysql
   DB_NAME: tools_duhaz
   DB_USER: root
-  DB_HOST: "192.168.1.245"
+  DB_HOST: "192.168.1.247"
   DB_PORT: "3306"
   DEBUG: "False"
   SECURE_SSL_REDIRECT: "False"

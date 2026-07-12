@@ -5,7 +5,7 @@ data:
   DB_ENGINE: mysql
   DB_NAME: duhaz_blog
   DB_USER: root
-  DB_HOST: "192.168.1.245"
+  DB_HOST: "192.168.1.247"
   DB_PORT: "3306"
   DEBUG: "False"
   REDIS_HOST: redis.blog-duhaz.svc.cluster.local
