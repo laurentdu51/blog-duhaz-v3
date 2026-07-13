@@ -5,7 +5,7 @@ metadata:
   namespace: defiscoquins
 data:
   DEBUG: "False"
-  ALLOWED_HOSTS: "defiscoquins.fr,www.defiscoquins.fr,localhost"
+  ALLOWED_HOSTS: "defiscoquins.fr,www.defiscoquins.fr,localhost,defiscoquins.defiscoquins.svc.cluster.local,defiscoquins.defiscoquins.svc,*.cluster.local"
   CSRF_TRUSTED_ORIGINS: "https://defiscoquins.fr,https://www.defiscoquins.fr"
   DB_ENGINE: "django.db.backends.postgresql"
   DB_NAME: "defiscoquins"
