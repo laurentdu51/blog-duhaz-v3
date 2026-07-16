@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://rcourtman.github.io/Pulse
     chart: pulse
-    targetRevision: "6.1.0"
+    targetRevision: "6.0.5"
     helm:
       releaseName: pulse
       values: |
