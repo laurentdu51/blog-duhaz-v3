@@ -68,10 +68,98 @@
 
 {% block main %}
 
+<style>
+	.article-content {
+		max-width: 720px;
+		margin: 0 auto;
+		font-size: 1.125rem;
+		line-height: 1.8;
+		color: #2d3748;
+	}
+
+	.article-content h1 { font-size: 2rem; font-weight: 700; margin-top: 2rem; margin-bottom: 1rem; }
+	.article-content h2 { font-size: 1.6rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; }
+	.article-content h3 { font-size: 1.3rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+
+	.article-content p {
+		margin-bottom: 1.25rem;
+		text-align: justify;
+	}
+
+	.article-content a {
+		color: #2b6cb0;
+		text-decoration: underline;
+		text-decoration-color: rgba(43, 108, 176, 0.3);
+		transition: text-decoration-color 0.2s;
+	}
+	.article-content a:hover {
+		text-decoration-color: #2b6cb0;
+	}
+
+	.article-content blockquote {
+		border-left: 4px solid #e2e8f0;
+		padding: 0.75rem 1.25rem;
+		margin: 1.5rem 0;
+		background-color: rgba(226, 232, 240, 0.2);
+		font-style: italic;
+		color: #4a5568;
+	}
+
+	.article-content code {
+		background-color: #edf2f7;
+		padding: 0.15rem 0.4rem;
+		border-radius: 4px;
+		font-size: 0.9em;
+		color: #e53e3e;
+	}
+
+	.article-content pre {
+		background-color: #1a202c;
+		color: #e2e8f0;
+		padding: 1.25rem;
+		border-radius: 8px;
+		overflow-x: auto;
+		margin: 1.5rem 0;
+	}
+	.article-content pre code {
+		background: none;
+		color: inherit;
+		padding: 0;
+	}
+
+	.article-content img {
+		border-radius: 8px;
+		margin: 1.5rem auto;
+		box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+	}
+
+	.article-content ul, .article-content ol {
+		margin-bottom: 1.25rem;
+		padding-left: 1.5rem;
+	}
+	.article-content li {
+		margin-bottom: 0.4rem;
+	}
+
+	.article-content hr {
+		border: none;
+		border-top: 1px solid #e2e8f0;
+		margin: 2rem 0;
+	}
+
+	@media (max-width: 768px) {
+		.article-content {
+			font-size: 1rem;
+		}
+		.article-content h1 { font-size: 1.5rem; }
+		.article-content h2 { font-size: 1.3rem; }
+	}
+</style>
+
 <div class="card-body">
 {% if page.blog_art %}
 	{% for item in page.blog_art %}
-		<p class="card-text">{{item.b_contenu|safe}}</p>
+		<div class="article-content">{{item.b_contenu|safe}}</div>
 		
 		<!-- Boutons de partage social -->
 		{% include 'blog/social_share.html' with article_title=item.b_titre article_url=request.build_absolute_uri %}
