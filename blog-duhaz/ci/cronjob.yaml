@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: build-blog-duhaz
+  namespace: ci
+spec:
+  schedule: "*/5 * * * *"  # toutes les 5 minutes
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          serviceAccountName: kaniko-builder
+          restartPolicy: Never
+          initContainers:
+            - name: git-clone
+              image: alpine/git:2.45.2
+              command:
+                - sh
+                - -c
+                - |
+                  git clone --depth 1 ssh://root@192.168.1.240:32222/repos/blog-duhaz.git /workspace
+              volumeMounts:
+                - name: workspace
+                  mountPath: /workspace
+                - name: ssh-key
+                  mountPath: /root/.ssh
+                  readOnly: true
+          containers:
+            - name: kaniko
+              image: gcr.io/kaniko-project/executor:latest
+              args:
+                - --context=/workspace
+                - --dockerfile=/workspace/Dockerfile
+                - --destination=192.168.1.250:5000/blog-duhaz:latest
+                - --destination=127.0.0.1:30500/blog-duhaz:latest
+                - --insecure
+                - --push-retry=2
+              volumeMounts:
+                - name: workspace
+                  mountPath: /workspace
+          volumes:
+            - name: workspace
+              emptyDir:
+                sizeLimit: 500Mi
+            - name: ssh-key
+              secret:
+                secretName: gitea-ssh-key
+                defaultMode: 0400
+                items:
+                  - key: id_ed25519
+                    path: id_ed25519
