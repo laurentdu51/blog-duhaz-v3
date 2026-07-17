@@ -45,7 +45,7 @@ spec:
             - containerPort: 8000
           volumeMounts:
             - name: static-uploads
-              mountPath: /opt/blog/static/uploads
+              mountPath: /opt/blog/staticfiles/uploads
           livenessProbe:
             tcpSocket:
               port: 8000
