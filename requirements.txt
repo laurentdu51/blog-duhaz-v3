@@ -25,5 +25,5 @@ django-import-export>=3.3  # Test avec Python 3.13
 # django-debug-toolbar>=4.2
 
 # Production server (optionnel)
-# gunicorn>=21.2
+gunicorn>=21.2
 # whitenoise>=6.6
