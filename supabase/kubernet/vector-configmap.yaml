@@ -23,7 +23,15 @@ data:
         source: |-
           .project = "default"
           .event_message = del(.message)
-          .appname = del(.container_name)
+          if exists(.container_name) {
+            .appname = del(.container_name)
+          } else if exists(.kubernetes_logs.container_name) {
+            .appname = del(.kubernetes_logs.container_name)
+          } else if exists(.kubernetes.container_name) {
+            .appname = del(.kubernetes.container_name)
+          } else {
+            .appname = "unknown"
+          }
           del(.source_type)
           del(.stream)
           del(.label)
