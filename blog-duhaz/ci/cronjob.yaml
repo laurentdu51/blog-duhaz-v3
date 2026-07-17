@@ -22,12 +22,13 @@ spec:
                 - sh
                 - -c
                 - |
-                  git clone --depth 1 ssh://root@192.168.1.240:32222/repos/blog-duhaz.git /workspace
+                  GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no" git clone --depth 1 ssh://root@192.168.1.240:32222/repos/blog-duhaz-v3 /workspace
               volumeMounts:
                 - name: workspace
                   mountPath: /workspace
                 - name: ssh-key
-                  mountPath: /root/.ssh
+                  mountPath: /root/.ssh/id_ed25519
+                  subPath: id_ed25519
                   readOnly: true
           containers:
             - name: kaniko
@@ -36,7 +37,8 @@ spec:
                 - --context=/workspace
                 - --dockerfile=/workspace/Dockerfile
                 - --destination=192.168.1.250:5000/blog-duhaz:latest
-                - --insecure
+                - --skip-tls-verify
+                - --skip-tls-verify-registry=192.168.1.250:5000
                 - --push-retry=2
               volumeMounts:
                 - name: workspace
