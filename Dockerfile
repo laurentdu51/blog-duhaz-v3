@@ -20,7 +20,7 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 RUN groupadd -r django && useradd -r -g django django
 
 WORKDIR /opt/blog
-RUN mkdir -p static/uploads
+RUN mkdir -p staticfiles/uploads
 COPY --chown=django:django . .
 
 USER django
