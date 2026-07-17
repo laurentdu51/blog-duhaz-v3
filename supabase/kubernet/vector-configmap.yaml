@@ -33,7 +33,7 @@ data:
         inputs:
           - project_logs
         route:
-          kong: '.appname == "kong"'
+          kong: '.appname == "gateway"'
           auth: '.appname == "auth"'
           rest: '.appname == "rest"'
           realtime: '.appname == "realtime"'

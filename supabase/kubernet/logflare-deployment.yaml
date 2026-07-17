@@ -57,7 +57,7 @@ spec:
             - name: DB_SCHEMA
               value: "_analytics"
             - name: DB_POOL_SIZE
-              value: "20"
+              value: "50"
             - name: LOGFLARE_PUBLIC_ACCESS_TOKEN
               valueFrom:
                 secretKeyRef:
