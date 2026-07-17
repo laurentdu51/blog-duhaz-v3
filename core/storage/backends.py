@@ -8,6 +8,6 @@ class StaticStorage(FileSystemStorage):
     au lieu du dossier media (pour compatibilité avec les liens historiques)
     """
     def __init__(self, *args, **kwargs):
-        kwargs['location'] = os.path.join(settings.BASE_DIR, 'static')
+        kwargs['location'] = os.path.join(settings.BASE_DIR, 'staticfiles')
         kwargs['base_url'] = '/static/'
         super().__init__(*args, **kwargs)
