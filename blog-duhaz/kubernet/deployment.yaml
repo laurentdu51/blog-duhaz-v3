@@ -44,8 +44,8 @@ spec:
           ports:
             - containerPort: 8000
           volumeMounts:
-            - name: media
-              mountPath: /opt/blog/media
+            - name: static-uploads
+              mountPath: /opt/blog/static/uploads
           livenessProbe:
             tcpSocket:
               port: 8000
@@ -65,6 +65,6 @@ spec:
             matchLabels:
               app.kubernetes.io/part-of: duhaz
       volumes:
-        - name: media
+        - name: static-uploads
           persistentVolumeClaim:
             claimName: blog-duhaz-media
