@@ -77,6 +77,12 @@ spec:
                 configMapKeyRef:
                   name: supabase-config
                   key: FUNCTIONS_VERIFY_JWT
+            - name: CRON_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: cron-secret
+                  optional: true
           volumeMounts:
             - name: functions
               mountPath: /home/deno/functions
@@ -88,8 +94,8 @@ spec:
             - /home/deno/functions/main
           resources:
             requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
-              cpu: 500m
+              cpu: 250m
               memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
