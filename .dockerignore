@@ -1,0 +1,9 @@
+.git/
+venv/
+.env
+*.pyc
+__pycache__/
+.static/
+media/
+docs/
+*.code-workspace
