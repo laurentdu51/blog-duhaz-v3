@@ -32,6 +32,7 @@ EXPOSE 8000
 
 CMD ["sh", "-c", "\
     python manage.py migrate --noinput && \
+    chmod -R u+w /opt/blog/staticfiles 2>/dev/null; \
     python manage.py collectstatic --noinput --clear 2>/dev/null || true && \
     exec gunicorn duhaz_blog.wsgi:application \
     --bind 0.0.0.0:${PORT:-8000} \
