@@ -6,7 +6,7 @@ class CoreConfig(AppConfig):
 
 	def ready(self):
 
-		if 'migrate' in sys.argv:
+		if 'migrate' in sys.argv or 'test' in sys.argv or 'collectstatic' in sys.argv:
 			return
 
 		print("-- Démarage du Core --")
