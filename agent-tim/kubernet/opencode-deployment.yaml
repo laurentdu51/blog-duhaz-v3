@@ -26,9 +26,7 @@ spec:
             - -c
             - |
               mkdir -p /workspace /mnt/nas_share /home/opencode/.local/share/opencode
-              chmod 777 /workspace /mnt/nas_share /run /home/opencode/.local/share/opencode
-          securityContext:
-            runAsUser: 0
+              chmod 755 /workspace /mnt/nas_share /run /home/opencode/.local/share/opencode
           resources:
             requests:
               cpu: 50m
