@@ -38,7 +38,8 @@ spec:
             - name: nas-share
               mountPath: /mnt/nas_share
             - name: opencode-data
-              mountPath: /home/node/.local/share/opencode
+              mountPath: /home/node/.local
+              subPath: local
             - name: run-tmp
               mountPath: /run
       containers:
@@ -75,7 +76,8 @@ spec:
             - name: nas-share
               mountPath: /mnt/nas_share
             - name: opencode-data
-              mountPath: /home/node/.local/share/opencode
+              mountPath: /home/node/.local
+              subPath: local
             - name: run-tmp
               mountPath: /run
             - name: opencode-config
