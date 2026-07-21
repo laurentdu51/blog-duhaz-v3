@@ -81,7 +81,7 @@ spec:
             - name: run-tmp
               mountPath: /run
             - name: opencode-config
-              mountPath: /workspace/opencode.json
+              mountPath: /home/node/.config/opencode/opencode.json
               subPath: opencode.json
               readOnly: true
             - name: tmp
