@@ -23,7 +23,7 @@ spec:
           command:
             - /bin/sh
             - -c
-            - "cp /tmp/opencode-cfg/opencode.json /config/opencode.json && cp /tmp/opencode-cfg/opencode.json /home/node/.config/opencode/opencode.json && mkdir -p /home/node/.local/share/opencode"
+            - "mkdir -p /config /home/node/.local/share/opencode && cp /tmp/opencode-cfg/opencode.json /config/opencode.json && cp /tmp/opencode-cfg/opencode.json /home/node/.config/opencode/opencode.json"
           securityContext:
             runAsUser: 0
           resources:
