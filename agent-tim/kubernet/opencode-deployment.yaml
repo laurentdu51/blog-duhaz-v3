@@ -89,9 +89,8 @@ spec:
               mountPath: /tmp
             - name: node-config
               mountPath: /home/node/.config/opencode
-            - name: opencode-data
+            - name: data
               mountPath: /data
-              subPath: data
           startupProbe:
             httpGet:
               path: /
@@ -131,4 +130,6 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: node-config
+          emptyDir: {}
+        - name: data
           emptyDir: {}
