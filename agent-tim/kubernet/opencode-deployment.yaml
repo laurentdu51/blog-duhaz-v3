@@ -23,7 +23,7 @@ spec:
           command:
             - /bin/sh
             - -c
-            - "mkdir -p /home/node/.local/share/opencode /home/node/.config/opencode && chmod -R 777 /home/node/.config /home/node/.local && cp /tmp/opencode-cfg/opencode.json /home/node/.config/opencode/opencode.json"
+            - "mkdir -p /home/node/.local/share/opencode && cp /tmp/opencode-cfg/opencode.json /home/node/.config/opencode/opencode.json && ln -sf opencode.json /home/node/.config/opencode/config"
           securityContext:
             runAsUser: 0
           resources:
@@ -45,6 +45,8 @@ spec:
               mountPath: /run
             - name: opencode-config
               mountPath: /tmp/opencode-cfg
+            - name: node-config
+              mountPath: /home/node/.config/opencode
       containers:
         - name: opencode
           image: vinnyahh/opencode-box:latest
@@ -85,6 +87,8 @@ spec:
               mountPath: /run
             - name: tmp
               mountPath: /tmp
+            - name: node-config
+              mountPath: /home/node/.config/opencode
           startupProbe:
             httpGet:
               path: /
@@ -122,4 +126,6 @@ spec:
               - key: opencode.json
                 path: opencode.json
         - name: tmp
+          emptyDir: {}
+        - name: node-config
           emptyDir: {}
