@@ -10,3 +10,6 @@ resources:
   - hermes-service.yaml
   - open-webui-deployment.yaml
   - open-webui-service.yaml
+  - opencode-configmap.yaml
+  - opencode-deployment.yaml
+  - opencode-service.yaml

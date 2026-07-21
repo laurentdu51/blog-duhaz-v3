@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: opencode
+  namespace: agent-tim
+spec:
+  selector:
+    app: opencode
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: 3000
+      nodePort: 30310
+  type: NodePort
