@@ -23,7 +23,7 @@ spec:
           command:
             - /bin/sh
             - -c
-            - "mkdir -p /config /home/node/.local/share/opencode && cp /tmp/opencode-cfg/opencode.json /config/opencode.json"
+            - "chmod 777 /mnt/nas_share && mkdir -p /config /home/node/.local/share/opencode && cp /tmp/opencode-cfg/opencode.json /config/opencode.json"
           securityContext:
             runAsUser: 0
           resources:
