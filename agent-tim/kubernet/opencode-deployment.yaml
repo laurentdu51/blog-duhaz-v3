@@ -24,7 +24,7 @@ spec:
           command:
             - sh
             - -c
-            - mkdir -p /workspace /mnt/nas_share /home/opencode/.local/share/opencode
+            - mkdir -p /home/node/.local/share/opencode
           resources:
             requests:
               cpu: 50m
@@ -38,7 +38,7 @@ spec:
             - name: nas-share
               mountPath: /mnt/nas_share
             - name: opencode-data
-              mountPath: /home/opencode/.local/share/opencode
+              mountPath: /home/node/.local/share/opencode
             - name: run-tmp
               mountPath: /run
       containers:
@@ -76,7 +76,7 @@ spec:
             - name: nas-share
               mountPath: /mnt/nas_share
             - name: opencode-data
-              mountPath: /home/opencode/.local/share/opencode
+              mountPath: /home/node/.local/share/opencode
             - name: run-tmp
               mountPath: /run
             - name: opencode-config
@@ -85,6 +85,8 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: node-config
+              mountPath: /home/node/.config
           startupProbe:
             httpGet:
               path: /
@@ -122,4 +124,6 @@ spec:
               - key: opencode.json
                 path: opencode.json
         - name: tmp
+          emptyDir: {}
+        - name: node-config
           emptyDir: {}
