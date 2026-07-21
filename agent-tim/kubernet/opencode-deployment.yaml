@@ -86,7 +86,6 @@ spec:
             - name: opencode-config
               mountPath: /home/node/.config/opencode/opencode.json
               subPath: opencode.json
-              readOnly: true
             - name: tmp
               mountPath: /tmp
           startupProbe:
