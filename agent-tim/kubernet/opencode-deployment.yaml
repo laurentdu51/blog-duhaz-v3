@@ -26,6 +26,7 @@ spec:
             - |
               mkdir -p /home/node/.local/share/opencode /home/node/.config/opencode
               chmod -R 777 /home/node/.config /home/node/.local
+              cp /tmp/opencode-cfg/opencode.json /home/node/.config/opencode/opencode.json
           securityContext:
             runAsUser: 0
           resources:
@@ -45,6 +46,8 @@ spec:
               subPath: local
             - name: run-tmp
               mountPath: /run
+            - name: opencode-config
+              mountPath: /tmp/opencode-cfg
       containers:
         - name: opencode
           image: vinnyahh/opencode-box:latest
@@ -83,9 +86,6 @@ spec:
               subPath: local
             - name: run-tmp
               mountPath: /run
-            - name: opencode-config
-              mountPath: /home/node/.config/opencode/opencode.json
-              subPath: opencode.json
             - name: tmp
               mountPath: /tmp
           startupProbe:
