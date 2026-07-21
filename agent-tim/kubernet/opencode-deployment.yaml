@@ -14,7 +14,6 @@ spec:
         app: opencode
     spec:
       securityContext:
-        runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
@@ -24,7 +23,11 @@ spec:
           command:
             - sh
             - -c
-            - mkdir -p /home/node/.local/share/opencode
+            - |
+              mkdir -p /home/node/.local/share/opencode /home/node/.config/opencode
+              chmod -R 777 /home/node/.config /home/node/.local
+          securityContext:
+            runAsUser: 0
           resources:
             requests:
               cpu: 50m
