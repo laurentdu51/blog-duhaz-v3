@@ -10,6 +10,11 @@ spec:
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
+  mountOptions:
+    - file_mode=0777
+    - dir_mode=0777
+    - uid=1000
+    - gid=1000
   csi:
     driver: smb.csi.k8s.io
     volumeHandle: nas-projets
