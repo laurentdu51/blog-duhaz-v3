@@ -11,6 +11,8 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 /media
+/media/*
+!/media/uploads/.gitkeep
 /staticfiles
 
 # Environment variables
@@ -30,11 +32,10 @@ venv.bak/
 *~
 .DS_Store
 
-# Uploads
-static/uploads/*
-!static/uploads/.gitkeep
+# Uploads (ancien emplacement, à supprimer quand migration terminée)
+# static/uploads/*
+# !static/uploads/.gitkeep
 
 # Migrations (optionnel, décommenter si nécessaire)
 # */migrations/*.py
 # !*/migrations/__init__.py
-core/migrations/0026_alter_fichier_f_fichier.py
