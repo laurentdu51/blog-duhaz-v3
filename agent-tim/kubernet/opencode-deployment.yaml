@@ -50,34 +50,6 @@ spec:
             - name: opencode-data
               mountPath: /home/node/.npm
               subPath: npm
-        - name: init-npm
-          image: vinnyahh/opencode-box:latest
-          command:
-            - /bin/sh
-            - -c
-            - "npx -y @modelcontextprotocol/server-filesystem --help && npx -y @modelcontextprotocol/server-memory --help"
-          securityContext:
-            runAsUser: 1000
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
-          volumeMounts:
-            - name: opencode-data
-              mountPath: /home/node/.npm
-              subPath: npm
-            - name: workspace
-              mountPath: /workspace
-            - name: nas-share
-              mountPath: /mnt/nas_share
-            - name: opencode-data
-              mountPath: /home/node/.local
-              subPath: local
-            - name: tmp
-              mountPath: /tmp
       containers:
         - name: opencode
           image: vinnyahh/opencode-box:latest
