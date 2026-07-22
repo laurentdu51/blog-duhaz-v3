@@ -10,12 +10,12 @@ data:
       "mcp": {
         "filesystem": {
           "type": "local",
-          "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/mnt/nas_share"],
+          "command": ["node", "/home/node/.npm-global/lib/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js", "/mnt/nas_share"],
           "enabled": true
         },
         "memory": {
           "type": "local",
-          "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
+          "command": ["node", "/home/node/.npm-global/lib/node_modules/@modelcontextprotocol/server-memory/dist/index.js"],
           "enabled": true
         },
         "sqlite": {
