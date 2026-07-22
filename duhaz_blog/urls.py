@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.urls import path, re_path, include
 from django.conf import settings
-from django.conf.urls.static import static
+from django.views.static import serve
 from django.views.generic.base import RedirectView
 from django.contrib.sitemaps.views import sitemap
 
@@ -34,7 +34,9 @@ urlpatterns = [
 
 	path('blog/', include('blog.urls')),
 
-	
+	# Media files - always serve (even in production behind reverse proxy)
+	re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+
 	path('', RedirectView.as_view(url = 'blog/')),
 	path('' , core.index, name='core_index'),
 	# url generique
@@ -44,5 +46,4 @@ urlpatterns = [
 
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+

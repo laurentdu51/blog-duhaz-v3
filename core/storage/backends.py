@@ -17,8 +17,8 @@ class UploadStorage(FileSystemStorage):
     """Stocke les fichiers uploadés dans MEDIA_ROOT/uploads/ avec validation."""
 
     def __init__(self, *args, **kwargs):
-        kwargs['location'] = os.path.join(settings.MEDIA_ROOT, 'uploads')
-        kwargs['base_url'] = settings.MEDIA_URL + 'uploads/'
+        kwargs['location'] = settings.MEDIA_ROOT
+        kwargs['base_url'] = settings.MEDIA_URL
         super().__init__(*args, **kwargs)
 
     def _save(self, name, content):
