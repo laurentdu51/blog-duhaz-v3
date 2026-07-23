@@ -1,0 +1,85 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: build-feeds
+  namespace: ci
+spec:
+  schedule: "*/5 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          serviceAccountName: kaniko-builder
+          restartPolicy: Never
+          initContainers:
+            - name: git-clone
+              image: alpine/git:2.45.2
+              command:
+                - sh
+                - -c
+                - |
+                  export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no"
+                  git clone --depth 2 ssh://root@192.168.1.240:32222/repos/feeds-duhaz-fr-v4 /workspace
+                  CURRENT=$(git -C /workspace log -1 --format=%H)
+                  LAST_BUILT=$(cat /state/last-built-hash 2>/dev/null || echo "")
+                  echo "Current HEAD: $CURRENT"
+                  echo "Last built:   $LAST_BUILT"
+                  if [ "$CURRENT" = "$LAST_BUILT" ] && [ -n "$LAST_BUILT" ]; then
+                    echo "No changes, skipping"
+                    touch /workspace/.skip-build
+                  else
+                    echo "New commit, building"
+                    echo "$CURRENT" > /workspace/.head-hash
+                  fi
+              volumeMounts:
+                - name: workspace
+                  mountPath: /workspace
+                - name: ssh-key
+                  mountPath: /root/.ssh/id_ed25519
+                  subPath: id_ed25519
+                  readOnly: true
+                - name: build-state
+                  mountPath: /state
+          containers:
+            - name: kaniko
+              image: gcr.io/kaniko-project/executor:debug
+              command:
+                - sh
+                - -c
+                - |
+                  if [ -f /workspace/.skip-build ]; then
+                    echo "Skipping - no changes"
+                    exit 0
+                  fi
+                  /kaniko/executor \
+                    --context=/workspace \
+                    --dockerfile=/workspace/Dockerfile \
+                    --destination=192.168.1.250:5000/feeds-duhaz-v4:latest \
+                    --skip-tls-verify \
+                    --skip-tls-verify-registry=192.168.1.250:5000 \
+                    --push-retry=2 \
+                  && cat /workspace/.head-hash > /state/last-built-hash \
+                  && echo "Hash updated"
+              volumeMounts:
+                - name: workspace
+                  mountPath: /workspace
+                - name: build-state
+                  mountPath: /state
+          volumes:
+            - name: workspace
+              emptyDir:
+                sizeLimit: 500Mi
+            - name: ssh-key
+              secret:
+                secretName: gitea-ssh-key
+                defaultMode: 0400
+                items:
+                  - key: id_ed25519
+                    path: id_ed25519
+            - name: build-state
+              persistentVolumeClaim:
+                claimName: ci-build-state

@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: 127.0.0.1:30500/feeds-duhaz-v4:latest
+          image: 192.168.1.250:5000/feeds-duhaz-v4:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 80
