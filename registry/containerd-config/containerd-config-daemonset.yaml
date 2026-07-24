@@ -28,40 +28,24 @@ spec:
             - -c
             - |
               set -e
-
-              # 1. Créer le répertoire certs.d
               mkdir -p /host/etc/containerd/certs.d/192.168.1.250:5000
-
-              # 2. Écrire hosts.toml
-              cat > /host/etc/containerd/certs.d/192.168.1.250:5000/hosts.toml << 'EOF'
+              cat > /host/etc/containerd/certs.d/192.168.1.250:5000/hosts.toml << 'TOML'
               server = "http://192.168.1.250:5000"
-
               [host."http://192.168.1.250:5000"]
                 capabilities = ["pull", "resolve", "push"]
                 skip_verify = true
-              EOF
-
-              # 3. Activer config_path dans containerd config.toml si pas déjà fait
+              TOML
               if ! grep -q 'config_path' /host/etc/containerd/config.toml 2>/dev/null; then
                 echo '  config_path = "/etc/containerd/certs.d"' >> /host/etc/containerd/config.toml
-                echo "config_path added to containerd config"
               fi
-
-              # 4. Redémarrer containerd via nsenter
-              echo "Restarting containerd on $(hostname)..."
+              echo "Config done on $(hostname). Restarting containerd..."
               nsenter --target 1 --mount --uts --ipc --net --pid -- systemctl restart containerd
               echo "Done on $(hostname)"
           volumeMounts:
             - name: host-containerd
               mountPath: /host/etc/containerd
-            - name: host-run
-              mountPath: /host/run
       volumes:
         - name: host-containerd
           hostPath:
             path: /etc/containerd
-            type: Directory
-        - name: host-run
-          hostPath:
-            path: /run
             type: Directory

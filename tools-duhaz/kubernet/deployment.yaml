@@ -25,7 +25,7 @@ spec:
               mountPath: /mnt/projet/static/media
       containers:
         - name: django
-          image: 127.0.0.1:30500/tools-duhaz:latest
+          image: 192.168.1.250:5000/tools-duhaz:latest
           imagePullPolicy: Always
           command: ["./entrypoint.sh"]
           envFrom:

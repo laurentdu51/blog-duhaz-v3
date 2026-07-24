@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: imap
   namespace: mailserver
+  annotations:
+    metallb.io/allow-shared-ip: "mail"
 spec:
   type: LoadBalancer
   loadBalancerIP: 192.168.1.252

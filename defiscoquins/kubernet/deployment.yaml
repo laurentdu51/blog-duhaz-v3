@@ -14,15 +14,6 @@ spec:
         app: defiscoquins
         app.kubernetes.io/part-of: duhaz
     spec:
-      initContainers:
-        - name: copy-code
-          image: busybox:1.37
-          command: ["sh", "-c", "cp -a /src/. /dst/ && find /dst -name '*Copier*' -delete && chmod +x /dst/entrypoint.sh"]
-          volumeMounts:
-            - name: code-source
-              mountPath: /src
-            - name: code
-              mountPath: /dst
       containers:
         - name: django
           image: 127.0.0.1:30500/defiscoquins:latest
@@ -43,8 +34,6 @@ spec:
           ports:
             - containerPort: 8000
           volumeMounts:
-            - name: code
-              mountPath: /mnt/projet
             - name: media
               mountPath: /mnt/projet/media
           startupProbe:
@@ -81,12 +70,6 @@ spec:
                     app: redis
                 topologyKey: kubernetes.io/hostname
       volumes:
-        - name: code-source
-          persistentVolumeClaim:
-            claimName: defiscoquins-code
-            readOnly: true
-        - name: code
-          emptyDir: {}
         - name: media
           persistentVolumeClaim:
             claimName: defiscoquins-media

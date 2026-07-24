@@ -1,8 +1,23 @@
 #!/bin/sh
 set -e
 
+SOCKET=/var/run/haproxy/haproxy.sock
+
+reload_haproxy() {
+  if [ -S "$SOCKET" ]; then
+    printf "reload\n" | socat - UNIX-CONNECT:"$SOCKET" 2>/dev/null && echo "cert-watch: reloaded HAProxy via stats socket" && return 0
+  fi
+  if [ -f "$PID_FILE" ]; then
+    pid=$(cat "$PID_FILE")
+    if kill -0 "$pid" 2>/dev/null; then
+      kill -HUP "$pid" 2>/dev/null && echo "cert-watch: sent SIGHUP to HAProxy (pid $pid)" && return 0
+    fi
+  fi
+  echo "cert-watch: WARNING - could not reload HAProxy"
+}
+
 if ! command -v openssl >/dev/null 2>&1; then
-  apk add --no-cache openssl >/dev/null 2>&1
+  apk add --no-cache openssl socat >/dev/null 2>&1
 fi
 
 CERT_DIR=/etc/haproxy/certs
@@ -33,13 +48,33 @@ generate_pems() {
     fi
   done
 
-  if $reload_needed && [ -f "$PID_FILE" ]; then
-    pid=$(cat "$PID_FILE")
-    if kill -0 "$pid" 2>/dev/null; then
-      kill -HUP "$pid"
-      echo "cert-watch: sent SIGHUP to HAProxy (pid $pid)"
-    fi
+  if $reload_needed; then
+    reload_haproxy
   fi
+}
+
+generate_dummy_certs() {
+  dummy_pem="${CERT_DIR}/_dummy_selfsigned.pem"
+  if [ ! -f "$dummy_pem" ]; then
+    openssl req -x509 -newkey rsa:2048 -nodes \
+      -keyout /tmp/dummy.key -out /tmp/dummy.crt \
+      -days 3650 -subj "/CN=bootstrap-dummy" \
+      -addext "subjectAltName=DNS:*.duhaz.fr,DNS:duhaz.fr,DNS:*.defiscoquins.fr,DNS:defiscoquins.fr" \
+      2>/dev/null
+    cat /tmp/dummy.crt /tmp/dummy.key > "$dummy_pem"
+    rm -f /tmp/dummy.key /tmp/dummy.crt
+    echo "cert-watch: generated self-signed dummy cert for bootstrap"
+  fi
+
+  for domain in $EXPECTED_DOMAINS; do
+    pem_file="${CERT_DIR}/${domain}.pem"
+    if [ ! -f "$pem_file" ]; then
+      cp "$dummy_pem" "$pem_file"
+      echo "cert-watch: created dummy cert for ${domain}"
+    fi
+  done
+
+  rm -f "$dummy_pem"
 }
 
 wait_for_all_certs() {
@@ -60,6 +95,7 @@ wait_for_all_certs() {
 if [ "${CERTWATCH_MODE}" = "init" ]; then
   echo "cert-watch: running in INIT mode (one-shot)"
   generate_pems
+  generate_dummy_certs
 
   retries=0
   max_retries=30

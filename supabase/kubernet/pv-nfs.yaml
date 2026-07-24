@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: supabase-postgres-pv
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs
+  nfs:
+    server: 192.168.1.24
+    path: /kubernet/supabase-supabase-postgres-pvc-4506da70-3fe2-4a77-b2b8-a6c6f0384126
+  claimRef:
+    name: supabase-postgres
+    namespace: supabase
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: supabase-functions-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs
+  nfs:
+    server: 192.168.1.24
+    path: /kubernet/supabase-supabase-functions-pvc-bc5ac141-de10-4def-990e-11068c2c64d6
+  claimRef:
+    name: supabase-functions
+    namespace: supabase
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: supabase-storage-pv
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs
+  nfs:
+    server: 192.168.1.24
+    path: /kubernet/supabase-supabase-storage-pvc-12d87e75-6260-49ce-8de7-4d2a6e4ca599
+  claimRef:
+    name: supabase-storage
+    namespace: supabase

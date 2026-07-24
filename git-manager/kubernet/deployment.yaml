@@ -28,7 +28,7 @@ spec:
               mountPath: /root/.ssh
       containers:
         - name: django
-          image: 127.0.0.1:30500/git-manager:latest
+          image: 192.168.1.250:5000/git-manager:latest
           imagePullPolicy: Always
           command: ["/bin/sh", "/entrypoint-custom.sh"]
           envFrom:
