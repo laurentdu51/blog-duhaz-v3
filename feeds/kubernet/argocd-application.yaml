@@ -24,3 +24,8 @@ spec:
       limit: 5
     syncOptions:
       - CreateNamespace=true
+  ignoreDifferences:
+    - group: networking.k8s.io
+      kind: Ingress
+      jsonPointers:
+        - /status
