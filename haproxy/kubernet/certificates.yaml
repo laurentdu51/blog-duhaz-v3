@@ -138,17 +138,4 @@ spec:
   commonName: remote.duhaz.fr
   dnsNames:
     - remote.duhaz.fr
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: pulse-duhaz-fr
-  namespace: haproxy
-spec:
-  secretName: tls-pulse-duhaz-fr
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer
-  commonName: pulse.duhaz.fr
-  dnsNames:
-    - pulse.duhaz.fr
+

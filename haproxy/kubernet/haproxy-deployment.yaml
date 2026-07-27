@@ -70,9 +70,6 @@ spec:
             - name: tls-remote-duhaz-fr
               mountPath: /etc/tls/remote.duhaz.fr
               readOnly: true
-            - name: tls-pulse-duhaz-fr
-              mountPath: /etc/tls/pulse.duhaz.fr
-              readOnly: true
       containers:
         - name: haproxy
           image: haproxy:lts-alpine
@@ -161,9 +158,6 @@ spec:
             - name: tls-remote-duhaz-fr
               mountPath: /etc/tls/remote.duhaz.fr
               readOnly: true
-            - name: tls-pulse-duhaz-fr
-              mountPath: /etc/tls/pulse.duhaz.fr
-              readOnly: true
 
       volumes:
         - name: config
@@ -216,8 +210,4 @@ spec:
         - name: tls-remote-duhaz-fr
           secret:
             secretName: tls-remote-duhaz-fr
-            optional: true
-        - name: tls-pulse-duhaz-fr
-          secret:
-            secretName: tls-pulse-duhaz-fr
             optional: true
