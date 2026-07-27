@@ -167,6 +167,20 @@ spec:
                 configMapKeyRef:
                   name: supabase-config
                   key: ENABLE_PHONE_AUTOCONFIRM
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9999
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9999
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
           resources:
             requests:
               cpu: 100m

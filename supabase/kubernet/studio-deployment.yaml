@@ -120,6 +120,20 @@ spec:
               value: "true"
             - name: SNIPPETS_MANAGEMENT_FOLDER
               value: "/app/snippets"
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
           volumeMounts:
             - name: edge-functions
               mountPath: "/app/edge-functions"

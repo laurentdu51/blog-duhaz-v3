@@ -89,6 +89,20 @@ spec:
                 secretKeyRef:
                   name: supabase-secret
                   key: s3-secret-access-key
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
           volumeMounts:
             - name: storage
               mountPath: /var/lib/storage
