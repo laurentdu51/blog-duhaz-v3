@@ -111,17 +111,15 @@ spec:
             - |
               /app/bin/migrate && /app/bin/supavisor eval "$(cat /etc/pooler/pooler.exs)" && /app/bin/server
           livenessProbe:
-            httpGet:
-              path: /health
+            tcpSocket:
               port: 4000
-            initialDelaySeconds: 60
+            initialDelaySeconds: 90
             periodSeconds: 15
             failureThreshold: 5
           readinessProbe:
-            httpGet:
-              path: /health
+            tcpSocket:
               port: 4000
-            initialDelaySeconds: 30
+            initialDelaySeconds: 60
             periodSeconds: 10
             failureThreshold: 3
           volumeMounts:

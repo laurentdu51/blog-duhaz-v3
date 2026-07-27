@@ -90,15 +90,13 @@ spec:
                   name: supabase-secret
                   key: s3-secret-access-key
           livenessProbe:
-            httpGet:
-              path: /health
+            tcpSocket:
               port: 5000
             initialDelaySeconds: 30
             periodSeconds: 15
             failureThreshold: 5
           readinessProbe:
-            httpGet:
-              path: /health
+            tcpSocket:
               port: 5000
             initialDelaySeconds: 15
             periodSeconds: 10
