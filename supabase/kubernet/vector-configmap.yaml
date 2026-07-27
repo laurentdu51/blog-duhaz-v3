@@ -46,7 +46,7 @@ data:
           rest: '.appname == "rest"'
           realtime: '.appname == "realtime"'
           storage: '.appname == "storage"'
-          functions: '.appname == "functions"'
+          functions: '.appname == "edge-runtime"'
           db: '.appname == "postgres"'
       kong_logs:
         type: remap
