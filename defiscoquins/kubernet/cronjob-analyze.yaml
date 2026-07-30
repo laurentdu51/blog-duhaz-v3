@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: analyze-challenges
+  namespace: defiscoquins
+spec:
+  schedule: "0 2 * * *"
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 3
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app: analyze-challenges
+            app.kubernetes.io/part-of: duhaz
+        spec:
+          containers:
+            - name: analyzer
+              image: 127.0.0.1:30500/defiscoquins:latest
+              imagePullPolicy: IfNotPresent
+              command: ["python", "manage.py", "analyze_challenges"]
+              envFrom:
+                - configMapRef:
+                    name: defiscoquins-config
+                - secretRef:
+                    name: defiscoquins-secret
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 200Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: media
+                  mountPath: /mnt/projet/media
+          volumes:
+            - name: media
+              persistentVolumeClaim:
+                claimName: defiscoquins-media
+          restartPolicy: OnFailure
