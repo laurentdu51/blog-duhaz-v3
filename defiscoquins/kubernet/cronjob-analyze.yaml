@@ -21,7 +21,7 @@ spec:
           containers:
             - name: analyzer
               image: 127.0.0.1:30500/defiscoquins:latest
-              imagePullPolicy: IfNotPresent
+              imagePullPolicy: Always
               command: ["python", "manage.py", "analyze_challenges"]
               envFrom:
                 - configMapRef:

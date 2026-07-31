@@ -4,7 +4,6 @@ metadata:
   name: defiscoquins
   namespace: defiscoquins
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: defiscoquins
@@ -17,7 +16,7 @@ spec:
       containers:
         - name: django
           image: 127.0.0.1:30500/defiscoquins:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           command: ["bash", "./entrypoint.sh"]
           envFrom:
             - configMapRef:
