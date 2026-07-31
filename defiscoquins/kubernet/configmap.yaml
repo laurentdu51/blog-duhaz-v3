@@ -16,4 +16,4 @@ data:
   REDIS_PORT: "6379"
   SECURE_SSL_REDIRECT: "False"
   LLM_API_URL: "http://192.168.1.247:11434"
-  LLM_MODEL: "qwen2.5:3b"
+  LLM_MODEL: "qwen2.5:1.5b"
