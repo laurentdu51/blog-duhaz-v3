@@ -1,0 +1,64 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kaniko-build-defiscoquins
+  namespace: registry
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: prepare-context
+          image: alpine/git
+          command: ["sh", "-c"]
+          args:
+            - |
+              mkdir -p /root/.ssh
+              cp /gitkey/id_ed25519 /root/.ssh/id_ed25519
+              chmod 600 /root/.ssh/id_ed25519
+              export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519"
+              git clone ssh://root@192.168.1.240:32222/repos/defiscoquins_v3 /workspace
+              cd /workspace && git log -1 --oneline && echo "GIT_OK"
+          env:
+            - name: GIT_SSH_COMMAND
+              value: "ssh -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519"
+          volumeMounts:
+            - name: gitkey
+              mountPath: /gitkey
+            - name: workspace
+              mountPath: /workspace
+      containers:
+        - name: kaniko
+          image: gcr.io/kaniko-project/executor:debug
+          command: ["sh", "-c"]
+          args:
+            - |
+              SHA=$(git -C /workspace rev-parse --short HEAD)
+              echo "Building sha: $SHA"
+              /kaniko/executor \
+                --context=/workspace \
+                --dockerfile=/workspace/Dockerfile \
+                --destination=192.168.1.250:5000/defiscoquins:latest \
+                --destination=192.168.1.250:5000/defiscoquins:${SHA} \
+                --insecure \
+                --cache=true \
+              && echo "BUILD_OK $SHA"
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
+            - name: kaniko-cache
+              mountPath: /cache
+          env:
+            - name: DOCKER_CONFIG
+              value: /kaniko/.docker
+      volumes:
+        - name: gitkey
+          secret:
+            secretName: git-ssh-key
+            defaultMode: 0600
+        - name: workspace
+          emptyDir: {}
+        - name: kaniko-cache
+          emptyDir: {}
