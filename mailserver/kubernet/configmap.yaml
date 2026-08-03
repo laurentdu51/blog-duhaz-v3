@@ -142,7 +142,7 @@ data:
 
   postfix-valias: |
     # Virtual aliases
-    # admin@duhaz.fr laurent@duhaz.fr
+    admin@duhaz.fr      laurent@duhaz.fr
     nous2@duhaz.fr      laurent@duhaz.fr, nath@duhaz.fr
     contact@duhaz.fr    laurent@duhaz.fr
 
