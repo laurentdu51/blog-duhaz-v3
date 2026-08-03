@@ -60,8 +60,7 @@ spec:
               mountPath: /config
       volumes:
         - name: config
-          persistentVolumeClaim:
-            claimName: pivpn-config
+          emptyDir: {}
         - name: wg-conf
           secret:
             secretName: pivpn-secret

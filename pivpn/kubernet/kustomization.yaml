@@ -5,7 +5,6 @@ namespace: pivpn
 resources:
   - namespace.yaml
   - secret.yaml
-  - pvc.yaml
   - deployment.yaml
   - service.yaml
   - argocd-application.yaml
