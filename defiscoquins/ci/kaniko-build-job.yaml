@@ -20,7 +20,10 @@ spec:
               chmod 600 /root/.ssh/id_ed25519
               export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519"
               git clone ssh://root@192.168.1.240:32222/repos/defiscoquins_v3 /workspace
-              cd /workspace && git log -1 --oneline && echo "GIT_OK"
+              cd /workspace
+              git log -1 --oneline
+              git rev-parse --short HEAD > /workspace/.head-sha
+              echo "GIT_OK $(cat /workspace/.head-sha)"
           env:
             - name: GIT_SSH_COMMAND
               value: "ssh -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519"
@@ -35,7 +38,7 @@ spec:
           command: ["sh", "-c"]
           args:
             - |
-              SHA=$(git -C /workspace rev-parse --short HEAD)
+              SHA=$(cat /workspace/.head-sha)
               echo "Building sha: $SHA"
               /kaniko/executor \
                 --context=/workspace \
