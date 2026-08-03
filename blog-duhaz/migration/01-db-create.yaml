@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: blog-mig-create-db
+  namespace: blog-duhaz
+spec:
+  backoffLimit: 4
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: create-db
+          image: postgres:16-alpine
+          env:
+            - name: PG_HOST
+              value: postgres.supabase.svc.cluster.local
+            - name: PG_ADMIN
+              value: postgres
+            - name: PG_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: blog-migration-secret
+                  key: SUPABASE_ADMIN_PASSWORD
+            - name: DB_NAME
+              value: duhaz_blog
+            - name: DB_ROLE
+              value: duhaz_blog
+            - name: DB_ROLE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: blog-migration-secret
+                  key: PG_PASSWORD
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              export PGPASSWORD="$PG_ADMIN_PASSWORD"
+              if ! psql -h "$PG_HOST" -U "$PG_ADMIN" -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='$DB_ROLE'" | grep -q 1; then
+                echo "Creation du role $DB_ROLE"
+                psql -h "$PG_HOST" -U "$PG_ADMIN" -d postgres -v pw="$DB_ROLE_PASSWORD" \
+                  -c "CREATE ROLE $DB_ROLE LOGIN PASSWORD :'pw'"
+              else
+                echo "Role $DB_ROLE deja present"
+              fi
+              if ! psql -h "$PG_HOST" -U "$PG_ADMIN" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1; then
+                echo "Creation de la base $DB_NAME"
+                psql -h "$PG_HOST" -U "$PG_ADMIN" -d postgres \
+                  -c "CREATE DATABASE $DB_NAME OWNER $DB_ROLE"
+              else
+                echo "Base $DB_NAME deja presente"
+              fi
+              echo "DB $DB_NAME prete"
