@@ -37,11 +37,7 @@ spec:
           image: ghcr.io/linuxserver/wireguard:latest
           imagePullPolicy: Always
           securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              add:
-                - NET_ADMIN
-                - SYS_MODULE
+            privileged: true
           env:
             - name: TZ
               value: Europe/Paris
