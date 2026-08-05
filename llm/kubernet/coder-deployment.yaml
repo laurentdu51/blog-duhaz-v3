@@ -58,7 +58,7 @@ spec:
               name: llm
           resources:
             requests:
-              cpu: 1500m
+              cpu: 500m
               memory: 1Gi
             limits:
               cpu: "4"
