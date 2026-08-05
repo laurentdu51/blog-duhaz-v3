@@ -15,5 +15,5 @@ data:
   REDIS_HOST: "redis.defiscoquins.svc.cluster.local"
   REDIS_PORT: "6379"
   SECURE_SSL_REDIRECT: "False"
-  LLM_API_URL: "http://192.168.1.247:11434"
+  LLM_API_URL: "http://llm.llm.svc:11434"
   LLM_MODEL: "qwen2.5:1.5b"
