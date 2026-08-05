@@ -5,6 +5,9 @@ namespace: llm
 resources:
   - namespace.yaml
   - pvc.yaml
+  - coder-pvc.yaml
   - ollama-bridge-configmap.yaml
   - deployment.yaml
+  - coder-deployment.yaml
   - service.yaml
+  - coder-service.yaml

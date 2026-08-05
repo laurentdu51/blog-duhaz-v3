@@ -90,6 +90,10 @@ spec:
               value: http://127.0.0.1:8080
             - name: OLLAMA_MODEL
               value: qwen2.5:1.5b
+            - name: LLAMA_SERVER_URL_CODER
+              value: http://llm-coder.llm.svc:8080
+            - name: OLLAMA_MODEL_CODER
+              value: qwen2.5-coder:1.5b
           ports:
             - containerPort: 11434
               name: ollama

@@ -14,6 +14,14 @@ data:
 
     LLAMA_URL = os.environ.get("LLAMA_SERVER_URL", "http://127.0.0.1:8080")
     MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:1.5b")
+    LLAMA_URL_CODER = os.environ.get("LLAMA_SERVER_URL_CODER", "http://llm-coder.llm.svc:8080")
+    MODEL_CODER = os.environ.get("OLLAMA_MODEL_CODER", "qwen2.5-coder:1.5b")
+
+
+    def _resolve_backend(model):
+        if model == MODEL_CODER:
+            return LLAMA_URL_CODER, MODEL_CODER
+        return LLAMA_URL, MODEL
 
 
     def _post(url, payload, timeout=600):
@@ -46,39 +54,39 @@ data:
         return out
 
 
-    def _llama_chat(messages, format, options):
+    def _llama_chat(messages, format, options, url, model):
         payload = {
-            "model": MODEL,
+            "model": model,
             "messages": messages,
             "stream": False,
             **_translate_options(options),
         }
         if format == "json":
             payload["response_format"] = {"type": "json_object"}
-        return _post(f"{LLAMA_URL}/v1/chat/completions", payload)
+        return _post(f"{url}/v1/chat/completions", payload)
 
 
-    def _llama_generate(prompt, format, options):
+    def _llama_generate(prompt, format, options, url, model):
         payload = {
-            "model": MODEL,
+            "model": model,
             "prompt": prompt,
             "stream": False,
             **_translate_options(options),
         }
         if format == "json":
             payload["response_format"] = {"type": "json_object"}
-        return _post(f"{LLAMA_URL}/v1/completions", payload)
+        return _post(f"{url}/v1/completions", payload)
 
 
     def _now():
         return datetime.now(timezone.utc).isoformat()
 
 
-    def _ollama_chat_response(llama_resp):
+    def _ollama_chat_response(llama_resp, model):
         choice = (llama_resp.get("choices") or [{}])[0]
         usage = llama_resp.get("usage") or {}
         return {
-            "model": MODEL,
+            "model": model,
             "created_at": _now(),
             "message": {
                 "role": "assistant",
@@ -95,11 +103,11 @@ data:
         }
 
 
-    def _ollama_generate_response(llama_resp):
+    def _ollama_generate_response(llama_resp, model):
         choice = (llama_resp.get("choices") or [{}])[0]
         usage = llama_resp.get("usage") or {}
         return {
-            "model": MODEL,
+            "model": model,
             "created_at": _now(),
             "response": choice.get("text", ""),
             "done": True,
@@ -113,25 +121,22 @@ data:
         }
 
 
+    def _model_entry(model, digest):
+        return {
+            "name": model,
+            "model": model,
+            "modified_at": _now(),
+            "size": 0,
+            "digest": "sha256:" + digest,
+            "details": {
+                "parameter_size": "1.5B",
+                "quantization_level": "Q4_K_M",
+            },
+        }
+
+
     def _ollama_tags():
-        try:
-            with urllib.request.urlopen(f"{LLAMA_URL}/v1/models", timeout=5) as resp:
-                data = json.loads(resp.read().decode())
-        except Exception:
-            data = {}
-        models = []
-        for m in data.get("data", []):
-            models.append({
-                "name": MODEL,
-                "model": MODEL,
-                "modified_at": _now(),
-                "size": 0,
-                "digest": "sha256:" + (m.get("id") or MODEL),
-                "details": {
-                    "parameter_size": "1.5B",
-                    "quantization_level": "Q4_K_M",
-                },
-            })
+        models = [_model_entry(MODEL, MODEL), _model_entry(MODEL_CODER, MODEL_CODER)]
         return {"models": models}
 
 
@@ -170,24 +175,30 @@ data:
             if self.path == "/api/chat":
                 req = self._read()
                 try:
+                    url, model = _resolve_backend(req.get("model") or MODEL)
                     llama = _llama_chat(
                         req.get("messages", []),
                         req.get("format"),
                         req.get("options"),
+                        url,
+                        model,
                     )
-                    self._send(200, _ollama_chat_response(llama))
+                    self._send(200, _ollama_chat_response(llama, model))
                 except Exception as e:
                     self._send(500, {"error": str(e)})
                 return
             if self.path == "/api/generate":
                 req = self._read()
                 try:
+                    url, model = _resolve_backend(req.get("model") or MODEL)
                     llama = _llama_generate(
                         req.get("prompt", ""),
                         req.get("format"),
                         req.get("options"),
+                        url,
+                        model,
                     )
-                    self._send(200, _ollama_generate_response(llama))
+                    self._send(200, _ollama_generate_response(llama, model))
                 except Exception as e:
                     self._send(500, {"error": str(e)})
                 return
