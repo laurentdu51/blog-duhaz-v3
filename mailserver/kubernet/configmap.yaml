@@ -136,8 +136,6 @@ data:
   postfix-vmailbox: |
     laurent@duhaz.fr      duhaz.fr/laurent/
     nath@duhaz.fr          duhaz.fr/nath/
-    test@duhaz.fr          duhaz.fr/test/
-    test2@duhaz.fr         duhaz.fr/test2/
     @duhaz.fr              duhaz.fr/catchall/
 
   postfix-valias: |
