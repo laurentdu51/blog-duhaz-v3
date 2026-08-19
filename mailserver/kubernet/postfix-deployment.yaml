@@ -42,7 +42,7 @@ spec:
 
               # Split combined PEM (cert + key) into separate files
               # The combined PEM has: [fullchain cert data] then [private key data]
-              awk '/-----BEGIN PRIVATE KEY-----/{n=1} n{print > "/etc/letsencrypt/live/mail.duhaz.fr/privkey.pem"} !n{print > "/etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem"}' /shared-certs/mail.duhaz.fr.pem
+              awk '/BEGIN.*PRIVATE KEY/{n=1} n{print > "/etc/letsencrypt/live/mail.duhaz.fr/privkey.pem"} !n{print > "/etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem"}' /shared-certs/mail.duhaz.fr.pem
               echo "init-certs: installed TLS cert for mail.duhaz.fr"
           securityContext:
             runAsUser: 0
@@ -155,7 +155,7 @@ spec:
                 if [ ! -f "$CERT" ]; then
                   return 1
                 fi
-                awk '/-----BEGIN PRIVATE KEY-----/{n=1} n{print > "'"$DEST_DIR"'/privkey.pem"} !n{print > "'"$DEST_DIR"'/fullchain.pem"}' "$CERT"
+                awk '/BEGIN.*PRIVATE KEY/{n=1} n{print > "'"$DEST_DIR"'/privkey.pem"} !n{print > "'"$DEST_DIR"'/fullchain.pem"}' "$CERT"
                 echo "cert-watch: updated TLS cert for mail.duhaz.fr"
                 return 0
               }
