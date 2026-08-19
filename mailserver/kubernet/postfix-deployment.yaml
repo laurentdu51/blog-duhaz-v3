@@ -38,7 +38,7 @@ spec:
                 fi
                 echo "init-certs: waiting for /shared-certs/mail.duhaz.fr.pem (${retries}/${max_retries})..."
                 sleep 10
-              fi
+              done
 
               # Split combined PEM (cert + key) into separate files
               # The combined PEM has: [fullchain cert data] then [private key data]
