@@ -13,6 +13,45 @@ spec:
       labels:
         app: postfix
     spec:
+      initContainers:
+        - name: init-certs
+          image: alpine:3.21
+          command:
+            - sh
+            - -c
+            - |
+              apk add --no-cache openssl
+              mkdir -p /etc/letsencrypt/live/mail.duhaz.fr
+
+              # Wait for HAProxy cert-watch to produce the PEM on NFS
+              retries=0
+              max_retries=60
+              while [ ! -f /shared-certs/mail.duhaz.fr.pem ]; do
+                retries=$((retries + 1))
+                if [ "$retries" -ge "$max_retries" ]; then
+                  echo "init-certs: WARNING - mail.duhaz.fr.pem not found after ${max_retries} retries, generating self-signed"
+                  openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
+                    -keyout /etc/letsencrypt/live/mail.duhaz.fr/privkey.pem \
+                    -out /etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem \
+                    -subj "/CN=mail.duhaz.fr" 2>/dev/null
+                  exit 0
+                fi
+                echo "init-certs: waiting for /shared-certs/mail.duhaz.fr.pem (${retries}/${max_retries})..."
+                sleep 10
+              fi
+
+              # Split combined PEM (cert + key) into separate files
+              # The combined PEM has: [fullchain cert data] then [private key data]
+              awk '/-----BEGIN PRIVATE KEY-----/{n=1} n{print > "/etc/letsencrypt/live/mail.duhaz.fr/privkey.pem"} !n{print > "/etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem"}' /shared-certs/mail.duhaz.fr.pem
+              echo "init-certs: installed TLS cert for mail.duhaz.fr"
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: shared-certs
+              mountPath: /shared-certs
+              readOnly: true
+            - name: certs
+              mountPath: /etc/letsencrypt
       containers:
         - name: postfix
           image: instrumentisto/postfix:latest
@@ -37,15 +76,6 @@ spec:
               # Start syslog daemon in no-detach mode (logs to /dev/stdout per /etc/syslog.conf)
               syslogd -n 2>&1 &
               sleep 1
-
-              # Generate self-signed TLS cert if LE certs not yet available
-              if [ ! -f /etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem ]; then
-                mkdir -p /etc/letsencrypt/live/mail.duhaz.fr
-                openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
-                  -keyout /etc/letsencrypt/live/mail.duhaz.fr/privkey.pem \
-                  -out /etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem \
-                  -subj "/CN=mail.duhaz.fr" 2>/dev/null || true
-              fi
 
               cp /etc/postfix-custom/postfix-main.cf /etc/postfix/main.cf
               cp /etc/postfix-custom/postfix-master.cf /etc/postfix/master.cf
@@ -99,10 +129,69 @@ spec:
               mountPath: /etc/postfix-custom
             - name: certs
               mountPath: /etc/letsencrypt
+          livenessProbe:
+            tcpSocket:
+              port: 25
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 25
+            initialDelaySeconds: 10
+            periodSeconds: 15
+
+        - name: cert-watch
+          image: alpine:3.21
+          command:
+            - /bin/sh
+            - -c
+            - |
+              apk add --no-cache openssl
+              CERT=/shared-certs/mail.duhaz.fr.pem
+              DEST_DIR=/etc/letsencrypt/live/mail.duhaz.fr
+              mkdir -p "$DEST_DIR"
+
+              split_and_install() {
+                if [ ! -f "$CERT" ]; then
+                  return 1
+                fi
+                awk '/-----BEGIN PRIVATE KEY-----/{n=1} n{print > "'"$DEST_DIR"'/privkey.pem"} !n{print > "'"$DEST_DIR"'/fullchain.pem"}' "$CERT"
+                echo "cert-watch: updated TLS cert for mail.duhaz.fr"
+                return 0
+              }
+
+              # Initial install
+              split_and_install || true
+
+              OLD_HASH=""
+              echo "cert-watch: starting poll loop (every 30s)"
+              while true; do
+                sleep 30
+                if [ -f "$CERT" ]; then
+                  NEW_HASH=$(sha256sum "$CERT" | cut -d' ' -f1)
+                  if [ "$NEW_HASH" != "$OLD_HASH" ]; then
+                    split_and_install
+                    # Reload Postfix
+                    postfix reload 2>/dev/null || true
+                    echo "cert-watch: reloaded Postfix"
+                    OLD_HASH="$NEW_HASH"
+                  fi
+                fi
+              done
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: shared-certs
+              mountPath: /shared-certs
+              readOnly: true
+            - name: certs
+              mountPath: /etc/letsencrypt
       volumes:
         - name: config
           configMap:
             name: mailserver-config
-        - name: certs
+        - name: shared-certs
           persistentVolumeClaim:
-            claimName: mailserver-certs
+            claimName: shared-certs
+        - name: certs
+          emptyDir: {}

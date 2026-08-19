@@ -6,9 +6,10 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - secret.yaml
-  - pvc-certs.yaml
+  - pvc-shared-certs.yaml
   - pvc-mail.yaml
   - pvc-postgres.yaml
+  - pv-nfs.yaml
   - postfix-deployment.yaml
   - dovecot-deployment.yaml
   - service-smtp.yaml

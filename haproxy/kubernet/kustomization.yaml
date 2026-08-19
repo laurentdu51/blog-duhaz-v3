@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - cluster-issuer.yaml
   - certificates.yaml
+  - pvc-shared-certs.yaml
   - haproxy-deployment.yaml
   - haproxy-service.yaml
 

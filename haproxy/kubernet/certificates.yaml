@@ -138,4 +138,18 @@ spec:
   commonName: remote.duhaz.fr
   dnsNames:
     - remote.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mail-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-mail-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: mail.duhaz.fr
+  dnsNames:
+    - mail.duhaz.fr
 

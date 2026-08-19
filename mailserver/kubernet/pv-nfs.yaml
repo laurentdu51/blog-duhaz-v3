@@ -33,21 +33,3 @@ spec:
   claimRef:
     name: mailserver-mail
     namespace: mailserver
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: mailserver-certs-pv
-spec:
-  capacity:
-    storage: 1Gi
-  accessModes:
-    - ReadWriteMany
-  persistentVolumeReclaimPolicy: Retain
-  storageClassName: nfs
-  nfs:
-    server: 192.168.1.24
-    path: /kubernet/mailserver-mailserver-certs-pvc-e2e3a2fb-e706-45af-a32d-d63a78bf9dcc
-  claimRef:
-    name: mailserver-certs
-    namespace: mailserver

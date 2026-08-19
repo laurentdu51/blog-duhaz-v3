@@ -70,6 +70,9 @@ spec:
             - name: tls-remote-duhaz-fr
               mountPath: /etc/tls/remote.duhaz.fr
               readOnly: true
+            - name: tls-mail-duhaz-fr
+              mountPath: /etc/tls/mail.duhaz.fr
+              readOnly: true
       containers:
         - name: haproxy
           image: haproxy:lts-alpine
@@ -158,6 +161,9 @@ spec:
             - name: tls-remote-duhaz-fr
               mountPath: /etc/tls/remote.duhaz.fr
               readOnly: true
+            - name: tls-mail-duhaz-fr
+              mountPath: /etc/tls/mail.duhaz.fr
+              readOnly: true
 
       volumes:
         - name: config
@@ -168,7 +174,8 @@ spec:
             name: haproxy-config
             defaultMode: 0755
         - name: certs
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: shared-certs
         - name: run
           emptyDir: {}
         - name: tls-www-duhaz-fr
@@ -210,4 +217,8 @@ spec:
         - name: tls-remote-duhaz-fr
           secret:
             secretName: tls-remote-duhaz-fr
+            optional: true
+        - name: tls-mail-duhaz-fr
+          secret:
+            secretName: tls-mail-duhaz-fr
             optional: true
