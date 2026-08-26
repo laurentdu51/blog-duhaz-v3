@@ -5,7 +5,7 @@ metadata:
   namespace: argocd
 spec:
   destination:
-    namespace: ci
+    namespace: registry
     server: https://kubernetes.default.svc
   project: default
   source:
