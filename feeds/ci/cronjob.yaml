@@ -50,6 +50,12 @@ spec:
           containers:
             - name: kaniko
               image: gcr.io/kaniko-project/executor:debug
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 1Gi
+                limits:
+                  memory: 2Gi
               command:
                 - sh
                 - -c
