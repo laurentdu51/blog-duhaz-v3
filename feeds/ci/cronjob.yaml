@@ -74,6 +74,11 @@ spec:
                   mountPath: /workspace
                 - name: build-state
                   mountPath: /state
+                - name: kaniko-cache
+                  mountPath: /cache
+              env:
+                - name: DOCKER_CONFIG
+                  value: /kaniko/.docker
           volumes:
             - name: workspace
               emptyDir:
@@ -85,3 +90,5 @@ spec:
             - name: build-state
               persistentVolumeClaim:
                 claimName: ci-build-state
+            - name: kaniko-cache
+              emptyDir: {}
