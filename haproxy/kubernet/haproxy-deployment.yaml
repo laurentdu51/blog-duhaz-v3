@@ -98,6 +98,9 @@ spec:
               mountPath: /etc/haproxy/certs
             - name: run
               mountPath: /var/run/haproxy
+            - name: log-storage
+              mountPath: /var/log/haproxy
+              readOnly: false
           livenessProbe:
             httpGet:
               path: /haproxy_health
@@ -110,7 +113,6 @@ spec:
               port: 80
             initialDelaySeconds: 10
             periodSeconds: 10
-
         - name: cert-watch
           image: alpine:latest
           securityContext:
@@ -164,7 +166,59 @@ spec:
             - name: tls-mail-duhaz-fr
               mountPath: /etc/tls/mail.duhaz.fr
               readOnly: true
-
+        - name: syslogd
+          image: alpine:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: false
+          command:
+            - /bin/sh
+            - -c
+            - "syslogd -i /var/run/haproxy/syslog.sock -O /var/log/haproxy/haproxy.log"
+          volumeMounts:
+            - name: run
+              mountPath: /var/run/haproxy
+            - name: log-storage
+              mountPath: /var/log/haproxy
+        - name: goaccess
+          image: goaccess/goaccess
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: false
+          command:
+            - /bin/sh
+            - -c
+            - "goaccess /var/log/haproxy/haproxy.log --real-time-flush --log-format=COMBINED -o /var/lib/goaccess/stats.html"
+          volumeMounts:
+            - name: log-storage
+              mountPath: /var/log/haproxy
+              readOnly: true
+            - name: stats-storage
+              mountPath: /var/lib/goaccess
+        - name: stats-web
+          image: nginx:alpine
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: false
+          ports:
+            - containerPort: 8888
+              name: stats-web
+          volumeMounts:
+            - name: stats-web-storage
+              mountPath: /usr/share/nginx/html
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: nginx-stats.conf
+              readOnly: true
       volumes:
         - name: config
           configMap:
@@ -178,6 +232,15 @@ spec:
             claimName: shared-certs
         - name: run
           emptyDir: {}
+        - name: log-storage
+          emptyDir: {}
+        - name: stats-storage
+          emptyDir: {}
+        - name: stats-web-storage
+          emptyDir: {}
+        - name: nginx-config
+          configMap:
+            name: haproxy-config
         - name: tls-www-duhaz-fr
           secret:
             secretName: tls-www-duhaz-fr

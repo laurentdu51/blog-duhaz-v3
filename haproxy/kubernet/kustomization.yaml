@@ -15,3 +15,4 @@ configMapGenerator:
     files:
       - haproxy.cfg
       - cert-watch.sh
+      - nginx-stats.conf
