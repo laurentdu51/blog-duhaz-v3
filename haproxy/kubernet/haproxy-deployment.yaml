@@ -98,6 +98,8 @@ spec:
               mountPath: /etc/haproxy/certs
             - name: run
               mountPath: /var/run/haproxy
+            - name: run
+              mountPath: /dev/log
             - name: log-storage
               mountPath: /var/log/haproxy
               readOnly: false
@@ -177,14 +179,14 @@ spec:
           command:
             - /bin/sh
             - -c
-            - "syslogd -i /var/run/haproxy/syslog.sock -O /var/log/haproxy/haproxy.log"
+            - "syslogd -O /var/log/haproxy/haproxy.log -n"
           volumeMounts:
             - name: run
-              mountPath: /var/run/haproxy
+              mountPath: /dev/log
             - name: log-storage
               mountPath: /var/log/haproxy
         - name: goaccess
-          image: goaccess/goaccess
+          image: allinurl/goaccess
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -194,27 +196,31 @@ spec:
           command:
             - /bin/sh
             - -c
-            - "goaccess /var/log/haproxy/haproxy.log --real-time-flush --log-format=COMBINED -o /var/lib/goaccess/stats.html"
+            - "goaccess /var/log/haproxy/haproxy.log --real-time-flush --log-format=COMBINED -o /usr/share/nginx/html/stats.html"
           volumeMounts:
             - name: log-storage
               mountPath: /var/log/haproxy
               readOnly: true
-            - name: stats-storage
-              mountPath: /var/lib/goaccess
+            - name: stats-web-storage
+              mountPath: /usr/share/nginx/html
         - name: stats-web
-          image: nginx:alpine
+          image: nginxinc/nginx-unprivileged
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop:
                 - ALL
-            runAsNonRoot: false
+            runAsNonRoot: true
           ports:
             - containerPort: 8888
               name: stats-web
           volumeMounts:
             - name: stats-web-storage
               mountPath: /usr/share/nginx/html
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-run
+              mountPath: /var/run/nginx
             - name: nginx-config
               mountPath: /etc/nginx/conf.d/default.conf
               subPath: nginx-stats.conf
@@ -234,9 +240,11 @@ spec:
           emptyDir: {}
         - name: log-storage
           emptyDir: {}
-        - name: stats-storage
-          emptyDir: {}
         - name: stats-web-storage
+          emptyDir: {}
+        - name: nginx-cache
+          emptyDir: {}
+        - name: nginx-run
           emptyDir: {}
         - name: nginx-config
           configMap:
