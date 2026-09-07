@@ -16,3 +16,6 @@ configMapGenerator:
       - haproxy.cfg
       - cert-watch.sh
       - nginx-stats.conf
+      - log-recv.sh
+      - htlog2combined.awk
+      - goaccess-loop.sh

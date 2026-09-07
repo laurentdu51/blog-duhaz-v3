@@ -98,8 +98,6 @@ spec:
               mountPath: /etc/haproxy/certs
             - name: run
               mountPath: /var/run/haproxy
-            - name: run
-              mountPath: /dev/log
             - name: log-storage
               mountPath: /var/log/haproxy
               readOnly: false
@@ -168,7 +166,7 @@ spec:
             - name: tls-mail-duhaz-fr
               mountPath: /etc/tls/mail.duhaz.fr
               readOnly: true
-        - name: syslogd
+        - name: log-recv
           image: alpine:latest
           securityContext:
             allowPrivilegeEscalation: false
@@ -178,11 +176,16 @@ spec:
             runAsNonRoot: false
           command:
             - /bin/sh
-            - -c
-            - "syslogd -O /var/log/haproxy/haproxy.log -n"
+            - /scripts/log-recv.sh
           volumeMounts:
-            - name: run
-              mountPath: /dev/log
+            - name: scripts
+              mountPath: /scripts/log-recv.sh
+              subPath: log-recv.sh
+              readOnly: true
+            - name: scripts
+              mountPath: /scripts/htlog2combined.awk
+              subPath: htlog2combined.awk
+              readOnly: true
             - name: log-storage
               mountPath: /var/log/haproxy
         - name: goaccess
@@ -195,9 +198,12 @@ spec:
             runAsNonRoot: false
           command:
             - /bin/sh
-            - -c
-            - "goaccess /var/log/haproxy/haproxy.log --real-time-flush --log-format=COMBINED -o /usr/share/nginx/html/stats.html"
+            - /scripts/goaccess-loop.sh
           volumeMounts:
+            - name: scripts
+              mountPath: /scripts/goaccess-loop.sh
+              subPath: goaccess-loop.sh
+              readOnly: true
             - name: log-storage
               mountPath: /var/log/haproxy
               readOnly: true
