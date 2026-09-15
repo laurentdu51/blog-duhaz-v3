@@ -245,7 +245,8 @@ spec:
         - name: run
           emptyDir: {}
         - name: log-storage
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: haproxy-logs
         - name: stats-web-storage
           emptyDir: {}
         - name: nginx-cache
