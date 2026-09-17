@@ -11,7 +11,7 @@ spec:
   applicationRefs:
     - namePattern: blog-duhaz
       images:
-        - alias: blog-duhaz
+        - alias: django
           imageName: 192.168.1.250:5000/blog-duhaz:latest
           commonUpdateSettings:
             updateStrategy: digest

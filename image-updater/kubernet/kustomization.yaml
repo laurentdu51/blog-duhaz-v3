@@ -6,3 +6,4 @@ resources:
   - registries-configmap.yaml
   - image-updater-blog-duhaz.yaml
   - image-updater-feeds.yaml
+  - image-updater-defiscoquins.yaml
