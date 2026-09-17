@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: django
-          image: 127.0.0.1:30500/defiscoquins:latest
+          image: 192.168.1.250:5000/defiscoquins:latest
           imagePullPolicy: Always
           command: ["bash", "./entrypoint.sh"]
           envFrom:
