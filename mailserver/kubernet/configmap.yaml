@@ -337,8 +337,20 @@ data:
     # A per-service "mail_plugins" is NOT an option: Dovecot 2.3.21.1 rejects it
     # ("Unknown setting: service { mail_plugins"), verified with doveconf.
 
-    mail_plugins = $mail_plugins sieve
-
+    # NE PAS activer "mail_plugins = $mail_plugins sieve" ici.
+    # C'est tentant, mais sur ce build Debian le plugin n'a pas de symbole
+    # mail_deliver_ctx_get_log_var_expand_table dans libdovecot.so.0 : il ne se
+    # charge QUE dans un processus fork du master (dovecot-lmtp). L'activer
+    # globalement fait echouer le dlopen dans les processus imap et doveadm :
+    #   imap(laurent@duhaz.fr): Error: Couldn't load required plugin ...
+    #   doveadm mailbox list -> exit 75
+    # Symptome vu en production : Roundcube n'affiche plus les messages.
+    # Et "mail_plugins" dans un bloc service { } est refuse par ce Dovecot
+    # ("Unknown setting: service { mail_plugins"), donc il n'existe aucun moyen
+    # de le restreindre au service lmtp ici.
+    #
+    # Consequence assumee : le filtrage Sieve ne fonctionne pas. Passer par
+    # Rspamd (rejet a l'entree SMTP) plutot que par Sieve.
     plugin {
       sieve = yes
       # Active script = main.sieve directly. It used to be the symlink
