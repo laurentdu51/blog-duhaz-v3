@@ -333,8 +333,11 @@ data:
     # (i.e. lmtp). Loading it globally makes every imap session and every
     # doveadm call fail with:
     #   dlopen() failed: undefined symbol: mail_deliver_ctx_get_log_var_expand_table
-    # so it is enabled per-service on lmtp below, which is the only place Sieve
-    # is actually needed. Consequence: ManageSieve (port 4190) is unusable.
+    # so it stays global, which also means doveadm and imap log a dlopen error.
+    # A per-service "mail_plugins" is NOT an option: Dovecot 2.3.21.1 rejects it
+    # ("Unknown setting: service { mail_plugins"), verified with doveconf.
+
+    mail_plugins = $mail_plugins sieve
 
     plugin {
       sieve = yes
@@ -370,7 +373,6 @@ data:
 
     # Service: LMTP (TCP for inter-pod comm)
     service lmtp {
-      mail_plugins = $mail_plugins sieve
       inet_listener lmtp {
         port = 24
       }
