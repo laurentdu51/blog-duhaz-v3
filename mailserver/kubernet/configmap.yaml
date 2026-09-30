@@ -326,11 +326,25 @@ data:
     # Without them LMTP just logged "saved mail to INBOX" and no script was ever
     # run: observed on every message since at least July, which is why the
     # Banque/Jacky/Spam rules never filed anything.
-    mail_plugins = $mail_plugins sieve
+    #
+    # "sieve" is deliberately NOT in the global mail_plugins: on this Debian
+    # build the plugin needs mail_deliver_* symbols that libdovecot.so.0 does
+    # not export. It only resolves inside a process forked from the master
+    # (i.e. lmtp). Loading it globally makes every imap session and every
+    # doveadm call fail with:
+    #   dlopen() failed: undefined symbol: mail_deliver_ctx_get_log_var_expand_table
+    # so it is enabled per-service on lmtp below, which is the only place Sieve
+    # is actually needed. Consequence: ManageSieve (port 4190) is unusable.
 
     plugin {
       sieve = yes
-      sieve = /var/spool/mail/sieve/%d/%n/.dovecot.sieve
+      # Active script = main.sieve directly. It used to be the symlink
+      # .dovecot.sieve -> main.sieve, which Pigeonhole rejects
+      # ("Active sieve script symlink ... is broken: Invalid/unknown path to
+      # storage"). Dovecot then silently fell back to the global script, so the
+      # personal rules never ran. Naming the file directly removes the symlink
+      # and the ambiguity, and keeps a single source of truth.
+      sieve = /var/spool/mail/sieve/%d/%n/main.sieve
       sieve_global_path = /var/spool/mail/sieve/default.sieve
       sieve_dir = /var/spool/mail/sieve/%d/%n
       sieve_global_dir = /var/spool/mail/sieve
@@ -356,6 +370,7 @@ data:
 
     # Service: LMTP (TCP for inter-pod comm)
     service lmtp {
+      mail_plugins = $mail_plugins sieve
       inet_listener lmtp {
         port = 24
       }
