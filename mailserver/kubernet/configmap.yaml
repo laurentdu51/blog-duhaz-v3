@@ -78,6 +78,18 @@ data:
     smtpd_helo_required = yes
     smtpd_helo_restrictions = reject_invalid_helo_hostname
     smtpd_sender_restrictions = reject_unknown_address
+    # Port 25 only (see the -o override in postfix-master.cf). @duhaz.fr is our
+    # own virtual mailbox domain and all outgoing mail is relayed through
+    # SMTP2GO, so an internet message claiming that envelope sender is always
+    # forged. Ports 587 and 10025 keep the plain reject_unknown_address above so
+    # that our own users can still send as laurent@duhaz.fr.
+    # The map matches "duhaz.fr" and ".duhaz.fr": check_sender_access resolves an
+    # address as user@domain, then domain, then .domain (access(5), "EMAIL
+    # ADDRESS PATTERNS"). Both forms are listed because a real forged message
+    # used a subdomain (em697025.duhaz.fr), and the bare "duhaz.fr" pattern only
+    # matches subdomains when smtpd_access_maps is set, which Postfix 3.1.3 has
+    # no such parameter for.
+    smtpd_mx_sender_restrictions = check_sender_access hash:/etc/postfix/sender_access, reject_unknown_address
     smtpd_recipient_limit = 100
     smtpd_recipient_restrictions = permit_sasl_authenticated, reject_unauth_destination, reject_unknown_sender_domain
     smtpd_relay_restrictions = permit_sasl_authenticated, reject_unauth_destination
@@ -134,7 +146,17 @@ data:
       # here and not in main.cf: it must not apply to the authenticated
       # submission ports 587 and 10025, where our own users legitimately send
       # as laurent@duhaz.fr / nath@duhaz.fr.
-      -o smtpd_sender_restrictions=check_sender_access hash:/etc/postfix/sender_access,reject_unknown_address
+      #
+      # No -o override here on purpose. A -o value in master.cf is split on
+      # spaces by master(1), so the inline
+      # "check_sender_access hash:/etc/postfix/sender_access,..." kills smtpd
+      # with "unexpected command-line argument" (port 25 down), and neither the
+      # {...} nor the include:/ workarounds are accepted here: the first makes
+      # check_sender_access fail on a "{...}" table at RCPT time, the second is
+      # not a valid restriction list at all. The list therefore lives in
+      # main.cf under a dedicated name and is re-declared here as the single
+      # parameter whose value contains no space.
+      -o smtpd_sender_restrictions=${smtpd_mx_sender_restrictions}
 
     # Port 587 (submission): authenticated, STARTTLS required.
     submission inet n - n - - smtpd
