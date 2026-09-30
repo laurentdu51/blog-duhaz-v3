@@ -11,7 +11,7 @@ spec:
     # Never exposed on the LoadBalancer: only the getmail CronJob uses it, so
     # that fetched mail goes through Rspamd and Sieve instead of being dropped
     # straight into the Maildir.
-    - name: submission-internal
+    - name: submission-int
       protocol: TCP
       port: 10025
       targetPort: 10025

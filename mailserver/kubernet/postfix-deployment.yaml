@@ -123,7 +123,7 @@ spec:
             - containerPort: 587
               name: submission
             - containerPort: 10025
-              name: submission-internal
+              name: submission-int
           resources:
             requests:
               cpu: 100m
