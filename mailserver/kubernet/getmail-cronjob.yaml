@@ -25,11 +25,16 @@ spec:
                   fetch_account() {
                     local user="$1" pass="$2" server="$3"
                     local safe=$(echo "$user" | tr '@.' '_-')
+                    # Destination is SMTPdst, not Maildir: writing directly into
+                    # the Maildir bypassed Postfix, Rspamd and Sieve, so fetched
+                    # spam landed unfiltered in the inbox. The internal listener
+                    # (smtp-internal:10025, ClusterIP only) requires SASL.
                     printf '%s\n' \
                       '[options]' \
                       'verbose = 1' \
                       'read_all = false' \
                       'delete = true' \
+                      'received = true' \
                       '' \
                       '[retriever]' \
                       'type = SimpleIMAPSSLRetriever' \
@@ -39,8 +44,13 @@ spec:
                       'mailboxes = ("INBOX",)' \
                       '' \
                       '[destination]' \
-                      'type = Maildir' \
-                      "path = /var/spool/mail/vhosts/duhaz.fr/laurent/" \
+                      'type = SMTPdst' \
+                      'server = smtp-internal.mailserver.svc.cluster.local' \
+                      'port = 10025' \
+                      'username = laurent@duhaz.fr' \
+                      "password = ${DOVECOT_PASSWORD}" \
+                      'recipient = laurent@duhaz.fr' \
+                      'envelope_sender = laurent@duhaz.fr' \
                       > "/tmp/${safe}.rc"
                     echo "[$(date)] Fetching ${user} ..."
                     su vmail -s /bin/sh -c "PATH=/usr/bin:/bin getmail --getmaildir=/var/spool/mail/.getmail --rcfile=/tmp/${safe}.rc" 2>&1 || echo "[$(date)] WARN: ${user} failed"
@@ -48,13 +58,18 @@ spec:
 
                   addgroup -g 5000 vmail >/dev/null 2>&1
                   adduser -D -u 5000 -G vmail -h /var/spool/mail -s /sbin/nologin vmail >/dev/null 2>&1
-                  mkdir -p /var/spool/mail/.getmail /var/spool/mail/vhosts/duhaz.fr/laurent/{new,cur,tmp}
-                  chown -R 5000:5000 /var/spool/mail/.getmail /var/spool/mail/vhosts/duhaz.fr/laurent/ 2>/dev/null || true
+                  mkdir -p /var/spool/mail/.getmail
+                  chown -R 5000:5000 /var/spool/mail/.getmail 2>/dev/null || true
 
                   fetch_account "laurentdu5154@gmail.com" "$GMAIL_5154_PASSWORD" "imap.gmail.com"
                   fetch_account "laurentdu51@gmail.com" "$GMAIL_51_PASSWORD" "imap.gmail.com"
                   fetch_account "hazl51@yahoo.fr" "$YAHOO_PASSWORD" "imap.mail.yahoo.com"
               env:
+                - name: DOVECOT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: mailserver-secret
+                      key: DOVECOT_PASSWORD
                 - name: GMAIL_5154_PASSWORD
                   valueFrom:
                     secretKeyRef:

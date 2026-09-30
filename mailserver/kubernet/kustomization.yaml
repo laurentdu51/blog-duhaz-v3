@@ -12,7 +12,12 @@ resources:
   - pv-nfs.yaml
   - postfix-deployment.yaml
   - dovecot-deployment.yaml
+  - rspamd-deployment.yaml
+  - rspamd-service.yaml
+  - redis-deployment.yaml
+  - redis-service.yaml
   - service-smtp.yaml
+  - service-smtp-internal.yaml
   - service-imap.yaml
   - service-dovecot-internal.yaml
   - postgres-deployment.yaml

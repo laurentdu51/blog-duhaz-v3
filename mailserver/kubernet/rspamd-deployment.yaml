@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rspamd
+  namespace: mailserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rspamd
+  template:
+    metadata:
+      labels:
+        app: rspamd
+    spec:
+      initContainers:
+        - name: init-config
+          image: rspamd/rspamd:4.1
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              # Config comes from the ConfigMap (read-only); local.d must be
+              # writable and owned by the unprivileged rspamd user (11333).
+              cp -f /etc/rspamd-custom/*.inc /etc/rspamd/local.d/
+              cp -f /etc/rspamd-custom/*.conf /etc/rspamd/local.d/
+
+              # Password hash of the web interface, generated from the Secret so
+              # that it never appears in cleartext in the repository.
+              hash=$(rspamadm pw --encrypt -p "$RSPAMD_PASSWORD")
+              printf 'bind_socket = "0.0.0.0:11334";\npassword = "%s";\nenable_password = "%s";\nsecure_ip = ["127.0.0.1", "::1", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"];\n' "$hash" "$hash" \
+                > /etc/rspamd/local.d/worker-controller.inc
+
+              mkdir -p /var/lib/rspamd
+              chown -R 11333:11333 /etc/rspamd/local.d /var/lib/rspamd
+              echo "init-config: rspamd configuration installed"
+          env:
+            - name: RSPAMD_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mailserver-secret
+                  key: RSPAMD_PASSWORD
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: config
+              mountPath: /etc/rspamd-custom
+            - name: local
+              mountPath: /etc/rspamd/local.d
+            - name: data
+              mountPath: /var/lib/rspamd
+      containers:
+        - name: rspamd
+          image: rspamd/rspamd:4.1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 11332
+              name: milter
+            - containerPort: 11333
+              name: normal
+            - containerPort: 11334
+              name: controller
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/rspamd-custom
+            - name: local
+              mountPath: /etc/rspamd/local.d
+            - name: data
+              mountPath: /var/lib/rspamd
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 11334
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: 11334
+            initialDelaySeconds: 10
+            periodSeconds: 15
+      volumes:
+        - name: config
+          configMap:
+            name: mailserver-config
+            items:
+              - key: rspamd-worker-proxy.inc
+                path: worker-proxy.inc
+              - key: rspamd-worker-normal.inc
+                path: worker-normal.inc
+              - key: rspamd-redis.conf
+                path: redis.conf
+              - key: rspamd-classifier-bayes.conf
+                path: classifier-bayes.conf
+              - key: rspamd-actions.conf
+                path: actions.conf
+              - key: rspamd-options.inc
+                path: options.inc
+              - key: rspamd-settings.conf
+                path: settings.conf
+        # Config is rendered from the ConfigMap at startup (worker-controller.inc
+        # is generated from the Secret) and the statistics live in Redis, so no
+        # persistence is needed here.
+        - name: local
+          emptyDir: {}
+        - name: data
+          emptyDir: {}

@@ -79,6 +79,7 @@ spec:
 
               cp /etc/postfix-custom/postfix-main.cf /etc/postfix/main.cf
               cp /etc/postfix-custom/postfix-master.cf /etc/postfix/master.cf
+              cp /etc/postfix-custom/postfix-sender-access /etc/postfix/sender_access
               cp /etc/postfix-custom/postfix-vmailbox /etc/postfix/vmailbox
               cp /etc/postfix-custom/postfix-valias /etc/postfix/valias
 
@@ -96,6 +97,7 @@ spec:
               postmap /etc/postfix/vmailbox 2>/dev/null || true
               postmap /etc/postfix/valias 2>/dev/null || true
               postmap /etc/postfix/sasl_passwd 2>/dev/null || true
+              postmap /etc/postfix/sender_access 2>/dev/null || true
 
               postfix start 2>&1 || true
               # Keep container alive
@@ -106,7 +108,10 @@ spec:
             - name: MYDOMAIN
               value: duhaz.fr
             - name: MYNETWORKS
-              value: "127.0.0.0/8 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16"
+              # Loopback only. Postfix then relays exclusively for SASL
+              # authenticated users (port 587 / 10025): no host of the LAN and
+              # no pod of the cluster can relay through the SMTP2GO account.
+              value: "127.0.0.0/8"
             - name: SMTP2GO_PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -117,6 +122,8 @@ spec:
               name: smtp
             - containerPort: 587
               name: submission
+            - containerPort: 10025
+              name: submission-internal
           resources:
             requests:
               cpu: 100m

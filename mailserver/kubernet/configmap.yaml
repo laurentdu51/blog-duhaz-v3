@@ -15,6 +15,8 @@ data:
     mydestination = localhost, mail.duhaz.fr
 
     # Network
+    # mynetworks is overridden by the MYNETWORKS env var (see postfix-deployment.yaml).
+    # Keep it to loopback: no host of the LAN and no pod of the cluster may relay.
     inet_interfaces = all
     inet_protocols = ipv4
     mynetworks = 127.0.0.0/8
@@ -67,20 +69,46 @@ data:
     broken_sasl_auth_clients = yes
 
     # Restrictions
+    # NOTE: permit_mynetworks was removed on purpose. With mynetworks covering
+    # 10/8 + 172.16/12 + 192.168/16, every host of the LAN and every pod of the
+    # cluster could relay to any domain through the SMTP2GO account without any
+    # authentication. All authenticated submission now goes through port 587.
+    # reject_unknown_client was removed too: it belongs in smtpd_client_restrictions
+    # and rejects legitimate senders whose reverse DNS is missing.
     smtpd_helo_required = yes
     smtpd_helo_restrictions = reject_invalid_helo_hostname
     smtpd_sender_restrictions = reject_unknown_address
     smtpd_recipient_limit = 100
-    smtpd_recipient_restrictions = permit_sasl_authenticated, permit_mynetworks, reject_unauth_destination, reject_unknown_sender_domain, reject_unknown_client
-    smtpd_relay_restrictions = permit_sasl_authenticated reject_unauth_destination
+    smtpd_recipient_restrictions = permit_sasl_authenticated, reject_unauth_destination, reject_unknown_sender_domain
+    smtpd_relay_restrictions = permit_sasl_authenticated, reject_unauth_destination
     smtpd_data_restrictions = reject_unauth_pipelining, permit
     disable_vrfy_command = yes
     smtpd_delay_reject = yes
 
+    # Rspamd (Milter protocol). milter_default_action = accept means mail is still
+    # delivered if Rspamd is unreachable (redundancy over strict filtering).
+    smtpd_milters = inet:rspamd.mailserver.svc.cluster.local:11332
+    non_smtpd_milters = inet:rspamd.mailserver.svc.cluster.local:11332
+    milter_protocol = 6
+    milter_default_action = accept
+    milter_mail_macros = i {mail_addr} {client_addr} {client_name} {auth_authen}
+    milter_connect_timeout = 30s
+    milter_command_timeout = 120s
+    milter_content_timeout = 300s
+
     # Rate limiting
-    smtpd_client_connection_rate_limit = 30
-    smtpd_client_message_rate_limit = 30
-    smtpd_client_connection_count_limit = 10
+    # WARNING: these limits are effectively GLOBAL, not per client. Every Internet
+    # client reaches smtpd as 10.244.2.1 because the MetalLB/Flannel path
+    # masquerades the source (verified: a direct LAN connection from 192.168.1.247
+    # to 192.168.1.252:25 is logged as client=unknown[10.244.2.1]). Measured real
+    # traffic reaches 1094 connections per minute during scanning bursts, so the
+    # usual 30/30/10 values would reject legitimate mail from the whole Internet.
+    # They are raised until the client IP is preserved again (see
+    # externalTrafficPolicy on the smtp Service).
+    anvil_rate_time_unit = 60s
+    smtpd_client_connection_rate_limit = 3000
+    smtpd_client_message_rate_limit = 3000
+    smtpd_client_connection_count_limit = 200
 
     # Queue
     queue_run_delay = 300s
@@ -89,12 +117,26 @@ data:
     bounce_queue_lifetime = 1d
 
     # Messages
-    message_size_limit = 52428800
+    message_size_limit = 26214400
     mailbox_size_limit = 52428800
     home_mailbox = Maildir/
 
   postfix-master.cf: |
+    # Port 25 (MX): inbound only. AUTH is disabled here on purpose so the only
+    # authenticated submission point is 587.
     smtp inet n - n - - smtpd
+      -o syslog_name=postfix/smtpd
+      -o smtpd_sasl_auth_enable=no
+      -o smtpd_tls_security_level=may
+      # We are the only MX for duhaz.fr and all outgoing mail is relayed through
+      # SMTP2GO, so a message arriving on port 25 that claims a @duhaz.fr
+      # envelope sender is always forged. This restriction is deliberately set
+      # here and not in main.cf: it must not apply to the authenticated
+      # submission ports 587 and 10025, where our own users legitimately send
+      # as laurent@duhaz.fr / nath@duhaz.fr.
+      -o smtpd_sender_restrictions=check_sender_access hash:/etc/postfix/sender_access,reject_unknown_address
+
+    # Port 587 (submission): authenticated, STARTTLS required.
     submission inet n - n - - smtpd
       -o syslog_name=postfix/submission
       -o smtpd_tls_security_level=encrypt
@@ -104,6 +146,24 @@ data:
       -o smtpd_sasl_authenticated_header=yes
       -o smtpd_sasl_security_options=noanonymous
       -o smtpd_client_restrictions=permit_sasl_authenticated,reject
+      -o milter_macro_daemon_name=ORIGINATING
+
+    # Port 10025 (cluster-internal submission): exposed by the smtp-internal
+    # Service only, never on the LoadBalancer. Used by the getmail CronJob so
+    # that mail fetched from Gmail/Yahoo goes through Rspamd and Sieve instead
+    # of being written straight into the Maildir.
+    10025 inet n - n - - smtpd
+      -o syslog_name=postfix/submission-internal
+      -o smtpd_tls_security_level=none
+      -o smtpd_tls_auth_only=no
+      -o smtpd_sasl_auth_enable=yes
+      -o smtpd_sasl_type=dovecot
+      -o smtpd_sasl_path=inet:dovecot-internal.mailserver.svc.cluster.local:12345
+      -o smtpd_sasl_authenticated_header=yes
+      -o smtpd_sasl_security_options=noanonymous
+      -o smtpd_client_restrictions=permit_sasl_authenticated,reject
+      -o smtpd_relay_restrictions=permit_sasl_authenticated,reject_unauth_destination
+      -o smtpd_recipient_restrictions=permit_sasl_authenticated,reject_unauth_destination
       -o milter_macro_daemon_name=ORIGINATING
 
     pickup unix n - n 60 1 pickup
@@ -129,6 +189,21 @@ data:
     lmtp unix - - n - - lmtp
     anvil unix - - n - 1 anvil
     scache unix - - n - 1 scache
+
+  postfix-sender-access: |
+    # Rejection list for the public MX (port 25 only, see postfix-master.cf).
+    # duhaz.fr is our own virtual mailbox domain: nothing legitimate may use it
+    # as an envelope sender when coming from the internet. check_sender_access
+    # resolves an address as user@domain, then domain, then .domain
+    # (access(5), "EMAIL ADDRESS PATTERNS"), so "duhaz.fr" matches every user of
+    # the domain. Both forms are listed because a real forged message in the
+    # mailbox used a subdomain (em697025.duhaz.fr): the bare "duhaz.fr" pattern
+    # only matches subdomains when smtpd_access_maps is set, while the
+    # ".duhaz.fr" pattern matches them when it is not -- and it is not set here.
+    # Bounces are not affected (null sender "<>"), and MAILER-DAEMON messages are
+    # generated locally, never accepted by smtpd.
+    duhaz.fr		REJECT	5.7.1 Envelope sender in our own domain is not accepted from the internet
+    .duhaz.fr		REJECT	5.7.1 Envelope sender in our own domain is not accepted from the internet
 
   postfix-sasl-passwd: |
     [smtp.smtp2go.com]:587 duhaz.fr:KvjuTcxWFMaFevXN
@@ -284,6 +359,81 @@ data:
     userdb {
       driver = static
       args = uid=5000 gid=5000 home=/var/spool/mail/vhosts/%d/%n/
+    }
+
+  # ──────────────────────────────────────────────
+  # Rspamd configuration (mounted in /etc/rspamd/local.d)
+  # ──────────────────────────────────────────────
+  rspamd-worker-proxy.inc: |
+    # Milter endpoint consumed by Postfix (smtpd_milters / non_smtpd_milters)
+    bind_socket = "0.0.0.0:11332";
+    milter = yes;
+    timeout = 120s;
+    max_retries = 5;
+    discard_on_reject = false;
+    quarantine_on_reject = false;
+    upstream "local" {
+      default = yes;
+      self_scan = true;
+    }
+
+  rspamd-worker-normal.inc: |
+    bind_socket = "0.0.0.0:11333";
+    task_timeout = 8s;
+    max_tasks = 0;
+
+  rspamd-redis.conf: |
+    servers = "redis.mailserver.svc.cluster.local:6379";
+    timeout = 1s;
+
+  rspamd-classifier-bayes.conf: |
+    servers = "redis.mailserver.svc.cluster.local:6379";
+    backend = "redis";
+    autolearn = true;
+    new_schema = true;
+    expire = 2592000;
+
+  rspamd-actions.conf: |
+    reject = 15;
+    greylist = 4;
+    add_header = 6;
+    rewrite_subject = 7;
+
+    # Explicit header so Dovecot Sieve can file the message into the Spam folder
+    local_spam_flag {
+      symbol = "SPAM_FLAG";
+      header = "X-Spam-Flag";
+      value = "YES";
+      score = 6;
+      description = "Mark message as spam";
+      message = "This message looks like spam";
+      disable = false;
+    }
+
+  rspamd-options.inc: |
+    dns {
+      nameserver = ["127.0.0.11"];
+      timeout = 5s;
+      retransmits = 3;
+    }
+
+  rspamd-settings.conf: |
+    settings {
+      authenticated {
+        # Mail submitted by our own users (webmail on 587, getmail on 10025) is
+        # not SPF/DMARC aligned: the envelope sender is a gmail/yahoo address and
+        # the client address is a cluster pod. Disable those symbols so that
+        # legitimate submissions are not scored as spam. Content checks (bayes,
+        # rbl, ratelimits) still apply.
+        symbols_enabled = [
+          "SPF_DMARC_POLICY",
+          "SPF_FAIL",
+          "SPF_SOFTFAIL",
+          "SPF_HELO_NONE",
+          "SPF_HELO_MISMATCH",
+          "SPF_HELO_NMISMATCH",
+        ];
+      }
     }
 
   # ──────────────────────────────────────────────

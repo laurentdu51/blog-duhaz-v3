@@ -70,32 +70,44 @@ spec:
                 chmod 644 /var/spool/mail/etc/passwd
               fi
 
-              if [ ! -f /var/spool/mail/sieve/default.sieve ]; then
-                {
-                  echo 'require ["fileinto","mailbox"];'
-                  echo ''
-                  echo 'if anyof ('
-                  echo '  address :matches "From" "*@ikoula.com",'
-                  echo '  address :matches "From" "*@ca-nord-est.fr",'
-                  echo '  address :matches "From" "*@malakoffmederic.com",'
-                  echo '  address :matches "From" "*@caf.fr",'
-                  echo '  address :matches "From" "*@maaf.fr"'
-                  echo ') {'
-                  echo '  fileinto :create "Banque";'
-                  echo '  stop;'
-                  echo '}'
-                  echo ''
-                  echo 'if address :matches "From" "jacky.duchemin@live.fr" {'
-                  echo '  fileinto :create "Jacky";'
-                  echo '  stop;'
-                  echo '}'
-                  echo ''
-                  echo 'if address :matches "From" "notification@wish.com" {'
-                  echo '  fileinto :create "Banque";'
-                  echo '  stop;'
-                  echo '}'
-                } > /var/spool/mail/sieve/default.sieve
-              fi
+              # Global Sieve script: managed by git, rewritten on every rollout.
+              # The spam rule must stay last so that the Banque/Jacky routing
+              # keeps priority.
+              {
+                echo 'require ["fileinto","mailbox"];'
+                echo ''
+                echo 'if anyof ('
+                echo '  address :matches "From" "*@ikoula.com",'
+                echo '  address :matches "From" "*@ca-nord-est.fr",'
+                echo '  address :matches "From" "*@malakoffmederic.com",'
+                echo '  address :matches "From" "*@caf.fr",'
+                echo '  address :matches "From" "*@maaf.fr"'
+                echo ') {'
+                echo '  fileinto :create "Banque";'
+                echo '  stop;'
+                echo '}'
+                echo ''
+                echo 'if address :matches "From" "jacky.duchemin@live.fr" {'
+                echo '  fileinto :create "Jacky";'
+                echo '  stop;'
+                echo '}'
+                echo ''
+                echo 'if address :matches "From" "notification@wish.com" {'
+                echo '  fileinto :create "Banque";'
+                echo '  stop;'
+                echo '}'
+                echo ''
+                echo '# Rspamd verdict (see rspamd-actions.conf in the ConfigMap)'
+                echo 'if anyof ('
+                echo '  header :is "X-Spam-Flag" "YES",'
+                echo '  header :contains "X-Spam-Status" "Yes",'
+                echo '  header :contains "X-Spamd-Result" "reject"'
+                echo ') {'
+                echo '  fileinto :create "Spam";'
+                echo '  stop;'
+                echo '}'
+              } > /var/spool/mail/sieve/default.sieve
+              chown 5000:5000 /var/spool/mail/sieve/default.sieve
 
               chown -R 5000:5000 /var/spool/mail
           securityContext:
