@@ -318,7 +318,12 @@ data:
     }
 
     # Sieve (server-side mail filtering)
+    # "sieve = yes" is REQUIRED to load the Pigeonhole plugin. Without it the
+    # settings below are parsed but never applied: LMTP just logs "saved mail to
+    # INBOX" and no script is ever run. Observed on every message since at least
+    # July, which is why the Banque/Jacky/Spam rules never filed anything.
     plugin {
+      sieve = yes
       sieve = /var/spool/mail/sieve/%d/%n/.dovecot.sieve
       sieve_global_path = /var/spool/mail/sieve/default.sieve
       sieve_dir = /var/spool/mail/sieve/%d/%n
