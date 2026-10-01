@@ -44,13 +44,15 @@ spec:
                       'mailboxes = ("INBOX",)' \
                       '' \
                       '[destination]' \
-                      'type = SMTPdst' \
+                      'type = smtp' \
                       'server = smtp-internal.mailserver.svc.cluster.local' \
                       'port = 10025' \
                       'username = laurent@duhaz.fr' \
                       "password = ${DOVECOT_PASSWORD}" \
                       'recipient = laurent@duhaz.fr' \
                       'envelope_sender = laurent@duhaz.fr' \
+                      'use_ssl = false' \
+                      'auth = true' \
                       > "/tmp/${safe}.rc"
                     echo "[$(date)] Fetching ${user} ..."
                     su vmail -s /bin/sh -c "PATH=/usr/bin:/bin getmail --getmaildir=/var/spool/mail/.getmail --rcfile=/tmp/${safe}.rc" 2>&1 || echo "[$(date)] WARN: ${user} failed"
