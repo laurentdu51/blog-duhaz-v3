@@ -44,7 +44,7 @@ spec:
                       'mailboxes = ("INBOX",)' \
                       '' \
                       '[destination]' \
-                      'type = SMTP' \
+                      'type = SMTPSink' \
                       'server = smtp-internal.mailserver.svc.cluster.local' \
                       'port = 10025' \
                       'username = laurent@duhaz.fr' \
