@@ -499,6 +499,50 @@ data:
     }
 
   # ──────────────────────────────────────────────
+  # getmail MDA: SMTP submission client
+  #
+  # getmail6 has NO SMTP destination (only Maildir, Mboxrd, MDA_lmtp,
+  # MDA_qmaillocal, MDA_external). MDA_lmtp cannot authenticate, so it cannot
+  # submit to the internal Postfix listener which requires SASL. The only way
+  # to keep fetched mail going through Postfix -> Rspamd -> Sieve is
+  # MDA_external piping into this script.
+  #
+  # Reads the message on stdin, submits it to the internal submission listener
+  # and authenticates with the Dovecot password from the environment.
+  # %(sender) and %(recipient) are substituted by getmail (MDA_external).
+  # ──────────────────────────────────────────────
+  getmail-smtp-send.py: |
+    #!/usr/bin/env python3
+    import os
+    import smtplib
+    import sys
+
+    HOST = 'smtp-internal.mailserver.svc.cluster.local'
+    PORT = 10025
+    SENDER = sys.argv[1] if len(sys.argv) > 1 else ''
+    RECIPIENT = sys.argv[2] if len(sys.argv) > 2 else 'laurent@duhaz.fr'
+    PASSWORD = os.environ.get('DOVECOT_PASSWORD', '')
+    USERNAME = 'laurent@duhaz.fr'
+
+    # Envelope sender must stay in our own domain, otherwise the
+    # authenticated path keeps rejecting it (reject_unknown_sender_domain
+    # applies to ports 587 and 10025 as well).
+    if '@' not in SENDER or not SENDER.endswith('@duhaz.fr'):
+        SENDER = USERNAME
+
+    data = sys.stdin.buffer.read()
+    try:
+        srv = smtplib.SMTP(HOST, PORT, timeout=60)
+        try:
+            srv.login(USERNAME, PASSWORD)
+            srv.sendmail(SENDER, [RECIPIENT], data)
+        finally:
+            srv.quit()
+    except Exception as exc:
+        print('smtp submission failed: %s' % exc, file=sys.stderr)
+        sys.exit(1)
+
+  # ──────────────────────────────────────────────
   # Roundcube environment
   # ──────────────────────────────────────────────
   ROUNDCUBE_DOMAIN: webmail.duhaz.fr

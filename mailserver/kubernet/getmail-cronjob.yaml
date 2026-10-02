@@ -25,10 +25,18 @@ spec:
                   fetch_account() {
                     local user="$1" pass="$2" server="$3"
                     local safe=$(echo "$user" | tr '@.' '_-')
-                    # Destination is SMTPdst, not Maildir: writing directly into
-                    # the Maildir bypassed Postfix, Rspamd and Sieve, so fetched
-                    # spam landed unfiltered in the inbox. The internal listener
-                    # (smtp-internal:10025, ClusterIP only) requires SASL.
+                    # Destination is MDA_external, not Maildir: writing directly
+                    # into the Maildir bypassed Postfix, Rspamd and Sieve, so
+                    # fetched spam landed unfiltered in the inbox.
+                    #
+                    # getmail 6.20.01 has NO SMTP destination type at all (the
+                    # valid ones are Maildir, Mboxrd, MDA_lmtp, MDA_qmaillocal
+                    # and MDA_external), and MDA_lmtp cannot authenticate, so it
+                    # cannot submit to the internal listener which requires SASL.
+                    # MDA_external therefore pipes the message into the
+                    # getmail-smtp-send.py helper from the ConfigMap, which does
+                    # the authenticated SMTP submission to the internal listener
+                    # (smtp-internal:10025, ClusterIP only).
                     printf '%s\n' \
                       '[options]' \
                       'verbose = 1' \
@@ -44,18 +52,14 @@ spec:
                       'mailboxes = ("INBOX",)' \
                       '' \
                       '[destination]' \
-                      'type = SMTPSink' \
-                      'server = smtp-internal.mailserver.svc.cluster.local' \
-                      'port = 10025' \
-                      'username = laurent@duhaz.fr' \
-                      "password = ${DOVECOT_PASSWORD}" \
-                      'recipient = laurent@duhaz.fr' \
-                      'envelope_sender = laurent@duhaz.fr' \
-                      'use_ssl = false' \
-                      'auth = true' \
+                      'type = MDA_external' \
+                      'path = /opt/getmail/getmail-smtp-send.py' \
+                      'arguments = ("%(sender)", "laurent@duhaz.fr")' \
                       > "/tmp/${safe}.rc"
                     echo "[$(date)] Fetching ${user} ..."
-                    su vmail -s /bin/sh -c "PATH=/usr/bin:/bin getmail --getmaildir=/var/spool/mail/.getmail --rcfile=/tmp/${safe}.rc" 2>&1 || echo "[$(date)] WARN: ${user} failed"
+                    # su resets the environment, so DOVECOT_PASSWORD has to be
+                    # passed explicitly to reach the MDA_external helper.
+                    su vmail -s /bin/sh -c "PATH=/usr/bin:/bin DOVECOT_PASSWORD='${DOVECOT_PASSWORD}' getmail --getmaildir=/var/spool/mail/.getmail --rcfile=/tmp/${safe}.rc" 2>&1 || echo "[$(date)] WARN: ${user} failed"
                   }
 
                   addgroup -g 5000 vmail >/dev/null 2>&1
@@ -90,6 +94,9 @@ spec:
               volumeMounts:
                 - name: mail
                   mountPath: /var/spool/mail
+                - name: getmail-mda
+                  mountPath: /opt/getmail
+                  readOnly: true
               resources:
                 requests:
                   cpu: 200m
@@ -101,3 +108,12 @@ spec:
             - name: mail
               persistentVolumeClaim:
                 claimName: mailserver-mail
+            - name: getmail-mda
+              configMap:
+                name: mailserver-config
+                # MDA_external refuses to run a command that is not executable,
+                # so the helper script needs the executable bit.
+                defaultMode: 0755
+                items:
+                  - key: getmail-smtp-send.py
+                    path: getmail-smtp-send.py
