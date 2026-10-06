@@ -28,6 +28,7 @@ data:
 
     _prototypes_lock = threading.Lock()
     _prototypes = None
+    _prototypes_mtime = None
 
 
     def _resolve_backend(model):
@@ -65,12 +66,17 @@ data:
 
 
     def _load_prototypes():
-        global _prototypes
+        # Cacheable, mais invalidation sur mtime : un ConfigMap se met a jour
+        # sur le disque du pod sans redemarrage, il faut donc re-encoder quand
+        # le fichier change (Kubernetes monte les ConfigMap en symlink atomique).
+        global _prototypes, _prototypes_mtime
         with _prototypes_lock:
-            if _prototypes is None:
+            mtime = os.path.getmtime(PROTOTYPES_PATH)
+            if _prototypes is None or mtime != _prototypes_mtime:
                 with open(PROTOTYPES_PATH, encoding="utf-8") as fh:
                     raw = json.load(fh)
-                _prototypes = {label: _embed(texts) for label, texts in raw.items()}
+                loaded = {label: _embed(texts) for label, texts in raw.items()}
+                _prototypes, _prototypes_mtime = loaded, mtime
             return _prototypes
 
 
