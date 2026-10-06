@@ -175,17 +175,25 @@ spec:
             limits:
               cpu: "1"
               memory: 1Gi
+          # kubelet sonde l'IP du pod depuis le node : un httpGet echoue sur un
+          # serveur lie a 127.0.0.1 (connection refused -> kill loop). L'exec
+          # probe s'execute DANS le conteneur -> le loopback repond, et le
+          # bind 127.0.0.1 est conserve : rien n'est expose.
           readinessProbe:
-            httpGet:
-              path: /health
-              port: 8081
+            exec:
+              command:
+                - curl
+                - -fsS
+                - http://127.0.0.1:8081/health
             initialDelaySeconds: 10
             periodSeconds: 10
             failureThreshold: 30
           livenessProbe:
-            httpGet:
-              path: /health
-              port: 8081
+            exec:
+              command:
+                - curl
+                - -fsS
+                - http://127.0.0.1:8081/health
             initialDelaySeconds: 30
             periodSeconds: 30
           volumeMounts:
