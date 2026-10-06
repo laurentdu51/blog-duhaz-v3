@@ -8,6 +8,14 @@ spec:
   selector:
     matchLabels:
       app: llm
+  # Cluster etroit (worker-1 libre = 1000m, worker-2 libre = 800m) : le pod
+  # complet demande 1800m, donc le pod ancien doit etre termine avant le
+  # nouveau -> coupe-circuit volontaire, quelques minutes d'indisponibilite.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   template:
     metadata:
       labels:
