@@ -8,6 +8,7 @@ data:
     #!/usr/bin/env python3
     import json
     import os
+    import threading
     import urllib.request
     from datetime import datetime, timezone
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,6 +17,17 @@ data:
     MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:1.5b")
     LLAMA_URL_CODER = os.environ.get("LLAMA_SERVER_URL_CODER", "http://llm-coder.llm.svc:8080")
     MODEL_CODER = os.environ.get("OLLAMA_MODEL_CODER", "qwen2.5-coder:1.5b")
+
+    # Classification de mail par similarite d'embeddings (Qwen3-Embedding-0.6B).
+    # L'embedder tourne en sidecar du meme pod -> 127.0.0.1 uniquement, jamais expose.
+    EMBEDDING_URL = os.environ.get("EMBEDDING_URL", "http://127.0.0.1:8081")
+    EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "qwen3-embedding:0.6b")
+    PROTOTYPES_PATH = os.environ.get("PROTOTYPES_PATH", "/prototypes/prototypes.json")
+    CLASSIFY_THRESHOLD = float(os.environ.get("CLASSIFY_THRESHOLD", "0.55"))
+    FALLBACK_LABEL = os.environ.get("FALLBACK_LABEL", "INBOX")
+
+    _prototypes_lock = threading.Lock()
+    _prototypes = None
 
 
     def _resolve_backend(model):
@@ -33,6 +45,52 @@ data:
         )
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode())
+
+
+    def _embed(texts, timeout=120):
+        data = _post(f"{EMBEDDING_URL}/v1/embeddings", {"input": texts}, timeout)
+        items = sorted(data.get("data") or [], key=lambda item: item.get("index", 0))
+        return [item.get("embedding") or [] for item in items]
+
+
+    def _cosine(a, b):
+        dot = norm_a = norm_b = 0.0
+        for x, y in zip(a, b):
+            dot += x * y
+            norm_a += x * x
+            norm_b += y * y
+        if not norm_a or not norm_b:
+            return 0.0
+        return dot / ((norm_a ** 0.5) * (norm_b ** 0.5))
+
+
+    def _load_prototypes():
+        global _prototypes
+        with _prototypes_lock:
+            if _prototypes is None:
+                with open(PROTOTYPES_PATH, encoding="utf-8") as fh:
+                    raw = json.load(fh)
+                _prototypes = {label: _embed(texts) for label, texts in raw.items()}
+            return _prototypes
+
+
+    def _classify(text, threshold=None):
+        prototypes = _load_prototypes()
+        threshold = CLASSIFY_THRESHOLD if threshold is None else threshold
+        vector = _embed([text])[0]
+        scores = {}
+        for label, vectors in prototypes.items():
+            scores[label] = max(_cosine(vector, v) for v in vectors)
+        best = max(scores, key=scores.get)
+        score = scores[best]
+        return {
+            "model": EMBEDDING_MODEL,
+            "label": best if score >= threshold else FALLBACK_LABEL,
+            "score": score,
+            "confident": bool(score >= threshold),
+            "threshold": threshold,
+            "scores": scores,
+        }
 
 
     def _translate_options(opts):
@@ -199,6 +257,34 @@ data:
                         model,
                     )
                     self._send(200, _ollama_generate_response(llama, model))
+                except Exception as e:
+                    self._send(500, {"error": str(e)})
+                return
+            if self.path == "/api/embed":
+                req = self._read()
+                value = req.get("input", req.get("prompt", ""))
+                if isinstance(value, str):
+                    value = [value]
+                if not isinstance(value, list) or not value:
+                    self._send(400, {"error": "input must be a string or a non-empty list of strings"})
+                    return
+                try:
+                    embeddings = _embed([str(v) for v in value])
+                    self._send(200, {"model": EMBEDDING_MODEL, "embeddings": embeddings})
+                except Exception as e:
+                    self._send(500, {"error": str(e)})
+                return
+            if self.path == "/api/classify":
+                req = self._read()
+                text = req.get("text", req.get("input"))
+                if not isinstance(text, str) or not text.strip():
+                    self._send(400, {"error": "text is required"})
+                    return
+                threshold = req.get("threshold")
+                if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
+                    threshold = None
+                try:
+                    self._send(200, _classify(text, float(threshold) if threshold is not None else None))
                 except Exception as e:
                     self._send(500, {"error": str(e)})
                 return

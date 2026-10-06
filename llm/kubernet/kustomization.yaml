@@ -7,6 +7,7 @@ resources:
   - pvc.yaml
   - coder-pvc.yaml
   - ollama-bridge-configmap.yaml
+  - mail-classifier-configmap.yaml
   - deployment.yaml
   - coder-deployment.yaml
   - service.yaml

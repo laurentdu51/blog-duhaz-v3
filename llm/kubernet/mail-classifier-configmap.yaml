@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mail-classifier-config
+  namespace: llm
+data:
+  # Prototypes de similarité pour POST /api/classify.
+  # Chaque clé est un label (= dossier IMAX de destination), chaque valeur une liste
+  # de phrases types. Le bridge les encode avec Qwen3-Embedding-0.6B au premier
+  # appel, puis compare le mail par similarité cosinus (max par label).
+  # Seuil de confiance : CLASSIFY_THRESHOLD (défaut 0.55). En dessous, le mail
+  # reste dans le dossier de repli (INBOX).
+  prototypes.json: |
+    {
+      "Banque": [
+        "Votre relevé de compte du mois est disponible dans votre espace client",
+        "Virement effectué vers votre compte bancaire, opérations du mois",
+        "Paiement par carte enregistré, autorisation refusée, merci de vérifier",
+        "Votre carte bancaire a été bloquée par sécurité, contactez votre conseiller",
+        "Avis d'opération : prélèvement autorisé sur votre compte"
+      ],
+      "Factures": [
+        "Votre facture d'électricité du mois dernier est disponible, montant à régler",
+        "Facture d'eau et assainissement, prélèvement automatique programmé",
+        "Avis d'imposition, taxe à régler avant la date limite de paiement",
+        "Régularisation tarifaire, avoir ou complément de facturation",
+        "Appel de fonds et échéancier de mensualité, montant restant dû"
+      ],
+      "Commandes": [
+        "Votre commande a été expédiée, suivi de colis et date de livraison",
+        "Colis livré par le transporteur, signature à la livraison ou retrait en point relais",
+        "Confirmation de commande, préparation en cours dans notre entrepôt"
+      ],
+      "Newsletters": [
+        "Les nouvelles de la semaine, notre sélection d'articles du vendredi",
+        "Newsletter du mois, désinscription possible en bas de message",
+        "Actualités et analyses, recevoir nos lettres d'information chaque semaine"
+      ],
+      "Publicites": [
+        "Offre promotionnelle limitée dans le temps, code promo et remise de 50 pour cent",
+        "Soldes de fin de saison, jusqu'à 70 pour cent de réduction sur la boutique",
+        "Offre de bienvenue, premier achat offert, code à utiliser au moment du paiement"
+      ],
+      "Perso": [
+        "Merci pour ton message, je te réponds dès que possible",
+        "On se retrouve samedi pour le déjeuner, à bientôt et bon week-end",
+        "Voici la photo que je t'avais promise, cordialement"
+      ],
+      "Jacky": [
+        "Message de Jacky, on se cale pour le week-end",
+        "Réponse à ton mail, pas de souci, à plus tard"
+      ],
+      "Travail": [
+        "Votre bulletin de paie du mois est disponible, déclaration des heures",
+        "Convocation à entretien, merci de confirmer votre disponibilité",
+        "Demande de congé envoyée, réponse de votre employeur"
+      ]
+    }
