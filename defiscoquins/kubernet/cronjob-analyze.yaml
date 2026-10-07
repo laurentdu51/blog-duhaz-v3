@@ -18,6 +18,8 @@ spec:
             app: analyze-challenges
             app.kubernetes.io/part-of: duhaz
         spec:
+          nodeSelector:
+            kubernetes.io/hostname: k8s-worker-2
           containers:
             - name: analyzer
               image: 127.0.0.1:30500/defiscoquins:latest
