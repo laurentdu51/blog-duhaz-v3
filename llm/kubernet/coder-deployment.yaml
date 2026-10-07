@@ -47,7 +47,7 @@ spec:
             - --port
             - "8080"
             - --ctx-size
-            - "8192"
+            - "4096"
             - --threads
             - "4"
             - --parallel
@@ -61,8 +61,8 @@ spec:
               cpu: 500m
               memory: 1Gi
             limits:
-              cpu: "4"
-              memory: 3Gi
+              cpu: "2"
+              memory: 2Gi
           readinessProbe:
             httpGet:
               path: /health
