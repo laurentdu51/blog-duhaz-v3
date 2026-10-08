@@ -25,7 +25,7 @@ spec:
         # bridge vient d'un ConfigMap, qui se met a jour sur le disque sans
         # jamais declencher de rollout. Les prototypes, eux, sont recharges
         # automatiquement via mtime -> pas besoin de bumper pour les toucher.
-        llm.duhaz.fr/bridge-restart: "2026-10-06"
+        llm.duhaz.fr/bridge-restart: "2026-10-08"
     spec:
       initContainers:
         - name: model-download
