@@ -73,6 +73,9 @@ spec:
             - name: tls-mail-duhaz-fr
               mountPath: /etc/tls/mail.duhaz.fr
               readOnly: true
+            - name: tls-argocd-duhaz-fr
+              mountPath: /etc/tls/argocd.duhaz.fr
+              readOnly: true
       containers:
         - name: haproxy
           image: haproxy:lts-alpine
@@ -165,6 +168,9 @@ spec:
               readOnly: true
             - name: tls-mail-duhaz-fr
               mountPath: /etc/tls/mail.duhaz.fr
+              readOnly: true
+            - name: tls-argocd-duhaz-fr
+              mountPath: /etc/tls/argocd.duhaz.fr
               readOnly: true
         - name: log-recv
           image: alpine:latest
@@ -299,4 +305,8 @@ spec:
         - name: tls-mail-duhaz-fr
           secret:
             secretName: tls-mail-duhaz-fr
+            optional: true
+        - name: tls-argocd-duhaz-fr
+          secret:
+            secretName: tls-argocd-duhaz-fr
             optional: true
