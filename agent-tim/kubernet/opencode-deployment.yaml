@@ -23,7 +23,7 @@ spec:
           command:
             - /bin/sh
             - -c
-            - "chmod 777 /mnt/nas_share && mkdir -p /config /home/node/.local/share/opencode /home/node/.npm && cp /tmp/opencode-cfg/opencode.json /config/opencode.json"
+            - "chmod 777 /mnt/nas_share && mkdir -p /config /home/node/.local/share/opencode /home/node/.npm && cp /tmp/opencode-cfg/opencode.json /config/opencode.json && mkdir -p /tools-data/ssh /tools-data/kube && chown -R 1000:1000 /tools-data/ssh /tools-data/kube"
           securityContext:
             runAsUser: 0
           resources:
@@ -50,6 +50,51 @@ spec:
             - name: opencode-data
               mountPath: /home/node/.npm
               subPath: npm
+            - name: opencode-data
+              mountPath: /tools-data
+        - name: install-tools
+          image: vinnyahh/opencode-box:latest
+          imagePullPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eux
+              apk add --no-cache openssh-client
+              mkdir -p /tools/bin /tools/usr/bin /tools/usr/lib
+              cp -a /usr/bin/ssh /tools/usr/bin/ssh
+              for lib in $(ldd /usr/bin/ssh | grep -oE '/[^ ]+' | sort -u); do
+                case "$lib" in
+                  */ld-musl-*) ;;
+                  *) cp -L "$lib" /tools/usr/lib/ ;;
+                esac
+              done
+              arch=$(uname -m)
+              case "$arch" in
+                x86_64) karch=amd64 ;;
+                aarch64) karch=arm64 ;;
+                *) echo "unsupported arch $arch" >&2; exit 1 ;;
+              esac
+              kver=$(curl -fsSL https://dl.k8s.io/release/stable.txt)
+              curl -fsSL -o /tools/bin/kubectl "https://dl.k8s.io/release/${kver}/bin/linux/${karch}/kubectl"
+              helmver=$(curl -fsSL https://api.github.com/repos/helm/helm/releases/latest | grep -oE '"tag_name": *"v[^"]+"' | head -1 | grep -oE 'v[0-9.]+')
+              curl -fsSL "https://get.helm.sh/helm-${helmver}-linux-${karch}.tar.gz" | tar -xz -C /tools/bin --strip-components=1 "linux-${karch}/helm"
+              curl -fsSL -o /tools/bin/argocd "https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-${karch}"
+              chmod +x /tools/bin/kubectl /tools/bin/helm /tools/bin/argocd
+          securityContext:
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tools
+              mountPath: /tools
+            - name: tmp
+              mountPath: /tmp
         - name: init-npm
           image: vinnyahh/opencode-box:latest
           command:
@@ -79,6 +124,80 @@ spec:
               subPath: local
             - name: tmp
               mountPath: /tmp
+        - name: init-ssh
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              if [ -f /tmp/ssh-src/id_ed25519 ]; then
+                cp /tmp/ssh-src/id_ed25519 /home/node/.ssh/id_ed25519
+                chown 1000:1000 /home/node/.ssh/id_ed25519
+                chmod 0600 /home/node/.ssh/id_ed25519
+                echo "ssh key installed"
+              else
+                echo "no ssh key secret provided, skipping"
+              fi
+          securityContext:
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: ssh-key
+              mountPath: /tmp/ssh-src
+              readOnly: true
+            - name: opencode-data
+              mountPath: /home/node/.ssh
+              subPath: ssh
+        - name: init-kubeconfig
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              SA=/var/run/secrets/kubernetes.io/serviceaccount
+              {
+                echo "apiVersion: v1"
+                echo "kind: Config"
+                echo "clusters:"
+                echo "- name: in-cluster"
+                echo "  cluster:"
+                echo "    server: https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT}"
+                echo "    certificate-authority: ${SA}/ca.crt"
+                echo "contexts:"
+                echo "- name: in-cluster"
+                echo "  context:"
+                echo "    cluster: in-cluster"
+                echo "    user: sa"
+                echo "    namespace: $(cat ${SA}/namespace)"
+                echo "current-context: in-cluster"
+                echo "users:"
+                echo "- name: sa"
+                echo "  user:"
+                echo "    tokenFile: ${SA}/token"
+              } > /home/node/.kube/config
+              chown 1000:1000 /home/node/.kube/config
+              chmod 0600 /home/node/.kube/config
+          securityContext:
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: opencode-data
+              mountPath: /home/node/.kube
+              subPath: kube
       containers:
         - name: opencode
           image: vinnyahh/opencode-box:latest
@@ -97,6 +216,12 @@ spec:
               value: "3000"
             - name: OPENCODE_HOSTNAME
               value: "0.0.0.0"
+            - name: PATH
+              value: "/tools/bin:/tools/usr/bin:/home/node/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            - name: LD_LIBRARY_PATH
+              value: "/tools/usr/lib"
+            - name: GIT_SSH_COMMAND
+              value: "/tools/usr/bin/ssh -i /home/node/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           ports:
             - containerPort: 3000
               name: http
@@ -126,6 +251,14 @@ spec:
             - name: opencode-data
               mountPath: /home/node/.npm-global
               subPath: npm-global
+            - name: tools
+              mountPath: /tools
+            - name: opencode-data
+              mountPath: /home/node/.ssh
+              subPath: ssh
+            - name: opencode-data
+              mountPath: /home/node/.kube
+              subPath: kube
           startupProbe:
             httpGet:
               path: /
@@ -168,3 +301,10 @@ spec:
           emptyDir: {}
         - name: data
           emptyDir: {}
+        - name: tools
+          emptyDir: {}
+        - name: ssh-key
+          secret:
+            secretName: opencode-ssh-key
+            optional: true
+            defaultMode: 0400
