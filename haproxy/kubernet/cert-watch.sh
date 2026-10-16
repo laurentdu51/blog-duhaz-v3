@@ -23,7 +23,7 @@ fi
 CERT_DIR=/etc/haproxy/certs
 TLS_DIR=/etc/tls
 PID_FILE=/var/run/haproxy/haproxy.pid
-EXPECTED_DOMAINS="argocd.duhaz.fr data.duhaz.fr defiscoquins.fr duhaz.fr feeds.duhaz.fr mail.duhaz.fr mymusic.duhaz.fr n8n.duhaz.fr remote.duhaz.fr tools.duhaz.fr webmail.duhaz.fr www.duhaz.fr"
+EXPECTED_DOMAINS="argocd.duhaz.fr clavier-quest.duhaz.fr data.duhaz.fr defiscoquins.fr duhaz.fr feeds.duhaz.fr mail.duhaz.fr mymusic.duhaz.fr n8n.duhaz.fr remote.duhaz.fr tools.duhaz.fr webmail.duhaz.fr www.duhaz.fr"
 
 generate_pems() {
   reload_needed=false

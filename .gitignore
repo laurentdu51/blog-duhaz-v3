@@ -1,0 +1,9 @@
+# Secrets : clés privées WireGuard (ne JAMAIS committer)
+pivpn/kubernet/wg0-*.conf
+*.key
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

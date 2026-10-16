@@ -167,3 +167,17 @@ spec:
   dnsNames:
     - argocd.duhaz.fr
 
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: clavier-quest-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-clavier-quest-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: clavier-quest.duhaz.fr
+  dnsNames:
+    - clavier-quest.duhaz.fr
