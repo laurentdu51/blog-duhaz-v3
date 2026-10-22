@@ -355,6 +355,13 @@ data:
         # "1" = charge et encode les prototypes.
         write_marker(GO_MARKER, "0" if up_to_date else "1")
         if up_to_date:
+            # Rien a recalculer, mais le rapport reste consultable via les logs
+            # (le PVC n'est pas lisible directement).
+            try:
+                with open(CALIBRATION_PATH, encoding="utf-8") as handle:
+                    summarize(json.load(handle))
+            except Exception as exc:
+                log("calibration.json illisible (%s)" % exc)
             return 0
 
         if not wait_healthy():
