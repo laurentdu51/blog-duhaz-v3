@@ -13,6 +13,7 @@ spec:
       labels:
         app: opencode
     spec:
+      serviceAccountName: opencode
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
@@ -23,7 +24,7 @@ spec:
           command:
             - /bin/sh
             - -c
-            - "chmod 777 /mnt/nas_share && mkdir -p /config /home/node/.local/share/opencode /home/node/.npm && cp /tmp/opencode-cfg/opencode.json /config/opencode.json && mkdir -p /tools-data/ssh /tools-data/kube && chown -R 1000:1000 /tools-data/ssh /tools-data/kube"
+            - "chmod 777 /mnt/nas_share && mkdir -p /config /home/node/.local/share/opencode && cp /tmp/opencode-cfg/opencode.json /config/opencode.json && mkdir -p /tools-data/ssh /tools-data/kube && chown -R 1000:1000 /tools-data/ssh /tools-data/kube"
           securityContext:
             runAsUser: 0
           resources:
@@ -47,9 +48,6 @@ spec:
               mountPath: /tmp/opencode-cfg
             - name: node-config
               mountPath: /config
-            - name: opencode-data
-              mountPath: /home/node/.npm
-              subPath: npm
             - name: opencode-data
               mountPath: /tools-data
         - name: install-tools
@@ -93,35 +91,6 @@ spec:
           volumeMounts:
             - name: tools
               mountPath: /tools
-            - name: tmp
-              mountPath: /tmp
-        - name: init-npm
-          image: vinnyahh/opencode-box:latest
-          command:
-            - /bin/sh
-            - -c
-            - |
-              npm install --prefix /home/node/.npm-global @modelcontextprotocol/server-filesystem @modelcontextprotocol/server-memory
-          securityContext:
-            runAsUser: 1000
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
-          volumeMounts:
-            - name: opencode-data
-              mountPath: /home/node/.npm-global
-              subPath: npm-global
-            - name: workspace
-              mountPath: /workspace
-            - name: nas-share
-              mountPath: /mnt/nas_share
-            - name: opencode-data
-              mountPath: /home/node/.local
-              subPath: local
             - name: tmp
               mountPath: /tmp
         - name: init-ssh
@@ -253,9 +222,6 @@ spec:
               mountPath: /config
             - name: data
               mountPath: /data
-            - name: opencode-data
-              mountPath: /home/node/.npm-global
-              subPath: npm-global
             - name: tools
               mountPath: /tools
             - name: opencode-data

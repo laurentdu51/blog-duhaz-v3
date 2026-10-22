@@ -14,3 +14,4 @@ resources:
   - opencode-configmap.yaml
   - opencode-deployment.yaml
   - opencode-service.yaml
+  - rbac.yaml
