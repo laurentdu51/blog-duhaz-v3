@@ -19,11 +19,19 @@ metadata:
     argocd.argoproj.io/compare-options: IgnoreExtraneous
 spec:
   backoffLimit: 2
-  activeDeadlineSeconds: 900
+  # Large : le premier run telecharge le modele (639 Mo) sur le PVC. C'est un
+  # garde-fou, pas un objectif de performance.
+  activeDeadlineSeconds: 1800
   template:
     metadata:
       labels:
         app: llm-prototypes-embed
+      annotations:
+        # Bumper cette valeur (dans le git) force ArgoCD a recreer le Job
+        # (Replace=true), donc a relancer un calcul. Indispensable pour
+        # relancer un Job qui a echoue : son manifeste serait sinon identique
+        # et ArgoCD ne remplacerait rien.
+        llm.duhaz.fr/run-at: "2026-10-22T15:20:00Z"
     spec:
       restartPolicy: Never
       initContainers:
