@@ -222,6 +222,11 @@ spec:
               value: "/tools/usr/lib"
             - name: GIT_SSH_COMMAND
               value: "/tools/usr/bin/ssh -i /home/node/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+            - name: OPENCODE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opencode-auth
+                  key: password
           ports:
             - containerPort: 3000
               name: http

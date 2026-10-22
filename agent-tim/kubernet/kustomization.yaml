@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - smb-secret.yaml
+  - opencode-auth-secret.yaml
   - smb-pv-pvc.yaml
   - hermes-deployment.yaml
   - hermes-service.yaml
