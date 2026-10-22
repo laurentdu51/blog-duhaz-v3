@@ -11,8 +11,10 @@ metadata:
     argocd.argoproj.io/sync-wave: "-1"
     # Le spec.template d'un Job est immuable : ArgoCD doit supprimer et
     # recreer le Job quand son manifeste change (prototypes ou script modifie)
-    # plutot que d'echouer sur un apply.
-    argocd.argoproj.io/sync-options: Replace=true
+    # plutot que d'echouer sur un apply. Replace seul ferait un PUT (refuse :
+    # spec.template immuable + spec.selector genere par l'API) -> Force ajoute
+    # le delete + re-create.
+    argocd.argoproj.io/sync-options: Replace=true,Force=true
     # Le controleur Job ajoute spec.selector et les labels controller-uid dans
     # le pod template : sans cette option, ArgoCD verrait une difference en
     # permanence et, avec selfHeal + Replace=true, recreerait le Job en boucle.
@@ -31,7 +33,7 @@ spec:
         # (Replace=true), donc a relancer un calcul. Indispensable pour
         # relancer un Job qui a echoue : son manifeste serait sinon identique
         # et ArgoCD ne remplacerait rien.
-        llm.duhaz.fr/run-at: "2026-10-22T15:20:00Z"
+        llm.duhaz.fr/run-at: "2026-10-22T15:45:00Z"
     spec:
       restartPolicy: Never
       initContainers:
@@ -43,10 +45,14 @@ spec:
             - sh
             - -c
             - |
+              # Telechargement atomique : le .part n'est renomme qu'en cas de
+              # succes, sinon un fichier tronque serait pris pour un modele
+              # valide au run suivant.
               if [ ! -f /work/model.gguf ]; then
                 curl -fL --retry 3 --retry-delay 5 \
-                  -o /work/model.gguf \
+                  -o /work/model.gguf.part \
                   https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf
+                mv /work/model.gguf.part /work/model.gguf
               fi
           resources:
             requests:
