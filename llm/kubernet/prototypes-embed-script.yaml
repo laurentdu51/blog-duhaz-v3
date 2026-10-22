@@ -321,6 +321,12 @@ data:
                 calibration["suggested_threshold"],
             )
         )
+        # Le PVC n'est pas facilement lisible (export NFS) : on imprime aussi le
+        # rapport complet, recuperable avec
+        #   kubectl logs job/llm-prototypes-embed -c embed | sed -n '/DEBUT/,/FIN/p'
+        log("---- calibration.json DEBUT ----")
+        print(json.dumps(calibration, ensure_ascii=False, separators=(",", ":")), flush=True)
+        log("---- calibration.json FIN ----")
 
     def run():
         clean_stale_markers()

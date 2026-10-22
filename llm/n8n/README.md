@@ -163,8 +163,21 @@ Lecture du rapport :
 - `suggested_threshold` très différent de `CLASSIFY_THRESHOLD` (0,55) → le
   seuil actuel est probablement mal calé.
 
-Le rapport est écrit à chaque recalcul ; le dernier est sur le PVC
-`llm-classifier` (fichier `calibration.json`), à côté de `classifier.json`.
+Le rapport est écrit à chaque recalcul sur le PVC `llm-classifier`
+(`calibration.json`). Comme ce PVC n'est pas facilement lisible, le Job imprime
+aussi le rapport complet dans ses logs :
+
+```bash
+kubectl logs -n llm job/llm-prototypes-embed -c embed \
+  | sed -n '/calibration.json DEBUT/,/calibration.json FIN/p' | sed '1d;$d' \
+  | python3 -m json.tool
+```
+
+Pour forcer un nouveau calcul (par exemple après avoir modifié
+`prototypes.json`), il suffit de committer : le ConfigMap généré change de nom,
+le Job est recréé. Si seul `prototypes.json` a changé et que le Job ne se
+rejoue pas, bumper `llm.duhaz.fr/run-at` dans `prototypes-embed-job.yaml`
+(ArgoCD ne remplace jamais un Job dont le manifeste est identique).
 
 ## Garde-fous
 
