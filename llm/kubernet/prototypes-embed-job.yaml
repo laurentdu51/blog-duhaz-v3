@@ -1,0 +1,177 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: llm-prototypes-embed
+  namespace: llm
+  annotations:
+    # Wave -1 : le Job s'execute AVANT le Deployment `llm` (wave 0). ArgoCD
+    # attend que le Job soit `JobComplete` (donc Healthy) avant d'appliquer la
+    # suite : le bridge ne demarre jamais sans vecteurs pre-calcules.
+    # Un Job en echec reste Degraded -> le Deployment n'est PAS mis a jour.
+    argocd.argoproj.io/sync-wave: "-1"
+    # Le spec.template d'un Job est immuable : ArgoCD doit supprimer et
+    # recreer le Job quand son manifeste change (prototypes ou script modifie)
+    # plutot que d'echouer sur un apply.
+    argocd.argoproj.io/sync-options: Replace=true
+    # Le controleur Job ajoute spec.selector et les labels controller-uid dans
+    # le pod template : sans cette option, ArgoCD verrait une difference en
+    # permanence et, avec selfHeal + Replace=true, recreerait le Job en boucle.
+    argocd.argoproj.io/compare-options: IgnoreExtraneous
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app: llm-prototypes-embed
+    spec:
+      restartPolicy: Never
+      initContainers:
+        # Le modele d'embedding est telecharge une seule fois sur le PVC
+        # (le fichier est conserve d'une execution a l'autre).
+        - name: model-download
+          image: curlimages/curl:8.11.1
+          command:
+            - sh
+            - -c
+            - |
+              if [ ! -f /work/model.gguf ]; then
+                curl -fL --retry 3 --retry-delay 5 \
+                  -o /work/model.gguf \
+                  https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf
+              fi
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: work
+              mountPath: /work
+      containers:
+        # Serveur d'embedding llama.cpp, lance a la demande : il n'edite le
+        # modele que lorsque le driver ecrit /work/.go (recalcul complet).
+        # Pooling "last" et normalisation L2 identiques a l'embedder du pod
+        # `llm`, sinon les vecteurs ne seraient pas comparables.
+        - name: embedder
+          image: ghcr.io/ggml-org/llama.cpp:server
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -u
+              # Attend le signal du driver : .go.<RUN_ID> = "0" -> rien a
+              # recalculer (on ne charge pas le modele), "1" -> encoder.
+              # RUN_ID vient du nom du pod : unique par execution, donc aucun
+              # signal perime ne peut etre lu par erreur.
+              i=0
+              while [ ! -f "/work/.go.$RUN_ID" ]; do
+                i=$((i+1))
+                if [ "$i" -gt 600 ]; then
+                  echo "timeout en attente du signal du driver" >&2
+                  exit 1
+                fi
+                sleep 1
+              done
+              if [ "$(cat "/work/.go.$RUN_ID")" = "0" ]; then
+                echo "rien a recalculer, modele non charge"
+                rm -f "/work/.go.$RUN_ID" "/work/.done.$RUN_ID" "/work/.failed.$RUN_ID"
+                exit 0
+              fi
+              /app/llama-server \
+                -m /work/model.gguf \
+                --embedding \
+                --pooling last \
+                --embd-normalize 2 \
+                --host 127.0.0.1 \
+                --port 8080 \
+                --ctx-size 4096 \
+                --parallel 4 \
+                --threads 4 &
+              SERVER=$!
+              # Attend la fin du driver (plafond 10 min).
+              i=0
+              while [ "$i" -lt 300 ]; do
+                if [ -f "/work/.done.$RUN_ID" ] || [ -f "/work/.failed.$RUN_ID" ]; then
+                  break
+                fi
+                if ! kill -0 "$SERVER" 2>/dev/null; then
+                  echo "llama-server arrete prematurement" >&2
+                  exit 1
+                fi
+                sleep 2
+                i=$((i+1))
+              done
+              kill -TERM "$SERVER" 2>/dev/null || true
+              wait "$SERVER" 2>/dev/null || true
+              rm -f "/work/.go.$RUN_ID" "/work/.done.$RUN_ID" "/work/.failed.$RUN_ID"
+              exit 0
+          env:
+            - name: RUN_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: work
+              mountPath: /work
+        # Driver : encode les prototypes, ecrit classifier.json (prototypes +
+        # vecteurs) et calibration.json (rapport de calibration).
+        - name: embed
+          image: python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+            - /script/embed.py
+          env:
+            - name: EMBED_URL
+              value: http://127.0.0.1:8080
+            - name: PROTOTYPES_PATH
+              value: /prototypes/prototypes.json
+            - name: WORK_DIR
+              value: /work
+            - name: EMBEDDING_MODEL
+              value: qwen3-embedding:0.6b
+            - name: EMBED_TIMEOUT
+              value: "900"
+            - name: HEALTH_TIMEOUT
+              value: "180"
+            - name: CHUNK_SIZE
+              value: "8"
+            - name: RUN_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: work
+              mountPath: /work
+            - name: prototypes
+              mountPath: /prototypes
+            - name: script
+              mountPath: /script
+      volumes:
+        - name: work
+          persistentVolumeClaim:
+            claimName: llm-classifier
+        - name: prototypes
+          configMap:
+            name: mail-classifier-config
+        - name: script
+          configMap:
+            name: prototypes-embed-script

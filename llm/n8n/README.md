@@ -66,11 +66,38 @@ Toutes les heures  →  Mail recus (IMAP)  →  Filtrer et preparer  →  Classi
   (le mail est simplement ignoré, pas d'exécution ratée).
 - Si le corps est vide en texte brut, le HTML est converti (styles/scripts
   supprimés). Texte tronqué à **1500 caractères**.
-- Le node `Classifier` réessaie **2 fois** avec 5 s d'intervalle, timeout 30 s.
+- Le node `Classifier` réessaie **2 fois** avec 5 s d'intervalle, timeout **120 s**
+  (30 s suffisaient quand le classifieur encodait 59 prototypes à chaque
+  changement ; les vecteurs sont maintenant pré-calculés, mais un mail de 1500
+  caractères demande quand même ~20 s d'embedding).
 - En cas d'échec, l'exécution est marquée en erreur → visible dans *Executions*,
   et comme `lastUid` n'est **écrit qu'en fin d'exécution réussie**, le cycle
   suivant retraite les mêmes mails (aucun mail perdu, doublon possible au
   journal).
+
+## Comment la classification est calculée
+
+Les prototypes (`llm/kubernet/prototypes/prototypes.json`) sont **pré-calculés**,
+plus encodés à la volée par le bridge :
+
+```
+git (prototypes.json)
+  └─► ConfigMap mail-classifier-config-<hash>   (wave -2)
+        └─► Job llm-prototypes-embed             (wave -1)
+              └─► /classifier/classifier.json    (PVC llm-classifier)
+                    └─► bridge.py (pod llm)        (wave 0)
+```
+
+- Le Job encode les 59 prototypes avec Qwen3-Embedding-0.6B et écrit
+  `classifier.json` (prototypes + vecteurs) sur le PVC `llm-classifier`, ainsi
+  que `calibration.json` (rapport de calibration).
+- Le bridge ne compare plus qu'**un seul** embedding (le mail) aux 59
+  prototypes : la latence passe de 7-85 s à ~2-25 s selon la taille du mail.
+- **Recalibrer ne redémarre rien** : le Job réécrit `classifier.json`, le bridge
+  le recharge sur son `mtime`. Le Deployment ne référence pas le ConfigMap des
+  prototypes, il n'est donc jamais recréé.
+- Pour forcer un recalcul : modifier `prototypes.json` (le hash du ConfigMap
+  change → ArgoCD recrée le Job).
 
 ## Où regarder
 
@@ -92,6 +119,11 @@ au node `Journal` :
   remonte les plus anciens en premier, le plafond serait donc silencieux).
 - Si n8n est arrêté **plus de 24 h**, les mails sortant de la fenêtre de
   recherche ne sont pas observés (phase d'observation seulement).
+- Si le Job `llm-prototypes-embed` n'a pas encore produit de vecteurs (premier
+  déploiement, ou PVC `llm-classifier` vidé), `/api/classify` répond **503**
+  « classifieur non initialise » : comportement attendu, pas un bug. ArgoCD
+  relance le Job dès que son manifeste change (donc au prochain changement de
+  `prototypes.json` ou du script).
 - Le fuseau horaire du déclenchement est celui de n8n (paramètre *Timezone* de
   l'instance ou du workflow) : le workflow tourne à **:00** de ce fuseau.
 
@@ -102,14 +134,43 @@ au node `Journal` :
 3. Un taux de `confident: false` élevé (seuil trop haut) ou, à l'inverse,
    des labels affirmés à ~0.56 sur des mails hétérogènes (seuil trop bas).
 
-Ces retours servent à réécrire les prototypes (`mail-classifier-configmap.yaml`)
-et à ajuster `CLASSIFY_THRESHOLD` — c'est l'objet de la phase de calibration.
+Ces retours servent à réécrire les prototypes
+(`llm/kubernet/prototypes/prototypes.json`) et à ajuster `CLASSIFY_THRESHOLD`
+— c'est l'objet de la phase de calibration.
+
+### Le rapport de calibration
+
+Le Job `llm-prototypes-embed` produit en plus `calibration.json` sur le PVC
+`llm-classifier` : il mesure la **séparation inter-labels** des prototypes et
+répond aux trois questions ci-dessus sans attendre les observations n8n.
+
+| Champ | Signification |
+|---|---|
+| `labels.<X>.own_mean` | similarité moyenne entre les prototypes d'un même label (≈ le score qu'un vrai mail de ce label obtient) |
+| `labels.<X>.margin_min` | écart minimal entre le label et les autres : petit = label ambigu |
+| `labels.<X>.status` | `ok` / `weak` (marge < 0,05) / `ambiguous` (prototype plus proche d'un autre label) |
+| `labels.<X>.closest_labels` | les 3 labels les plus proches, avec leur similarité moyenne |
+| `ambiguous_pairs` | les 5 paires de labels qui se confondent le plus |
+| `global.margin_min` / `margin_mean` | séparation globale |
+| `suggested_threshold` | seuil indicatif (percentile 10 des similarités intra-label − 0,05) |
+
+Lecture du rapport :
+
+- `status: ambiguous` → le prototype est plus proche d'une autre famille que
+  de la sienne → il faut le réécrire ou le déplacer.
+- `margin_min` faible sur un label → ses prototypes se confondent avec un
+  autre label → revoir les deux familles.
+- `suggested_threshold` très différent de `CLASSIFY_THRESHOLD` (0,55) → le
+  seuil actuel est probablement mal calé.
+
+Le rapport est écrit à chaque recalcul ; le dernier est sur le PVC
+`llm-classifier` (fichier `calibration.json`), à côté de `classifier.json`.
 
 ## Garde-fous
 
 - **Aucun** node Move / Copy / Delete / flag dans ce workflow : le mode *move*
   n'est activé qu'après ta revue, et nécessite la création des dossiers IMAP
-  manquants (voir `llm/kubernet/mail-classifier-configmap.yaml` pour les labels).
+  manquants (voir `llm/kubernet/prototypes/prototypes.json` pour les labels).
 - Aucune écriture IMAP : `imapflow` n'émet que des commandes `BODY.PEEK` (lecture
   seule, `\Seen` jamais posé), et aucun `store` n'est utilisé.
 - Les dossiers de destination actuels de la boîte sont les dossiers legacy

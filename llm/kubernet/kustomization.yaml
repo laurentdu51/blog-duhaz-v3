@@ -6,9 +6,26 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - coder-pvc.yaml
+  - classifier-pvc.yaml
   - ollama-bridge-configmap.yaml
-  - mail-classifier-configmap.yaml
+  - prototypes-embed-script.yaml
+  - prototypes-embed-job.yaml
   - deployment.yaml
   - coder-deployment.yaml
   - service.yaml
   - coder-service.yaml
+
+# Les prototypes sont la source de verite en git. Le ConfigMap genere porte le
+# hash de son contenu dans son nom : quand les prototypes changent, le
+# manifeste du Job change aussi -> ArgoCD recree le Job (Replace=true) et les
+# vecteurs sont recalcules. Le Deployment ne reference PAS ce ConfigMap (il lit
+# les vecteurs sur le PVC llm-classifier) -> recalibrer les prototypes ne
+# redemarre aucun pod.
+configMapGenerator:
+  - name: mail-classifier-config
+    files:
+      - prototypes.json=prototypes/prototypes.json
+    options:
+      annotations:
+        # Applique avec le PVC (wave -2), donc avant le Job (wave -1).
+        argocd.argoproj.io/sync-wave: "-2"

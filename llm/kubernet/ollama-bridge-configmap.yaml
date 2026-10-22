@@ -6,6 +6,7 @@ metadata:
 data:
   bridge.py: |
     #!/usr/bin/env python3
+    import hashlib
     import json
     import os
     import sys
@@ -25,13 +26,17 @@ data:
     # L'embedder tourne en sidecar du meme pod -> 127.0.0.1 uniquement, jamais expose.
     EMBEDDING_URL = os.environ.get("EMBEDDING_URL", "http://127.0.0.1:8081")
     EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "qwen3-embedding:0.6b")
-    PROTOTYPES_PATH = os.environ.get("PROTOTYPES_PATH", "/prototypes/prototypes.json")
+    # Vecteurs des prototypes pre-calcules par le Job llm-prototypes-embed
+    # (sync-wave -1, execute AVANT ce Deployment) et ecrits sur le PVC
+    # llm-classifier. Le chemin critique ne contient plus que l'embedding du
+    # mail a classer, pas les 59 prototypes.
+    CLASSIFIER_PATH = os.environ.get("CLASSIFIER_PATH", "/classifier/classifier.json")
     CLASSIFY_THRESHOLD = float(os.environ.get("CLASSIFY_THRESHOLD", "0.55"))
     FALLBACK_LABEL = os.environ.get("FALLBACK_LABEL", "INBOX")
 
-    _prototypes_lock = threading.Lock()
-    _prototypes = None
-    _prototypes_mtime = None
+    _classifier_lock = threading.Lock()
+    _classifier = None
+    _classifier_mtime = None
 
 
     def _resolve_backend(model):
@@ -48,6 +53,13 @@ data:
         def __init__(self, status, message):
             super().__init__(message)
             self.status = status
+
+
+    # Le classifieur n'est pas pret : fichier de vecteurs absent (le Job
+    # llm-prototypes-embed n'a pas encore passe) ou incoherent. 503 = erreur
+    # temporaire, le client peut reessayer.
+    class ClassifierUnavailable(Exception):
+        pass
 
 
     def _upstream_message(status, body):
@@ -92,7 +104,7 @@ data:
             raise UpstreamError(e.code, _upstream_message(e.code, body)) from None
 
 
-    def _embed(texts, timeout=120):
+    def _embed(texts, timeout=600):
         data = _post(f"{EMBEDDING_URL}/v1/embeddings", {"input": texts}, timeout)
         items = sorted(data.get("data") or [], key=lambda item: item.get("index", 0))
         return [item.get("embedding") or [] for item in items]
@@ -109,28 +121,56 @@ data:
         return dot / ((norm_a ** 0.5) * (norm_b ** 0.5))
 
 
-    def _load_prototypes():
-        # Cacheable, mais invalidation sur mtime : un ConfigMap se met a jour
-        # sur le disque du pod sans redemarrage, il faut donc re-encoder quand
-        # le fichier change (Kubernetes monte les ConfigMap en symlink atomique).
-        global _prototypes, _prototypes_mtime
-        with _prototypes_lock:
-            mtime = os.path.getmtime(PROTOTYPES_PATH)
-            if _prototypes is None or mtime != _prototypes_mtime:
-                with open(PROTOTYPES_PATH, encoding="utf-8") as fh:
-                    raw = json.load(fh)
-                loaded = {label: _embed(texts) for label, texts in raw.items()}
-                _prototypes, _prototypes_mtime = loaded, mtime
-            return _prototypes
+    def _canonical_digest(obj):
+        payload = json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+    def _load_classifier():
+        # Vecteurs des prototypes, pre-calcules par le Job llm-prototypes-embed.
+        # Rechargement sur mtime : quand les prototypes changent, le Job
+        # reecrit le fichier et le bridge bascule sans redemarrage.
+        global _classifier, _classifier_mtime
+        with _classifier_lock:
+            try:
+                mtime = os.path.getmtime(CLASSIFIER_PATH)
+            except OSError:
+                if _classifier is not None:
+                    return _classifier
+                raise ClassifierUnavailable(
+                    "classifieur non initialise : %s est absent (Job llm-prototypes-embed "
+                    "non execute ?)" % CLASSIFIER_PATH
+                ) from None
+            if _classifier is None or mtime != _classifier_mtime:
+                try:
+                    with open(CLASSIFIER_PATH, encoding="utf-8") as fh:
+                        data = json.load(fh)
+                    expected = data.get("prototypes_sha256")
+                    if expected and _canonical_digest(data.get("prototypes") or {}) != expected:
+                        raise ValueError("digest des prototypes incoherent")
+                    vectors = data.get("vectors") or {}
+                    if not vectors:
+                        raise ValueError("aucun vecteur")
+                except (ValueError, KeyError, TypeError) as e:
+                    if _classifier is not None:
+                        _log("classifier illisible, cache conserve", error=str(e))
+                        return _classifier
+                    raise ClassifierUnavailable(
+                        "classifieur non initialise : %s est invalide (%s)" % (CLASSIFIER_PATH, e)
+                    ) from None
+                _classifier = vectors
+                _classifier_mtime = mtime
+                _log("classifier charge", labels=len(vectors))
+            return _classifier
 
 
     def _classify(text, threshold=None):
-        prototypes = _load_prototypes()
+        vectors = _load_classifier()
         threshold = CLASSIFY_THRESHOLD if threshold is None else threshold
         vector = _embed([text])[0]
         scores = {}
-        for label, vectors in prototypes.items():
-            scores[label] = max(_cosine(vector, v) for v in vectors)
+        for label, group in vectors.items():
+            scores[label] = max(_cosine(vector, v) for v in group)
         best = max(scores, key=scores.get)
         score = scores[best]
         return {
@@ -374,6 +414,8 @@ data:
                     self._send(200, _classify(text, float(threshold) if threshold is not None else None))
                 except UpstreamError as e:
                     self._send(e.status, {"error": str(e)})
+                except ClassifierUnavailable as e:
+                    self._send(503, {"error": str(e)})
                 except Exception as e:
                     self._send(500, {"error": str(e)})
                 return
