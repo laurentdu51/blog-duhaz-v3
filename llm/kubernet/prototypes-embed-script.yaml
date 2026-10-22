@@ -3,6 +3,11 @@ kind: ConfigMap
 metadata:
   name: prototypes-embed-script
   namespace: llm
+  annotations:
+    # Applique AVANT le Job llm-prototypes-embed (wave -1) : le Job monte ce
+    # ConfigMap, il doit donc deja exister, sinon son pod reste bloque en
+    # PodInitializing sur FailedMount.
+    argocd.argoproj.io/sync-wave: "-2"
 data:
   embed.py: |
     #!/usr/bin/env python3
