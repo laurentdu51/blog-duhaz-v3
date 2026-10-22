@@ -92,7 +92,8 @@ git (prototypes.json)
   `classifier.json` (prototypes + vecteurs) sur le PVC `llm-classifier`, ainsi
   que `calibration.json` (rapport de calibration).
 - Le bridge ne compare plus qu'**un seul** embedding (le mail) aux 59
-  prototypes : la latence passe de 7-85 s à ~2-25 s selon la taille du mail.
+  prototypes : la latence passe de 6,6-85 s à **1,6 s** (texte court), 10 s
+  (~460 c) et 27 s (~1500 c). Le timeout n8n est à 120 s.
 - **Recalibrer ne redémarre rien** : le Job réécrit `classifier.json`, le bridge
   le recharge sur son `mtime`. Le Deployment ne référence pas le ConfigMap des
   prototypes, il n'est donc jamais recréé.
@@ -162,6 +163,36 @@ Lecture du rapport :
   autre label → revoir les deux familles.
 - `suggested_threshold` très différent de `CLASSIFY_THRESHOLD` (0,55) → le
   seuil actuel est probablement mal calé.
+
+### Premier rapport (22/10/2026)
+
+| Label | Prototypes | `own_mean` | `margin_min` | `status` |
+|---|---|---|---|---|
+| Ecole | 5 | 0,701 | +0,116 | ok |
+| IKOULA | 6 | 0,653 | +0,017 | weak |
+| Banque | 5 | 0,635 | −0,017 | ambiguous |
+| TEL_NET | 6 | 0,632 | −0,137 | ambiguous |
+| Job | 6 | 0,620 | −0,012 | ambiguous |
+| Jacky | 3 | 0,567 | −0,056 | ambiguous |
+| Facebook | 5 | 0,562 | −0,067 | ambiguous |
+| Voiture | 6 | 0,554 | −0,118 | ambiguous |
+| Youtube | 5 | 0,546 | −0,071 | ambiguous |
+| Maison | 6 | 0,544 | −0,159 | ambiguous |
+| Mairie | 6 | 0,528 | −0,102 | ambiguous |
+
+Global : `margin_min` −0,159, `margin_mean` +0,040, `own_p10` 0,494,
+`own_p50` 0,598, `suggested_threshold` **0,44**.
+
+Confusions les plus fortes : IKOULA ↔ TEL_NET 0,558, Mairie ↔ Ecole 0,523,
+TEL_NET ↔ Maison 0,520, Facebook ↔ Youtube 0,517, Ecole ↔ Job 0,508.
+
+Conclusion : seule la famille **Ecole** est nettement séparée. Pour les autres,
+un prototype est presque aussi proche d'une autre famille que de la sienne. Le
+seuil 0,55 (au-dessus de l'`own_mean` de Maison, Youtube, Voiture, Mairie) est
+donc trop haut : ces labels ne peuvent presque jamais être `confident`. Il faut
+retravailler les prototypes (les rendre plus spécifiques/contrastés) avant de
+baisser le seuil — descendre à 0,44 accepterait des scores inférieurs au niveau
+de confusion (0,51-0,56).
 
 Le rapport est écrit à chaque recalcul sur le PVC `llm-classifier`
 (`calibration.json`). Comme ce PVC n'est pas facilement lisible, le Job imprime
