@@ -12,6 +12,11 @@ spec:
     metadata:
       labels:
         app: opencode
+      annotations:
+        # Le ConfigMap opencode-config n'est pas monte : l'init container
+        # init-dirs le copie dans un emptyDir (/config). Bumper cette date
+        # force un rollout qui recharge la config dans le pod.
+        agent-tim.duhaz.fr/config-rev: "2026-10-26"
     spec:
       serviceAccountName: opencode
       securityContext:

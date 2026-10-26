@@ -14,6 +14,12 @@ Déploiement de l'agent OpenCode en Kubernetes.
   `init-kubeconfig`.
 - Les MCP locaux (`filesystem`, `memory`, `sqlite`) ont été retirés : les outils natifs
   d'OpenCode couvrent ces besoins. Seuls `context7` et `gh_grep` (distants) sont conservés.
+- Les modèles servis dans le namespace `llm` sont déclarés comme providers OpenAI-compatibles
+  dans `opencode-configmap.yaml` : `llm/qwen2.5-1.5b-instruct` (service `llm:8080`) et
+  `llm-coder/qwen2.5-coder-1.5b-instruct` (service `llm-coder:8080`), tous deux en
+  `tools: false` (llama-server n'est pas lancé avec `--jinja`).
+- Le ConfigMap `opencode-config` n'est pas monté : `init-dirs` le copie dans `/config`.
+  Toute modification de la config impose de bumper `agent-tim.duhaz.fr/config-rev`.
 - Le PVC `opencode-data` contient les données OpenCode ; le PVC `nas-projets` monte le NAS.
 
 ## Règles spécifiques

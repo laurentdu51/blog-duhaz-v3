@@ -7,8 +7,17 @@ spec:
   selector:
     app: llm
   ports:
-    - protocol: TCP
+    # API Ollama (bridge Python) : utilisee par n8n et le classifieur.
+    - name: ollama
+      protocol: TCP
       port: 11434
       targetPort: 11434
       nodePort: 31434
+    # API OpenAI-compatible du llama-server principal (qwen2.5:1.5b), pour
+    # les clients qui parlent /v1 (OpenCode dans agent-tim). Le bridge ne
+    # relaie que l'API Ollama, d'ou ce second port.
+    - name: openai
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
   type: NodePort
