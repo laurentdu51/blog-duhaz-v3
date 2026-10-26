@@ -7,17 +7,27 @@ spec:
   selector:
     app: llm
   ports:
-    # API Ollama (bridge Python) : utilisee par n8n et le classifieur.
-    - name: ollama
-      protocol: TCP
+    - protocol: TCP
       port: 11434
       targetPort: 11434
       nodePort: 31434
-    # API OpenAI-compatible du llama-server principal (qwen2.5:1.5b), pour
-    # les clients qui parlent /v1 (OpenCode dans agent-tim). Le bridge ne
-    # relaie que l'API Ollama, d'ou ce second port.
+  type: NodePort
+---
+# API OpenAI-compatible du llama-server principal (qwen2.5:1.5b), pour les
+# clients in-cluster qui parlent /v1 (OpenCode dans agent-tim). Le bridge
+# Ollama ne relaie que /api/*, d'ou ce Service separe. ClusterIP volontaire :
+# contrairement au port 11434 (n8n), rien ne doit etre expose sur le LAN.
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm-openai
+  namespace: llm
+spec:
+  selector:
+    app: llm
+  ports:
     - name: openai
       protocol: TCP
       port: 8080
       targetPort: 8080
-  type: NodePort
+  type: ClusterIP

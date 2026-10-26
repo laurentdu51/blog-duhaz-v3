@@ -12,7 +12,7 @@ data:
           "name": "LLM local (llm)",
           "package": "@opencode/ai/providers/openai-compatible",
           "settings": {
-            "baseURL": "http://llm.llm.svc:8080/v1"
+            "baseURL": "http://llm-openai.llm.svc:8080/v1"
           },
           "models": {
             "qwen2.5-1.5b-instruct": {
