@@ -72,6 +72,19 @@ data:
                 "context": 32768,
                 "output": 8192
               }
+            },
+            "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB:Q4_K_M": {
+              "name": "Nemotron 3.5 Bolt E4B Q4_K_M (llama.cpp)",
+              "modelID": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB:Q4_K_M",
+              "capabilities": {
+                "tools": true,
+                "input": ["text"],
+                "output": ["text"]
+              },
+              "limit": {
+                "context": 32768,
+                "output": 8192
+              }
             }
           }
         }
