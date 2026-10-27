@@ -85,6 +85,19 @@ data:
                 "context": 65536,
                 "output": 8192
               }
+            },
+            "mradermacher/Ministral-3-8B-Claude-Opus-Reasoning-Distilled-i1-GGUF:Q4_K_M": {
+              "name": "Ministral 3 8B Claude Opus Reasoning Distilled Q4_K_M (llama.cpp)",
+              "modelID": "mradermacher/Ministral-3-8B-Claude-Opus-Reasoning-Distilled-i1-GGUF:Q4_K_M",
+              "capabilities": {
+                "tools": true,
+                "input": ["text"],
+                "output": ["text"]
+              },
+              "limit": {
+                "context": 65536,
+                "output": 8192
+              }
             }
           }
         }
