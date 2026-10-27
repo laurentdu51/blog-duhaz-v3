@@ -70,6 +70,9 @@ spec:
             - "4"
             - --parallel
             - "1"
+            # Active le template de chat du GGUF et le tool calling
+            # (/v1/chat/completions avec tools) : requis par OpenCode.
+            - --jinja
           ports:
             - containerPort: 8080
               name: llm

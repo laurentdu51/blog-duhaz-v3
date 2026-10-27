@@ -16,7 +16,7 @@ spec:
         # Le ConfigMap opencode-config n'est pas monte : l'init container
         # init-dirs le copie dans un emptyDir (/config). Bumper cette date
         # force un rollout qui recharge la config dans le pod.
-        agent-tim.duhaz.fr/config-rev: "2026-10-26.2"
+        agent-tim.duhaz.fr/config-rev: "2026-10-27.1"
     spec:
       serviceAccountName: opencode
       securityContext:
@@ -201,6 +201,11 @@ spec:
                 secretKeyRef:
                   name: opencode-auth
                   key: password
+            - name: LLAMA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llama-api-key
+                  key: LLAMA_API_KEY
           ports:
             - containerPort: 3000
               name: http

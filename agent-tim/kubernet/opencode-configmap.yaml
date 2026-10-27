@@ -19,7 +19,7 @@ data:
               "name": "Qwen2.5 1.5B Instruct (local)",
               "modelID": "qwen2.5-1.5b-instruct",
               "capabilities": {
-                "tools": false,
+                "tools": true,
                 "input": ["text"],
                 "output": ["text"]
               },
@@ -41,13 +41,36 @@ data:
               "name": "Qwen2.5 Coder 1.5B Instruct (local)",
               "modelID": "qwen2.5-coder-1.5b-instruct",
               "capabilities": {
-                "tools": false,
+                "tools": true,
                 "input": ["text"],
                 "output": ["text"]
               },
               "limit": {
                 "context": 32768,
                 "output": 8192
+              }
+            }
+          }
+        },
+        "llama": {
+          "name": "LLM local (llama.cpp PC)",
+          "package": "@opencode/ai/providers/openai-compatible",
+          "settings": {
+            "baseURL": "http://192.168.1.49:9931/v1",
+            "apiKey": "{env:LLAMA_API_KEY}"
+          },
+          "models": {
+            "ggml-org/gemma-4-E4B-it-GGUF:Q8_0": {
+              "name": "Gemma 4 E4B it Q8_0 (llama.cpp)",
+              "modelID": "ggml-org/gemma-4-E4B-it-GGUF:Q8_0",
+              "capabilities": {
+                "tools": true,
+                "input": ["text"],
+                "output": ["text"]
+              },
+              "limit": {
+                "context": 8192,
+                "output": 2048
               }
             }
           }
