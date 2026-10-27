@@ -69,8 +69,8 @@ data:
                 "output": ["text"]
               },
               "limit": {
-                "context": 8192,
-                "output": 2048
+                "context": 32768,
+                "output": 8192
               }
             }
           }
