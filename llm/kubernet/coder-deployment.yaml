@@ -57,7 +57,7 @@ spec:
             - "4"
             - --parallel
             - "1"
-            - --no-mmap
+            
             # Active le template de chat du GGUF et le tool calling
             # (/v1/chat/completions avec tools) : requis par OpenCode.
             - --jinja
