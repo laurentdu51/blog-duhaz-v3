@@ -84,6 +84,9 @@ spec:
               curl -fsSL "https://get.helm.sh/helm-${helmver}-linux-${karch}.tar.gz" | tar -xz -C /tools/bin --strip-components=1 "linux-${karch}/helm"
               curl -fsSL -o /tools/bin/argocd "https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-${karch}"
               chmod +x /tools/bin/kubectl /tools/bin/helm /tools/bin/argocd
+              gover=$(curl -fsSL "https://go.dev/VERSION?m=text" | head -1)
+              curl -fsSL "https://go.dev/dl/${gover}.linux-${karch}.tar.gz" | tar -xz -C /tools
+              /tools/go/bin/go version
           securityContext:
             runAsUser: 0
           resources:
@@ -191,7 +194,11 @@ spec:
             - name: OPENCODE_HOSTNAME
               value: "0.0.0.0"
             - name: PATH
-              value: "/tools/bin:/tools/usr/bin:/home/node/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+              value: "/tools/go/bin:/tools/bin:/tools/usr/bin:/home/node/.local/share/go/bin:/home/node/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            - name: GOPATH
+              value: "/home/node/.local/share/go"
+            - name: GOCACHE
+              value: "/home/node/.local/cache/go-build"
             - name: LD_LIBRARY_PATH
               value: "/tools/usr/lib"
             - name: GIT_SSH_COMMAND
