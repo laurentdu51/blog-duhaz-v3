@@ -86,9 +86,9 @@ data:
                 "output": 8192
               }
             },
-            "mradermacher/Ministral-3-8B-Claude-Opus-Reasoning-Distilled-i1-GGUF:Q4_K_M": {
-              "name": "Ministral 3 8B Claude Opus Reasoning Distilled Q4_K_M (llama.cpp)",
-              "modelID": "mradermacher/Ministral-3-8B-Claude-Opus-Reasoning-Distilled-i1-GGUF:Q4_K_M",
+            "anik-jha/Flint-40B-A2.5B-8GB-GGUF:Q3_K_XL": {
+              "name": "Flint 40B A2.5B Q3_K_XL (llama.cpp)",
+              "modelID": "anik-jha/Flint-40B-A2.5B-8GB-GGUF:Q3_K_XL",
               "capabilities": {
                 "tools": true,
                 "input": ["text"],
@@ -100,6 +100,21 @@ data:
               }
             }
           }
+        }
+      },
+      "agent": {
+        "plan": {
+          "model": "llama/anik-jha/Flint-40B-A2.5B-8GB-GGUF:Q3_K_XL",
+          "temperature": 0.2,
+          "tools": {
+            "write": false,
+            "edit": false,
+            "bash": false
+          }
+        },
+        "build": {
+          "model": "llama/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB:Q4_K_M",
+          "temperature": 0.1
         }
       },
       "mcp": {
