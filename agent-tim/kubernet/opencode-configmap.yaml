@@ -86,9 +86,9 @@ data:
                 "output": 8192
               }
             },
-            "anik-jha/Flint-40B-A2.5B-8GB-GGUF:Q3_K_XL": {
-              "name": "Flint 40B A2.5B Q3_K_XL (llama.cpp)",
-              "modelID": "anik-jha/Flint-40B-A2.5B-8GB-GGUF:Q3_K_XL",
+            "Makdok/Flint-40B-A2.5B-24GB-128k-GGUF:IQ3_S": {
+              "name": "Flint-40B-A2.5B-24GB-128k-GGUF (llama.cpp)",
+              "modelID": "Makdok/Flint-40B-A2.5B-24GB-128k-GGUF:IQ3_S",
               "capabilities": {
                 "tools": true,
                 "input": ["text"],
