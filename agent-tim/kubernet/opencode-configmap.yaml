@@ -95,7 +95,7 @@ data:
                 "output": ["text"]
               },
               "limit": {
-                "context": 65536,
+                "context": 262144,
                 "output": 8192
               }
             }
@@ -104,7 +104,7 @@ data:
       },
       "agent": {
         "plan": {
-          "model": "llama/anik-jha/Flint-40B-A2.5B-8GB-GGUF:Q3_K_XL",
+          "model": "llama/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB:Q4_K_M",
           "temperature": 0.2,
           "tools": {
             "write": false,
