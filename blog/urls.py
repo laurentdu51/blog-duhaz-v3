@@ -12,8 +12,6 @@ urlpatterns = [
 	path('feed/', LatestArticlesFeed(), name='blog_rss_feed'),
 	path('api/create_article/', views.blog_create_article, name='blog_create_article'),
 
-	path('update', views.blog_update, name='blog_update'),
-
 	# URLs de catégories (canoniques - sans trailing slash)
 	re_path(r'cat/(?P<bcat>[a-zA-Z0-9_.,-]+)$', views.blog_index, name='blog_cat'),
 	

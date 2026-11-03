@@ -1,0 +1,30 @@
+# 🧠 Context Global du Projet Blog duhaz v3
+
+## 📝 Objectif
+Implémenter la capacité pour une IA de publier des articles sur le blog, incluant l'upload d'images.
+
+## 📚 Architecture & Modèles
+- **Blog**: Modèle principal (b_titre, b_contenu, b_description, b_publier, b_publdate, b_cat).
+- **Core**: Gère les pages statiques (`Page`), les données dynamiques (`Data`), et le stockage de fichiers (`Fichier`).
+- **Stockage**: Utilise `core/storage/backends.py` (`UploadStorage`) pour le stockage local dans `MEDIA_ROOT/uploads/`, avec des validations (extensions autorisées, max 25MB).
+- **Visibilité**: Filtrée par `b_publier=True` dans les vues publiques.
+
+## ⚙️ Infrastructure de Déploiement
+- **Plateforme** : Kubernetes, géré par ArgoCD.
+- **Manifests** : `k8s-manifests/blog-duhaz/kubernet/` (contient `deployment.yaml`, `service.yaml`, etc.).
+- **Déploiement** : L'image est référencée dans `deployment.yaml` (actuellement `192.168.1.250:5000/blog-duhaz:latest`).
+- **ArgoCD Config** : Surveille le dépôt Git `ssh://root@192.168.1.240:32222/repos/k8s-manifests/blog-duhaz/ci/` (branche `main`).
+- **Déclenchement** : **Nécessite un commit/push** dans le dossier `ci/` après avoir mis à jour le tag de l'image dans `deployment.yaml`.
+
+## 🎯 Plan d'Implémentation (Prochaine Étape)
+1. **Endpoint d'Upload** : Créer une vue POST pour accepter le `multipart/form-data` et utiliser `UploadStorage` pour sauvegarder le fichier dans `MEDIA_ROOT`.
+2. **Endpoint de Publication** : Créer une vue POST (sécurisée/authentifiée) pour créer l'article (`Blog.objects.create(b_publier=True, b_publdate=...)`).
+3. **Routes** : Mettre à jour `blog/urls.py`.
+4. **Sécurité** : Implémenter token/staff check, CSRF, rate limiting.
+
+## ⚠️ Points en attente de décision
+1. **Tag d'image** : Quel est le nouveau tag généré par le pipeline CI ? (Nécessaire pour éditer `deployment.yaml`).
+2. **Workflow d'upload** : L'IA fournit-elle un fichier binaire (multipart) ou une URL externe pour les images ?
+3. **Injection** : L'IA construit-elle les balises HTML (`<img src>`) ou le backend ?
+
+**Prochaine action :** Confirmer le tag d'image et décider du workflow d'upload pour commencer le codage.

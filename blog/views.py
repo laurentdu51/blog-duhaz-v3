@@ -29,19 +29,19 @@ def blog_index(request, bcat):
     category = None
     if bcat == "index":
         if b_search:
-            blog_art = Blog.objects.filter(b_publier=True).filter(q).order_by('-b_publdate')[:5]
+            blog_art = Blog.objects.filter(b_publier=False).filter(q).order_by('-b_publdate')[:5]
         else:
-            blog_art = Blog.objects.filter(b_publier=True).order_by('-b_publdate')[:5]
+            blog_art = Blog.objects.filter(b_publier=False).order_by('-b_publdate')[:5]
         page.blog_cat = Cat_Blog.objects.all()[:15]
     elif bcat == "all":
-        blog_art = Blog.objects.filter(b_publier=True).order_by('-b_publdate')
+        blog_art = Blog.objects.filter(b_publier=False).order_by('-b_publdate')
         page.blog_cat = Cat_Blog.objects.all()[:15]
     else:
         category = get_object_or_404(Cat_Blog, cb_titre_slgify=bcat)
         if b_search:
-            blog_art = Blog.objects.filter(b_publier=True, b_cat__cb_titre_slgify=bcat).filter(q).order_by('-b_publdate')
+            blog_art = Blog.objects.filter(b_publier=False, b_cat__cb_titre_slgify=bcat).filter(q).order_by('-b_publdate')
         else:
-            blog_art = Blog.objects.filter(b_publier=True, b_cat__cb_titre_slgify=bcat).order_by('-b_publdate')
+            blog_art = Blog.objects.filter(b_publier=False, b_cat__cb_titre_slgify=bcat).order_by('-b_publdate')
         page.blog_cat = Cat_Blog.objects.filter(cb_titre_slgify=bcat)[:15]
         page.retour = "blog_index"
     
@@ -52,7 +52,7 @@ def blog_index(request, bcat):
     page.blog_art.nbpage = range(page.blog_art.paginator.num_pages)
     
     # Top 10 articles
-    page.blog_top10 = Blog.objects.filter(b_publier=True).order_by('-b_reading')[:10]
+    page.blog_top10 = Blog.objects.filter(b_publier=False).order_by('-b_reading')[:10]
     
     # SEO Metadata
     seo_helper = SEOMetadata(request)
@@ -100,7 +100,7 @@ def blog_play(request, bart):
     article = get_object_or_404(
         Blog.objects.prefetch_related('b_cat'),
         b_titre_slugify=bart,
-        b_publier=True
+        b_publier=False
     )
     
     # Incrémenter les lectures
@@ -160,6 +160,10 @@ def blog_create_article(request):
     if request.method != 'POST':
         return HttpResponse("Method not allowed", status=405)
 
+    # SECURITY: Check if the user is authenticated and staff
+    if not request.user.is_authenticated or not request.user.is_staff:
+        return HttpResponse("Unauthorized: Staff privileges required.", status=401)
+
     try:
         # 1. Get form data
         form_data = request.POST
@@ -188,7 +192,7 @@ def blog_create_article(request):
             b_description=b_description,
             b_contenu=b_contenu,
             b_description_img=b_description_img_url,
-            b_publier=True  # Set to True to allow AI to publish immediately
+            b_publier=False  # Set to True to allow AI to publish immediately
         )
 
         # 4. Link categories
