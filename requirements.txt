@@ -5,8 +5,7 @@ Django>=5.1,<5.2
 tzdata>=2024.1
 
 # Database
-# psycopg2-binary>=2.9  # Décommenter pour PostgreSQL
-mysqlclient>=2.2.0  # Pour MariaDB/MySQL
+psycopg2-binary>=2.9  # PostgreSQL
 
 # Environment variables
 python-dotenv>=1.0.0
