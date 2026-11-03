@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hermes
+  namespace: agent-tim
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: hermes
+  template:
+    metadata:
+      labels:
+        app: hermes
+    spec:
+      hostAliases:
+        - ip: "192.168.1.49"
+          hostnames:
+            - "pc-tv"
+      initContainers:
+        - name: init-dirs
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              mkdir -p /opt/data /mnt/nas_share
+              chmod 777 /opt/data /mnt/nas_share /run
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+            - name: nas-share
+              mountPath: /mnt/nas_share
+            - name: run-tmp
+              mountPath: /run
+      containers:
+        - name: hermes
+          image: nousresearch/hermes-agent:latest
+          imagePullPolicy: Always
+          args:
+            - gateway
+            - run
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: false
+            runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 100m
+              memory: 1Gi
+            limits:
+              cpu: 2000m
+              memory: 4Gi
+          ports:
+            - containerPort: 8642
+              name: api
+          env:
+            - name: API_SERVER_ENABLED
+              value: "true"
+            - name: API_SERVER_HOST
+              value: "0.0.0.0"
+            - name: API_SERVER_KEY
+              value: "209b69eb344bf41b06460f39c171c78a47efa22bfa08008a5e771953efa52d68"
+            - name: GATEWAY_ALLOW_ALL_USERS
+              value: "true"
+            - name: HERMES_UID
+              value: "1000"
+            - name: HERMES_GID
+              value: "0"
+
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+            - name: nas-share
+              mountPath: /mnt/nas_share
+            - name: run-tmp
+              mountPath: /run
+          livenessProbe:
+            tcpSocket:
+              port: 8642
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 8642
+            initialDelaySeconds: 15
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: hermes-data
+        - name: nas-share
+          persistentVolumeClaim:
+            claimName: nas-projets
+        - name: run-tmp
+          emptyDir: {}

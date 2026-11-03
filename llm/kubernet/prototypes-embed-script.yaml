@@ -1,0 +1,419 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prototypes-embed-script
+  namespace: llm
+  annotations:
+    # Applique AVANT le Job llm-prototypes-embed (wave -1) : le Job monte ce
+    # ConfigMap, il doit donc deja exister, sinon son pod reste bloque en
+    # PodInitializing sur FailedMount.
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  embed.py: |
+    #!/usr/bin/env python3
+    """Pre-calcule les vecteurs d'embedding des prototypes et produit un rapport
+    de calibration.
+
+    Execute par le Job Kubernetes `llm-prototypes-embed` (sync-wave -1, donc
+    AVANT le Deployment `llm`). Ecrit sur le PVC `llm-classifier` :
+
+      - classifier.json  : prototypes + vecteurs (source de verite du bridge)
+      - calibration.json : rapport de calibration (marges, confusions, seuil)
+
+    Le Job est idempotent : si `classifier.json` porte deja le meme digest que
+    `prototypes.json`, il sort en 0 sans demarrer le modele (chemin rapide).
+
+    Protocole avec le conteneur `embedder` (qui heberge llama.cpp), via des
+    marqueurs sur le PVC :
+
+      .go.<RUN_ID>      ecrit par le driver : "0" = rien a recalculer,
+                        "1" = charger le modele et encoder les prototypes
+      .done.<RUN_ID>    ecrit par le driver quand le travail est fini
+      .failed.<RUN_ID>  ecrit par le driver en cas d'erreur
+
+    RUN_ID vient de l'API downward (nom du pod) : il est unique par execution,
+    donc aucun marqueur perime ne peut etre lu par erreur.
+    """
+    import hashlib
+    import json
+    import os
+    import sys
+    import time
+    import urllib.error
+    import urllib.request
+    from datetime import datetime, timezone
+
+    EMBED_URL = os.environ.get("EMBED_URL", "http://127.0.0.1:8080")
+    PROTOTYPES_PATH = os.environ.get("PROTOTYPES_PATH", "/prototypes/prototypes.json")
+    WORK_DIR = os.environ.get("WORK_DIR", "/work")
+    OUTPUT_PATH = os.path.join(WORK_DIR, "classifier.json")
+    CALIBRATION_PATH = os.path.join(WORK_DIR, "calibration.json")
+    MODEL = os.environ.get("EMBEDDING_MODEL", "qwen3-embedding:0.6b")
+    EMBED_TIMEOUT = float(os.environ.get("EMBED_TIMEOUT", "900"))
+    HEALTH_TIMEOUT = float(os.environ.get("HEALTH_TIMEOUT", "180"))
+    CHUNK_SIZE = int(os.environ.get("CHUNK_SIZE", "8"))
+
+    RUN_ID = os.environ.get("RUN_ID", "manual")
+    GO_MARKER = os.path.join(WORK_DIR, ".go.%s" % RUN_ID)
+    DONE_MARKER = os.path.join(WORK_DIR, ".done.%s" % RUN_ID)
+    FAILED_MARKER = os.path.join(WORK_DIR, ".failed.%s" % RUN_ID)
+    MARKER_PREFIXES = (".go.", ".done.", ".failed.")
+
+    def log(message):
+        stamp = datetime.now(timezone.utc).strftime("%H:%M:%S")
+        print("[embed] %s %s" % (stamp, message), flush=True)
+
+    def canonical_digest(obj):
+        """Digest stable d'un objet JSON (independant de la mise en forme)."""
+        payload = json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    def file_digest(path):
+        digest = hashlib.sha256()
+        with open(path, "rb") as handle:
+            for chunk in iter(lambda: handle.read(1 << 16), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+
+    def write_atomic(path, payload):
+        """Ecriture atomique : le bridge voit soit l'ancien, soit le nouveau
+        fichier, jamais un ecrit a moitie."""
+        tmp = "%s.tmp" % path
+        with open(tmp, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+
+    def write_marker(path, content):
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+
+    def clean_stale_markers():
+        """Supprime les marqueurs des executions precedentes (le PVC est
+        partage et persiste). Les marqueurs de l'execution courante sont
+        laisses intacts."""
+        keep = {os.path.basename(GO_MARKER), os.path.basename(DONE_MARKER),
+                os.path.basename(FAILED_MARKER)}
+        try:
+            names = os.listdir(WORK_DIR)
+        except OSError:
+            return
+        for name in names:
+            if name.startswith(MARKER_PREFIXES) and name not in keep:
+                try:
+                    os.remove(os.path.join(WORK_DIR, name))
+                except OSError:
+                    pass
+
+    def wait_healthy():
+        deadline = time.monotonic() + HEALTH_TIMEOUT
+        while time.monotonic() < deadline:
+            try:
+                with urllib.request.urlopen("%s/health" % EMBED_URL, timeout=5) as resp:
+                    if resp.status == 200:
+                        return True
+            except Exception:
+                pass
+            time.sleep(2)
+        return False
+
+    def embed(texts):
+        body = json.dumps({"input": texts}).encode("utf-8")
+        request = urllib.request.Request(
+            "%s/v1/embeddings" % EMBED_URL,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=EMBED_TIMEOUT) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:300]
+            raise RuntimeError("embedder HTTP %s : %s" % (exc.code, detail)) from None
+        items = sorted(data.get("data") or [], key=lambda item: item.get("index", 0))
+        vectors = [item.get("embedding") or [] for item in items]
+        if len(vectors) != len(texts):
+            raise RuntimeError(
+                "embedder a renvoye %d vecteurs pour %d textes" % (len(vectors), len(texts))
+            )
+        return vectors
+
+    def cosine(a, b):
+        dot = norm_a = norm_b = 0.0
+        for x, y in zip(a, b):
+            dot += x * y
+            norm_a += x * x
+            norm_b += y * y
+        if not norm_a or not norm_b:
+            return 0.0
+        return dot / ((norm_a ** 0.5) * (norm_b ** 0.5))
+
+    def percentile(values, ratio):
+        if not values:
+            return 0.0
+        ordered = sorted(values)
+        index = min(len(ordered) - 1, max(0, int(round(ratio * (len(ordered) - 1)))))
+        return ordered[index]
+
+    def build_calibration(prototypes, vectors):
+        """Separation inter-labels des prototypes.
+
+        Pour chaque prototype on compare :
+          - `own`   : similarite maximale avec les AUTRES prototypes du meme
+                       label (ordre de grandeur attendu pour un vrai mail)
+          - `other` : similarite maximale avec un prototype d'un autre label
+        margin = own - other. Si margin < 0, le prototype est plus proche
+        d'une autre famille que de la sienne -> il est mal affecte.
+        """
+        labels = list(prototypes.keys())
+        report = {}
+        proto_report = {}
+        margins = []
+        own_scores = []
+
+        for label in labels:
+            group = vectors[label]
+            own_values = []
+            for idx, text in enumerate(prototypes[label]):
+                vector = group[idx]
+                others = [group[j] for j in range(len(group)) if j != idx]
+                own = max((cosine(vector, o) for o in others), default=1.0)
+                other_label, other = None, -1.0
+                for other_lbl in labels:
+                    if other_lbl == label:
+                        continue
+                    for other_vec in vectors[other_lbl]:
+                        score = cosine(vector, other_vec)
+                        if score > other:
+                            other_label, other = other_lbl, score
+                margin = own - other
+                margins.append(margin)
+                own_values.append(own)
+                own_scores.append(own)
+                if margin < 0:
+                    status = "misassigned"
+                elif margin < 0.05:
+                    status = "weak"
+                else:
+                    status = "ok"
+                proto_report["%s[%d]" % (label, idx)] = {
+                    "text": text,
+                    "label": label,
+                    "own": round(own, 4),
+                    "closest_label": other_label,
+                    "closest": round(other, 4),
+                    "margin": round(margin, 4),
+                    "status": status,
+                }
+
+            ambiguous = []
+            for other_lbl in labels:
+                if other_lbl == label:
+                    continue
+                forward = [
+                    max(cosine(v, o) for o in vectors[other_lbl]) for v in group
+                ]
+                backward = [
+                    max(cosine(v, o) for o in group) for v in vectors[other_lbl]
+                ]
+                ambiguous.append(
+                    {
+                        "label": other_lbl,
+                        "mean": round(sum(forward) / len(forward), 4),
+                        "mean_reverse": round(sum(backward) / len(backward), 4),
+                    }
+                )
+            ambiguous.sort(key=lambda item: -(item["mean"] + item["mean_reverse"]))
+
+            statuses = [proto_report["%s[%d]" % (label, i)]["status"] for i in range(len(group))]
+            if "misassigned" in statuses:
+                status = "ambiguous"
+            elif "weak" in statuses:
+                status = "weak"
+            else:
+                status = "ok"
+
+            report[label] = {
+                "n_prototypes": len(group),
+                "own_min": round(min(own_values), 4),
+                "own_mean": round(sum(own_values) / len(own_values), 4),
+                "own_max": round(max(own_values), 4),
+                "margin_min": round(
+                    min(proto_report["%s[%d]" % (label, i)]["margin"] for i in range(len(group))),
+                    4,
+                ),
+                "margin_mean": round(
+                    sum(proto_report["%s[%d]" % (label, i)]["margin"] for i in range(len(group)))
+                    / len(group),
+                    4,
+                ),
+                "status": status,
+                "closest_labels": ambiguous[:3],
+            }
+
+        pairs = []
+        for i, label_a in enumerate(labels):
+            for label_b in labels[i + 1:]:
+                forward = [
+                    max(cosine(v, o) for o in vectors[label_b]) for v in vectors[label_a]
+                ]
+                backward = [
+                    max(cosine(v, o) for o in vectors[label_a]) for v in vectors[label_b]
+                ]
+                mean_forward = sum(forward) / len(forward)
+                mean_backward = sum(backward) / len(backward)
+                pairs.append(
+                    {
+                        "a": label_a,
+                        "b": label_b,
+                        "mean": round((mean_forward + mean_backward) / 2, 4),
+                        "a_to_b": round(mean_forward, 4),
+                        "b_to_a": round(mean_backward, 4),
+                    }
+                )
+        pairs.sort(key=lambda item: -item["mean"])
+
+        suggested = percentile(own_scores, 0.10) - 0.05
+        suggested = max(0.30, min(0.80, suggested))
+
+        return {
+            "labels": report,
+            "prototypes": proto_report,
+            "ambiguous_pairs": pairs[:5],
+            "global": {
+                "n_labels": len(labels),
+                "n_prototypes": sum(len(v) for v in vectors.values()),
+                "margin_min": round(min(margins), 4),
+                "margin_mean": round(sum(margins) / len(margins), 4),
+                "own_p10": round(percentile(own_scores, 0.10), 4),
+                "own_p50": round(percentile(own_scores, 0.50), 4),
+                "own_p90": round(percentile(own_scores, 0.90), 4),
+            },
+            "suggested_threshold": round(suggested, 2),
+        }
+
+    def summarize(calibration):
+        log("---- rapport de calibration ----")
+        for label, data in sorted(calibration["labels"].items()):
+            log(
+                "  %-10s n=%d own=%.3f marge_min=%.3f %s"
+                % (
+                    label,
+                    data["n_prototypes"],
+                    data["own_mean"],
+                    data["margin_min"],
+                    data["status"],
+                )
+            )
+        for pair in calibration["ambiguous_pairs"]:
+            log(
+                "  confusion %s <-> %s : %.3f"
+                % (pair["a"], pair["b"], pair["mean"])
+            )
+        log(
+            "  marge min=%.3f  seuil suggere=%.2f"
+            % (
+                calibration["global"]["margin_min"],
+                calibration["suggested_threshold"],
+            )
+        )
+        # Le PVC n'est pas facilement lisible (export NFS) : on imprime aussi le
+        # rapport complet, recuperable avec
+        #   kubectl logs job/llm-prototypes-embed -c embed | sed -n '/DEBUT/,/FIN/p'
+        log("---- calibration.json DEBUT ----")
+        print(json.dumps(calibration, ensure_ascii=False, separators=(",", ":")), flush=True)
+        log("---- calibration.json FIN ----")
+
+    def run():
+        clean_stale_markers()
+
+        raw = open(PROTOTYPES_PATH, "rb").read()
+        source_digest = hashlib.sha256(raw).hexdigest()
+        prototypes = json.loads(raw.decode("utf-8"))
+        total = sum(len(v) for v in prototypes.values())
+        log("%d labels, %d prototypes" % (len(prototypes), total))
+
+        # Chemin rapide : les vecteurs sont deja a jour, on ne touche a rien.
+        up_to_date = False
+        if os.path.exists(OUTPUT_PATH):
+            try:
+                with open(OUTPUT_PATH, encoding="utf-8") as handle:
+                    current = json.load(handle)
+                if current.get("source_sha256") == source_digest:
+                    up_to_date = True
+                    log("vecteurs deja a jour (sha256=%s), rien a recalculer" % source_digest[:12])
+                else:
+                    log("vecteurs perimes, recalcul complet")
+            except Exception as exc:
+                log("classifier.json illisible (%s), recalcul complet" % exc)
+
+        # Signal au conteneur embedder : "0" = ne charge pas le modele,
+        # "1" = charge et encode les prototypes.
+        write_marker(GO_MARKER, "0" if up_to_date else "1")
+        if up_to_date:
+            # Rien a recalculer, mais le rapport reste consultable via les logs
+            # (le PVC n'est pas lisible directement).
+            try:
+                with open(CALIBRATION_PATH, encoding="utf-8") as handle:
+                    summarize(json.load(handle))
+            except Exception as exc:
+                log("calibration.json illisible (%s)" % exc)
+            return 0
+
+        if not wait_healthy():
+            raise RuntimeError("embedder indisponible sur %s" % EMBED_URL)
+
+        flat_texts = []
+        index = []
+        for label, texts in prototypes.items():
+            for position, text in enumerate(texts):
+                flat_texts.append(text)
+                index.append((label, position))
+
+        vectors = {label: [] for label in prototypes}
+        started = time.monotonic()
+        for offset in range(0, len(flat_texts), CHUNK_SIZE):
+            chunk = flat_texts[offset:offset + CHUNK_SIZE]
+            result = embed(chunk)
+            for (label, position), vector in zip(index[offset:offset + CHUNK_SIZE], result):
+                vectors[label].append([round(value, 6) for value in vector])
+            log("  %d/%d prototypes encodes (%.1fs)" % (
+                min(offset + CHUNK_SIZE, len(flat_texts)),
+                len(flat_texts),
+                time.monotonic() - started,
+            ))
+
+        calibration = build_calibration(prototypes, vectors)
+        payload = {
+            "version": 1,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "source_sha256": source_digest,
+            "prototypes_sha256": canonical_digest(prototypes),
+            "model": MODEL,
+            "pooling": "last",
+            "normalize": 2,
+            "prototypes": prototypes,
+            "vectors": vectors,
+        }
+        write_atomic(OUTPUT_PATH, payload)
+        write_atomic(CALIBRATION_PATH, calibration)
+        summarize(calibration)
+        log("ecrit %s et %s" % (OUTPUT_PATH, CALIBRATION_PATH))
+        return 0
+
+    def main():
+        try:
+            code = run()
+        except Exception as exc:
+            log("ERREUR : %r" % exc)
+            write_marker(FAILED_MARKER, repr(exc))
+            return 1
+        write_marker(DONE_MARKER, str(code))
+        return code
+
+    if __name__ == "__main__":
+        sys.exit(main())

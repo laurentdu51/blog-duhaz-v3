@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: defiscoquins-config
+  namespace: defiscoquins
+data:
+  DEBUG: "False"
+  ALLOWED_HOSTS: "defiscoquins.fr,www.defiscoquins.fr,localhost,defiscoquins.defiscoquins.svc.cluster.local,defiscoquins.defiscoquins.svc,*.cluster.local"
+  CSRF_TRUSTED_ORIGINS: "https://defiscoquins.fr,https://www.defiscoquins.fr"
+  DB_ENGINE: "django.db.backends.postgresql"
+  DB_NAME: "defiscoquins"
+  DB_USER: "defiscoquins"
+  DB_HOST: "postgres.supabase.svc.cluster.local"
+  DB_PORT: "5432"
+  REDIS_HOST: "redis.defiscoquins.svc.cluster.local"
+  REDIS_PORT: "6379"
+  SECURE_SSL_REDIRECT: "False"
+  LLM_API_URL: "http://llm.llm.svc:11434"
+  LLM_MODEL: "qwen2.5:1.5b"

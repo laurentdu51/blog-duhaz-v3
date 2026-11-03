@@ -1,0 +1,298 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opencode
+  namespace: agent-tim
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: opencode
+  template:
+    metadata:
+      labels:
+        app: opencode
+      annotations:
+        # Le ConfigMap opencode-config n'est pas monte : l'init container
+        # init-dirs le copie dans un emptyDir (/config). Bumper cette date
+        # force un rollout qui recharge la config dans le pod.
+        agent-tim.duhaz.fr/config-rev: "2026-11-03.1"
+    spec:
+      serviceAccountName: opencode
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      initContainers:
+        - name: init-dirs
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -c
+            - "chmod 777 /mnt/nas_share && mkdir -p /config /home/node/.local/share/opencode && cp /tmp/opencode-cfg/opencode.json /config/opencode.json && mkdir -p /tools-data/ssh /tools-data/kube && chown -R 1000:1000 /tools-data/ssh /tools-data/kube"
+          securityContext:
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
+            - name: nas-share
+              mountPath: /mnt/nas_share
+            - name: opencode-data
+              mountPath: /home/node/.local
+              subPath: local
+            - name: run-tmp
+              mountPath: /run
+            - name: opencode-config
+              mountPath: /tmp/opencode-cfg
+            - name: node-config
+              mountPath: /config
+            - name: opencode-data
+              mountPath: /tools-data
+        - name: install-tools
+          image: vinnyahh/opencode-box:latest
+          imagePullPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eux
+              apk add --no-cache openssh-client
+              mkdir -p /tools/bin /tools/usr/bin /tools/usr/lib
+              cp -a /usr/bin/ssh /tools/usr/bin/ssh
+              for lib in $(ldd /usr/bin/ssh | grep -oE '/[^ ]+' | sort -u); do
+                case "$lib" in
+                  */ld-musl-*) ;;
+                  *) cp -L "$lib" /tools/usr/lib/ ;;
+                esac
+              done
+              arch=$(uname -m)
+              case "$arch" in
+                x86_64) karch=amd64 ;;
+                aarch64) karch=arm64 ;;
+                *) echo "unsupported arch $arch" >&2; exit 1 ;;
+              esac
+              kver=$(curl -fsSL https://dl.k8s.io/release/stable.txt)
+              curl -fsSL -o /tools/bin/kubectl "https://dl.k8s.io/release/${kver}/bin/linux/${karch}/kubectl"
+              helmver=$(curl -fsSL https://api.github.com/repos/helm/helm/releases/latest | grep -oE '"tag_name": *"v[^"]+"' | head -1 | grep -oE 'v[0-9.]+')
+              curl -fsSL "https://get.helm.sh/helm-${helmver}-linux-${karch}.tar.gz" | tar -xz -C /tools/bin --strip-components=1 "linux-${karch}/helm"
+              curl -fsSL -o /tools/bin/argocd "https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-${karch}"
+              chmod +x /tools/bin/kubectl /tools/bin/helm /tools/bin/argocd
+              gover=$(curl -fsSL "https://go.dev/VERSION?m=text" | head -1)
+              curl -fsSL "https://go.dev/dl/${gover}.linux-${karch}.tar.gz" | tar -xz -C /tools
+              /tools/go/bin/go version
+          securityContext:
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tools
+              mountPath: /tools
+            - name: tmp
+              mountPath: /tmp
+        - name: init-ssh
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              if [ -f /tmp/ssh-src/id_ed25519 ]; then
+                cp /tmp/ssh-src/id_ed25519 /home/node/.ssh/id_ed25519
+                chown 1000:1000 /home/node/.ssh/id_ed25519
+                chmod 0600 /home/node/.ssh/id_ed25519
+                echo "ssh key installed"
+              else
+                echo "no ssh key secret provided, skipping"
+              fi
+          securityContext:
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: ssh-key
+              mountPath: /tmp/ssh-src
+              readOnly: true
+            - name: opencode-data
+              mountPath: /home/node/.ssh
+              subPath: ssh
+        - name: init-kubeconfig
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              SA=/var/run/secrets/kubernetes.io/serviceaccount
+              {
+                echo "apiVersion: v1"
+                echo "kind: Config"
+                echo "clusters:"
+                echo "- name: in-cluster"
+                echo "  cluster:"
+                echo "    server: https://${KUBERNETES_SERVICE_HOST}:${KUBERNETES_SERVICE_PORT}"
+                echo "    certificate-authority: ${SA}/ca.crt"
+                echo "contexts:"
+                echo "- name: in-cluster"
+                echo "  context:"
+                echo "    cluster: in-cluster"
+                echo "    user: sa"
+                echo "    namespace: $(cat ${SA}/namespace)"
+                echo "current-context: in-cluster"
+                echo "users:"
+                echo "- name: sa"
+                echo "  user:"
+                echo "    tokenFile: ${SA}/token"
+              } > /home/node/.kube/config
+              chown 1000:1000 /home/node/.kube/config
+              chmod 0600 /home/node/.kube/config
+          securityContext:
+            runAsUser: 0
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: opencode-data
+              mountPath: /home/node/.kube
+              subPath: kube
+      containers:
+        - name: opencode
+          image: vinnyahh/opencode-box:latest
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: OPENCODE_PORT
+              value: "3000"
+            - name: OPENCODE_HOSTNAME
+              value: "0.0.0.0"
+            - name: PATH
+              value: "/tools/go/bin:/tools/bin:/tools/usr/bin:/home/node/.local/share/go/bin:/home/node/.npm-global/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            - name: GOPATH
+              value: "/home/node/.local/share/go"
+            - name: GOCACHE
+              value: "/home/node/.local/cache/go-build"
+            - name: LD_LIBRARY_PATH
+              value: "/tools/usr/lib"
+            - name: GIT_SSH_COMMAND
+              value: "/tools/usr/bin/ssh -i /home/node/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+            - name: OPENCODE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opencode-auth
+                  key: password
+            - name: LLAMA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llama-api-key
+                  key: LLAMA_API_KEY
+          ports:
+            - containerPort: 3000
+              name: http
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
+            - name: nas-share
+              mountPath: /mnt/nas_share
+            - name: opencode-data
+              mountPath: /home/node/.local
+              subPath: local
+            - name: run-tmp
+              mountPath: /run
+            - name: tmp
+              mountPath: /tmp
+            - name: node-config
+              mountPath: /config
+            - name: data
+              mountPath: /data
+            - name: tools
+              mountPath: /tools
+            - name: opencode-data
+              mountPath: /home/node/.ssh
+              subPath: ssh
+            - name: opencode-data
+              mountPath: /home/node/.kube
+              subPath: kube
+          startupProbe:
+            httpGet:
+              path: /
+              port: 3000
+            failureThreshold: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+      volumes:
+        - name: workspace
+          persistentVolumeClaim:
+            claimName: opencode-workspace
+        - name: nas-share
+          persistentVolumeClaim:
+            claimName: nas-projets
+        - name: opencode-data
+          persistentVolumeClaim:
+            claimName: opencode-data
+        - name: run-tmp
+          emptyDir: {}
+        - name: opencode-config
+          configMap:
+            name: opencode-config
+            items:
+              - key: opencode.json
+                path: opencode.json
+        - name: tmp
+          emptyDir: {}
+        - name: node-config
+          emptyDir: {}
+        - name: data
+          emptyDir: {}
+        - name: tools
+          emptyDir: {}
+        - name: ssh-key
+          secret:
+            secretName: opencode-ssh-key
+            optional: true
+            defaultMode: 0400

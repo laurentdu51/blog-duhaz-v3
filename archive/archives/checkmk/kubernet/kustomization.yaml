@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: checkmk
+
+resources:
+  - namespace.yaml
+  - pvc.yaml
+  - service.yaml
+  - deployment.yaml
+  - agents/agent-configmap.yaml
+  - agents/daemonset.yaml
+  - agents/serviceaccount.yaml
+  - agents/clusterrole.yaml
+  - agents/clusterrolebinding.yaml
+  - agents/k8s-collector.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true

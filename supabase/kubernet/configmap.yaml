@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: supabase-config
+  namespace: supabase
+data:
+  # URLs
+  SUPABASE_PUBLIC_URL: "https://data.duhaz.fr"
+  API_EXTERNAL_URL: "https://data.duhaz.fr"
+  SITE_URL: "http://localhost:3000"
+  ADDITIONAL_REDIRECT_URLS: ""
+
+  # Postgres
+  POSTGRES_HOST: "postgres.supabase.svc.cluster.local"
+  POSTGRES_DB: "postgres"
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: "postgres"
+
+  # Auth - Anonymous users
+  ENABLE_ANONYMOUS_USERS: "false"
+
+  # Auth - General
+  JWT_EXPIRY: "3600"
+  DISABLE_SIGNUP: "false"
+
+  # Auth - Email
+  ENABLE_EMAIL_SIGNUP: "true"
+  ENABLE_EMAIL_AUTOCONFIRM: "false"
+  MAILER_URLPATHS_CONFIRMATION: "/auth/v1/verify"
+  MAILER_URLPATHS_INVITE: "/auth/v1/verify"
+  MAILER_URLPATHS_RECOVERY: "/auth/v1/verify"
+  MAILER_URLPATHS_EMAIL_CHANGE: "/auth/v1/verify"
+
+  # Auth - Phone
+  ENABLE_PHONE_SIGNUP: "true"
+  ENABLE_PHONE_AUTOCONFIRM: "true"
+
+  # Studio
+  STUDIO_DEFAULT_ORGANIZATION: "Default Organization"
+  STUDIO_DEFAULT_PROJECT: "Default Project"
+
+  # Storage
+  GLOBAL_S3_BUCKET: "stub"
+  REGION: "stub"
+  STORAGE_TENANT_ID: "stub"
+
+  # API (PostgREST)
+  PGRST_DB_SCHEMAS: "public,storage,graphql_public"
+  PGRST_DB_MAX_ROWS: "1000"
+  PGRST_DB_EXTRA_SEARCH_PATH: "public"
+
+  # Functions
+  FUNCTIONS_VERIFY_JWT: "false"
+
+  # Analytics
+  GOOGLE_PROJECT_ID: "GOOGLE_PROJECT_ID"
+  GOOGLE_PROJECT_NUMBER: "GOOGLE_PROJECT_NUMBER"
+
+  # Gateway
+  KONG_HTTP_PORT: "8000"
+  KONG_HTTPS_PORT: "8443"
+
+  # imgproxy
+  IMGPROXY_AUTO_WEBP: "true"
+
+  # Pooler
+  POOLER_DEFAULT_POOL_SIZE: "20"
+  POOLER_MAX_CLIENT_CONN: "100"
+  POOLER_DB_POOL_SIZE: "5"
+  POOLER_PROXY_PORT_TRANSACTION: "6543"
+  POOLER_POOL_MODE: "transaction"
+
+  # S3 Protocol
+  MINIO_ROOT_USER: "supa-storage"

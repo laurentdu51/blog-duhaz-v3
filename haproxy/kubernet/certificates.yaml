@@ -1,0 +1,183 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: www-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-www-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: www.duhaz.fr
+  dnsNames:
+    - www.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: defiscoquins-fr
+  namespace: haproxy
+spec:
+  secretName: tls-defiscoquins-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: defiscoquins.fr
+  dnsNames:
+    - defiscoquins.fr
+    - www.defiscoquins.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: feeds-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-feeds-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: feeds.duhaz.fr
+  dnsNames:
+    - feeds.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tools-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-tools-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: tools.duhaz.fr
+  dnsNames:
+    - tools.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: data-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-data-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: data.duhaz.fr
+  dnsNames:
+    - data.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: webmail-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-webmail-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: webmail.duhaz.fr
+  dnsNames:
+    - webmail.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: duhaz-fr-wildcard
+  namespace: haproxy
+spec:
+  secretName: tls-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: duhaz.fr
+  dnsNames:
+    - duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: n8n-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-n8n-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: n8n.duhaz.fr
+  dnsNames:
+    - n8n.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mymusic-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-mymusic-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: mymusic.duhaz.fr
+  dnsNames:
+    - mymusic.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: remote-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-remote-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: remote.duhaz.fr
+  dnsNames:
+    - remote.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mail-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-mail-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: mail.duhaz.fr
+  dnsNames:
+    - mail.duhaz.fr
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: argocd-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-argocd-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: argocd.duhaz.fr
+  dnsNames:
+    - argocd.duhaz.fr
+
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: clavier-quest-duhaz-fr
+  namespace: haproxy
+spec:
+  secretName: tls-clavier-quest-duhaz-fr
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: clavier-quest.duhaz.fr
+  dnsNames:
+    - clavier-quest.duhaz.fr

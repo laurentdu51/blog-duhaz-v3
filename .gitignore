@@ -28,7 +28,7 @@ venv.bak/
 .vscode/
 .idea/
 *.swp
-*.swo
+*Swoop
 *~
 .DS_Store
 

@@ -1,0 +1,106 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: build-feeds
+  namespace: registry
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/hostname: k8s-cp-1
+          tolerations:
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
+              effect: NoSchedule
+          initContainers:
+            - name: git-clone
+              image: alpine/git:2.45.2
+              command:
+                - sh
+                - -c
+                - |
+                  mkdir -p /root/.ssh
+                  cp /gitkey/id_ed25519 /root/.ssh/id_ed25519
+                  chmod 600 /root/.ssh/id_ed25519
+                  export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519"
+                  git clone --depth 2 ssh://root@192.168.1.240:32222/repos/feeds-duhaz-fr-v4 /workspace
+                  CURRENT=$(git -C /workspace log -1 --format=%H)
+                  LAST_BUILT=$(cat /state/last-built-hash 2>/dev/null || echo "")
+                  echo "Current HEAD: $CURRENT"
+                  echo "Last built:   $LAST_BUILT"
+                  if [ "$CURRENT" = "$LAST_BUILT" ] && [ -n "$LAST_BUILT" ]; then
+                    echo "No changes, skipping"
+                    touch /workspace/.skip-build
+                  else
+                    echo "New commit, building"
+                    echo "$CURRENT" > /workspace/.head-hash
+                    git -C /workspace rev-parse --short HEAD > /workspace/.head-sha
+                    echo "SHA: $(cat /workspace/.head-sha)"
+                  fi
+              volumeMounts:
+                - name: workspace
+                  mountPath: /workspace
+                - name: gitkey
+                  mountPath: /gitkey
+                - name: build-state
+                  mountPath: /state
+          containers:
+            - name: kaniko
+              image: gcr.io/kaniko-project/executor:debug
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 2Gi
+                limits:
+                  memory: 4Gi
+              command:
+                - sh
+                - -c
+                - |
+                  if [ -f /workspace/.skip-build ]; then
+                    echo "Skipping - no changes"
+                    exit 0
+                  fi
+                  SHA=$(cat /workspace/.head-sha)
+                  echo "Building sha: $SHA"
+                  /kaniko/executor \
+                    --context=/workspace \
+                    --dockerfile=/workspace/Dockerfile \
+                    --destination=192.168.1.250:5000/feeds-duhaz-v4:latest \
+                    --destination=192.168.1.250:5000/feeds-duhaz-v4:${SHA} \
+                    --insecure \
+                    --cache=true \
+                  && cat /workspace/.head-hash > /state/last-built-hash \
+                  && echo "Hash updated: $(cat /state/last-built-hash)"
+              volumeMounts:
+                - name: workspace
+                  mountPath: /workspace
+                - name: build-state
+                  mountPath: /state
+                - name: kaniko-cache
+                  mountPath: /cache
+              env:
+                - name: DOCKER_CONFIG
+                  value: /kaniko/.docker
+          volumes:
+            - name: workspace
+              emptyDir:
+                sizeLimit: 500Mi
+            - name: gitkey
+              secret:
+                secretName: git-ssh-key
+                defaultMode: 0600
+            - name: build-state
+              persistentVolumeClaim:
+                claimName: ci-build-state
+            - name: kaniko-cache
+              emptyDir: {}

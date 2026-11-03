@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blog-duhaz
+  namespace: blog-duhaz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blog-duhaz
+  template:
+    metadata:
+      labels:
+        app: blog-duhaz
+        app.kubernetes.io/part-of: duhaz
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: k8s-worker-2
+      containers:
+        - name: django
+          image: 192.168.1.250:5000/blog-duhaz:latest
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              python manage.py migrate --noinput
+              python manage.py collectstatic --noinput
+              exec gunicorn duhaz_blog.wsgi:application \
+                --bind 0.0.0.0:8000 \
+                --workers 3 \
+                --timeout 120 \
+                --log-level=info
+          envFrom:
+            - configMapRef:
+                name: blog-duhaz-config
+            - secretRef:
+                name: blog-duhaz-secret
+          resources:
+            requests:
+              cpu: 100m
+              memory: 200Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: media
+              mountPath: /opt/blog/media
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: duhaz
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: blog-duhaz-media

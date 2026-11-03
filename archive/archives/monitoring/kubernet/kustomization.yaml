@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+
+resources:
+  - namespace.yaml
+  - vm-scrape-config.yaml
+  - vm.yaml
+  - ksm.yaml
+  - node-exporter.yaml
+  - grafana.yaml
+  - grafana-alerting.yaml
+  - blackbox-exporter.yaml
+  - grafana-dashboard-provider.yaml
+  - grafana-dashboard-k8s.yaml
+  - grafana-dashboard-node-full.yaml
+  - grafana-dashboard-docker.yaml
+  - grafana-dashboard-uptime-laurent.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
+

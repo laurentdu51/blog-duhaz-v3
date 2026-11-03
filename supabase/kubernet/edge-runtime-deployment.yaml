@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: functions
+  namespace: supabase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supabase
+      component: functions
+  template:
+    metadata:
+      labels:
+        app: supabase
+        component: functions
+    spec:
+      volumes:
+        - name: functions
+          persistentVolumeClaim:
+            claimName: supabase-functions
+        - name: deno-cache
+          emptyDir: {}
+      initContainers:
+        - name: wait-kong
+          image: alpine:3.19
+          command:
+            - sh
+            - -c
+            - |
+              until wget -qO- http://kong:8001/status 2>/dev/null; do
+                echo "Waiting for kong..."
+                sleep 2
+              done
+              echo "Kong is ready"
+      containers:
+        - name: edge-runtime
+          image: supabase/edge-runtime:v1.71.2
+          ports:
+            - containerPort: 9000
+          env:
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
+            - name: SUPABASE_URL
+              value: "http://kong:8000"
+            - name: SUPABASE_PUBLIC_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: SUPABASE_PUBLIC_URL
+            - name: SUPABASE_ANON_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: anon-key
+            - name: SUPABASE_SERVICE_ROLE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: service-role-key
+            - name: SUPABASE_PUBLISHABLE_KEYS
+              value: '{"default":""}'
+            - name: SUPABASE_SECRET_KEYS
+              value: '{"default":""}'
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
+            - name: SUPABASE_DB_URL
+              value: "postgresql://postgres:$(POSTGRES_PASSWORD)@postgres.supabase.svc.cluster.local:5432/postgres"
+            - name: VERIFY_JWT
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: FUNCTIONS_VERIFY_JWT
+            - name: CRON_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: cron-secret
+                  optional: true
+          livenessProbe:
+            tcpSocket:
+              port: 9000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 5
+          readinessProbe:
+            tcpSocket:
+              port: 9000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: functions
+              mountPath: /home/deno/functions
+            - name: deno-cache
+              mountPath: /root/.cache/deno
+          args:
+            - start
+            - --main-service
+            - /home/deno/functions/main
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi

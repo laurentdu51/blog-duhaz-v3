@@ -1,0 +1,204 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postfix
+  namespace: mailserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postfix
+  template:
+    metadata:
+      labels:
+        app: postfix
+    spec:
+      initContainers:
+        - name: init-certs
+          image: alpine:3.21
+          command:
+            - sh
+            - -c
+            - |
+              apk add --no-cache openssl
+              mkdir -p /etc/letsencrypt/live/mail.duhaz.fr
+
+              # Wait for HAProxy cert-watch to produce the PEM on NFS
+              retries=0
+              max_retries=60
+              while [ ! -f /shared-certs/mail.duhaz.fr.pem ]; do
+                retries=$((retries + 1))
+                if [ "$retries" -ge "$max_retries" ]; then
+                  echo "init-certs: WARNING - mail.duhaz.fr.pem not found after ${max_retries} retries, generating self-signed"
+                  openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
+                    -keyout /etc/letsencrypt/live/mail.duhaz.fr/privkey.pem \
+                    -out /etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem \
+                    -subj "/CN=mail.duhaz.fr" 2>/dev/null
+                  exit 0
+                fi
+                echo "init-certs: waiting for /shared-certs/mail.duhaz.fr.pem (${retries}/${max_retries})..."
+                sleep 10
+              done
+
+              # Split combined PEM (cert + key) into separate files
+              # The combined PEM has: [fullchain cert data] then [private key data]
+              awk '/BEGIN.*PRIVATE KEY/{n=1} n{print > "/etc/letsencrypt/live/mail.duhaz.fr/privkey.pem"} !n{print > "/etc/letsencrypt/live/mail.duhaz.fr/fullchain.pem"}' /shared-certs/mail.duhaz.fr.pem
+              echo "init-certs: installed TLS cert for mail.duhaz.fr"
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: shared-certs
+              mountPath: /shared-certs
+              readOnly: true
+            - name: certs
+              mountPath: /etc/letsencrypt
+      containers:
+        - name: postfix
+          image: instrumentisto/postfix:latest
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+
+              # Install SASL modules for SMTP relay auth (PLAIN/LOGIN)
+              # Debian 9 (Stretch) EOL - repos moved to archive.debian.org
+              if [ ! -f /usr/lib/sasl2/libplain.so ]; then
+                cat /etc/apt/sources.list | sort -u > /tmp/sources.list && cp /tmp/sources.list /etc/apt/sources.list
+                sed -i 's/deb.debian.org/archive.debian.org/g; s/security.debian.org/archive.debian.org/g; s|http://archive.debian.org stretch/updates|http://archive.debian.org/debian stretch|g' /etc/apt/sources.list
+                apt-get update -qq 2>/dev/null || true
+                apt-get install -y -qq --allow-unauthenticated libsasl2-modules 2>/dev/null || true
+                cp /usr/lib/x86_64-linux-gnu/sasl2/libplain.so* /usr/lib/sasl2/ 2>/dev/null || true
+                cp /usr/lib/x86_64-linux-gnu/sasl2/liblogin.so* /usr/lib/sasl2/ 2>/dev/null || true
+              fi
+
+              # Start syslog daemon in no-detach mode (logs to /dev/stdout per /etc/syslog.conf)
+              syslogd -n 2>&1 &
+              sleep 1
+
+              cp /etc/postfix-custom/postfix-main.cf /etc/postfix/main.cf
+              cp /etc/postfix-custom/postfix-master.cf /etc/postfix/master.cf
+              cp /etc/postfix-custom/postfix-sender-access /etc/postfix/sender_access
+              cp /etc/postfix-custom/postfix-vmailbox /etc/postfix/vmailbox
+              cp /etc/postfix-custom/postfix-valias /etc/postfix/valias
+
+              # Generate sasl_passwd from secret
+              echo "[smtp.smtp2go.com]:587 duhaz.fr:${SMTP2GO_PASSWORD}" > /etc/postfix/sasl_passwd
+
+              # Apply env var overrides
+              postconf -e "myhostname=${MAILNAME}"
+              postconf -e "mydomain=${MYDOMAIN}"
+              postconf -e "mynetworks=${MYNETWORKS}"
+
+              # Generate databases
+              echo "postmaster: root" > /etc/aliases
+              newaliases 2>/dev/null || true
+              postmap /etc/postfix/vmailbox 2>/dev/null || true
+              postmap /etc/postfix/valias 2>/dev/null || true
+              postmap /etc/postfix/sasl_passwd 2>/dev/null || true
+              postmap /etc/postfix/sender_access 2>/dev/null || true
+
+              postfix start 2>&1 || true
+              # Keep container alive
+              tail -f /dev/null
+          env:
+            - name: MAILNAME
+              value: mail.duhaz.fr
+            - name: MYDOMAIN
+              value: duhaz.fr
+            - name: MYNETWORKS
+              # Loopback only. Postfix then relays exclusively for SASL
+              # authenticated users (port 587 / 10025): no host of the LAN and
+              # no pod of the cluster can relay through the SMTP2GO account.
+              value: "127.0.0.0/8"
+            - name: SMTP2GO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mailserver-secret
+                  key: SMTP2GO_PASSWORD
+          ports:
+            - containerPort: 25
+              name: smtp
+            - containerPort: 587
+              name: submission
+            - containerPort: 10025
+              name: submission-int
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/postfix-custom
+            - name: certs
+              mountPath: /etc/letsencrypt
+          livenessProbe:
+            tcpSocket:
+              port: 25
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 25
+            initialDelaySeconds: 10
+            periodSeconds: 15
+
+        - name: cert-watch
+          image: alpine:3.21
+          command:
+            - /bin/sh
+            - -c
+            - |
+              apk add --no-cache openssl
+              CERT=/shared-certs/mail.duhaz.fr.pem
+              DEST_DIR=/etc/letsencrypt/live/mail.duhaz.fr
+              mkdir -p "$DEST_DIR"
+
+              split_and_install() {
+                if [ ! -f "$CERT" ]; then
+                  return 1
+                fi
+                awk '/BEGIN.*PRIVATE KEY/{n=1} n{print > "'"$DEST_DIR"'/privkey.pem"} !n{print > "'"$DEST_DIR"'/fullchain.pem"}' "$CERT"
+                echo "cert-watch: updated TLS cert for mail.duhaz.fr"
+                return 0
+              }
+
+              # Initial install
+              split_and_install || true
+
+              OLD_HASH=""
+              echo "cert-watch: starting poll loop (every 30s)"
+              while true; do
+                sleep 30
+                if [ -f "$CERT" ]; then
+                  NEW_HASH=$(sha256sum "$CERT" | cut -d' ' -f1)
+                  if [ "$NEW_HASH" != "$OLD_HASH" ]; then
+                    split_and_install
+                    # Reload Postfix
+                    postfix reload 2>/dev/null || true
+                    echo "cert-watch: reloaded Postfix"
+                    OLD_HASH="$NEW_HASH"
+                  fi
+                fi
+              done
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: shared-certs
+              mountPath: /shared-certs
+              readOnly: true
+            - name: certs
+              mountPath: /etc/letsencrypt
+      volumes:
+        - name: config
+          configMap:
+            name: mailserver-config
+        - name: shared-certs
+          persistentVolumeClaim:
+            claimName: shared-certs
+        - name: certs
+          emptyDir: {}

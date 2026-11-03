@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: vector
+  namespace: supabase
+spec:
+  selector:
+    matchLabels:
+      app: supabase
+      component: vector
+  template:
+    metadata:
+      labels:
+        app: supabase
+        component: vector
+    spec:
+      serviceAccountName: vector
+      volumes:
+        - name: config
+          configMap:
+            name: vector-config
+        - name: pod-logs
+          hostPath:
+            path: /var/log/pods
+            type: Directory
+      containers:
+        - name: vector
+          image: timberio/vector:0.53.0-alpine
+          ports:
+            - containerPort: 9001
+          env:
+            - name: LOGFLARE_PUBLIC_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: logflare-public-token
+            - name: VECTOR_SELF_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          volumeMounts:
+            - name: config
+              mountPath: /etc/vector/vector.yml
+              subPath: vector.yml
+            - name: pod-logs
+              mountPath: /var/log/pods
+              readOnly: true
+          command:
+            - vector
+            - --config
+            - /etc/vector/vector.yml
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vector
+  namespace: supabase
+---
+apiVersion: REDACTED/v1
+kind: ClusterRole
+metadata:
+  name: vector
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "nodes", "nodes/proxy", "namespaces"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: REDACTED/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vector
+roleRef:
+  apiGroup: REDACTED
+  kind: ClusterRole
+  name: vector
+subjects:
+  - kind: ServiceAccount
+    name: vector
+    namespace: supabase

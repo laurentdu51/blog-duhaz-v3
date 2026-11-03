@@ -1,0 +1,83 @@
+{
+  "Banque": [
+    "Votre relevé de compte du mois est disponible dans votre espace client",
+    "Virement effectué vers votre compte bancaire, opérations du mois",
+    "Paiement par carte enregistré, autorisation refusée, merci de vérifier",
+    "Votre carte bancaire a été bloquée par sécurité, contactez votre conseiller",
+    "Avis d'opération : prélèvement autorisé sur votre compte"
+  ],
+  "IKOULA": [
+    "Renouvellement de votre serveur dédié, IP du serveur et espace client",
+    "Votre hébergement web a été renouvelé, facture disponible en ligne",
+    "Nouveau nom de domaine enregistré, expiration et serveur DNS associé",
+    "Maintenance planifiée de votre VPS, intervention sur le datacenter",
+    "Certificat SSL installé, téléchargement des fichiers de votre hébergement",
+    "Espace de stockage de votre serveur proche de la limite, merci de l'agrandir"
+  ],
+  "TEL_NET": [
+    "Votre abonnement internet fibre, changement d'offre et box à configurer",
+    "Facture mensuelle de votre ligne téléphonique, prélèvement automatique",
+    "Coupure de service signalée sur votre raccordement, technicien envoyé",
+    "Mise à jour de votre routeur et du logiciel de votre box internet",
+    "Devis pour votre nouvel abonnement internet et forfait de données",
+    "Votre adresse IP statique a changé, notification de votre opérateur"
+  ],
+  "Maison": [
+    "Votre assurance habitation, échéance annuelle et garanties de votre logement",
+    "Devis de travaux de rénovation, intervention d'un artisan à domicile",
+    "Facture d'électricité, d'eau ou de gaz pour votre maison, prélèvement mensuel",
+    "Taxe foncière et avis d'imposition de votre résidence principale",
+    "Votre syndic envoie l'assemblée générale des copropriétaires",
+    "Entretien de votre chaudière et de votre jardin par un professionnel"
+  ],
+  "Mairie": [
+    "Acte de naissance, livret de famille et documents d'état civil",
+    "Conseil municipal, ordre du jour de la prochaine séance de la commune",
+    "Démarches administratives en mairie, rendez-vous à l'accueil",
+    "Inscription sur les listes électorales et carte d'électeur",
+    "Collecte des déchets, calendrier de ramassage et tri sélectif",
+    "Fête de la ville, animations et manifestations organisées par la commune"
+  ],
+  "Voiture": [
+    "Votre assurance auto, prime annuelle et attestation d'assurance",
+    "Rappel du contrôle technique de votre véhicule et garage agréé",
+    "Carte grise, changement de propriétaire et formalités de la préfecture",
+    "Rendez-vous pour l'entretien et la vidange de votre voiture",
+    "Expertise après sinistre, prise en charge de votre déclaration de réclamation",
+    "Vignette crit'air, stationnement et amende de stationnement"
+  ],
+  "Ecole": [
+    "Notes et bulletins scolaires de votre enfant, cahier de textes en ligne",
+    "Réunion des parents d'élèves, convocation à l'école primaire",
+    "Cantine scolaire, menu de la semaine et inscription au restaurant",
+    "Sortie scolaire, autorisation parentale à signer et liste du matériel",
+    "Rentrée des classes, fournitures scolaires et liste de classe"
+  ],
+  "Job": [
+    "Votre candidature a été reçue, convocation à un entretien d'embauche",
+    "Contrat de travail à signer et prise de poste dans vos nouvelles fonctions",
+    "Mission d'intérim et contrat de mission, planning de vos interventions",
+    "Fiche de paie de votre période travaillée et bulletin de salaire",
+    "Demande d'emploi, France Travail et accompagnement à la recherche",
+    "Entretien annuel d'évaluation et congés à valider avec votre employeur"
+  ],
+  "Jacky": [
+    "Bonjour, je te réponds dès que possible, à bientôt",
+    "Réponse à ton mail, pas de souci, on s'appelle cette semaine",
+    "Voici les photos du week-end, bonnes vacances et à plus tard"
+  ],
+  "Facebook": [
+    "Nouveau message reçu sur Messenger, réponse attendue de votre part",
+    "Nouvelle demande d'amis sur votre profil Facebook",
+    "Connexion à votre compte depuis un nouvel appareil, sécurité du compte",
+    "Vous avez été identifié dans une publication et dans une photo",
+    "Rappel : vous n'avez pas publié depuis un moment sur votre profil"
+  ],
+  "Youtube": [
+    "Nouvelle vidéo publiée par une chaîne à laquelle vous êtes abonné",
+    "Diffusion en direct imminente sur une chaîne que vous suivez",
+    "Récapitulatif de la semaine : les vidéos recommandées pour vous",
+    "Nouveau commentaire sous votre vidéo et réponse à votre message",
+    "Votre abonnement à une chaîne arrive à échéance, renouvellement proposé"
+  ]
+}

@@ -1,0 +1,659 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+data:
+  blackbox.yml: |
+    # ============================================================
+    # BLACKBOX EXPORTER CONFIGURATION
+    # Optimisée pour monitoring des services HTTP et TCP
+    # ============================================================
+
+    modules:
+      # ============================================================
+      # HTTP/HTTPS CHECKS
+      # ============================================================
+      http_2xx:
+        prober: http
+        timeout: 10s
+        http:
+          valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+          valid_status_codes: [200, 301, 302, 304]
+          method: GET
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: true
+          fail_if_ssl: false
+          no_follow_redirects: false
+          tls_config:
+            insecure_skip_verify: false
+
+      http_2xx_post:
+        prober: http
+        timeout: 10s
+        http:
+          valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+          valid_status_codes: [200, 201, 204]
+          method: POST
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: true
+
+      # Health check endpoint (pour Kubernetes readiness probes)
+      http_health_check:
+        prober: http
+        timeout: 5s
+        http:
+          valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+          valid_status_codes: [200]
+          method: GET
+          preferred_ip_protocol: ip4
+          fail_if_body_not_matches_regexp:
+            - "ok|healthy|running"
+
+      # ============================================================
+      # TCP CHECKS (Email, Databases, etc.)
+      # ============================================================
+      tcp_connect:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: true
+
+      # SMTP (Mail submission)
+      tcp_smtp:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          query_response:
+            - expect: "^220 "
+            - send: "EHLO healthcheck\r\n"
+            - expect: "^250-"
+            - send: "QUIT\r\n"
+          preferred_ip_protocol: ip4
+
+      # SMTP TLS
+      tcp_smtp_tls:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          tls_config:
+            insecure_skip_verify: false
+          query_response:
+            - expect: "^220 "
+            - send: "EHLO healthcheck\r\n"
+            - expect: "^250"
+            - send: "QUIT\r\n"
+          preferred_ip_protocol: ip4
+
+      # IMAP
+      tcp_imap:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          query_response:
+            - expect: "^OK"
+          preferred_ip_protocol: ip4
+
+      # IMAP TLS
+      tcp_imap_tls:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          tls_config:
+            insecure_skip_verify: false
+          query_response:
+            - expect: "^OK"
+          preferred_ip_protocol: ip4
+
+      # POP3
+      tcp_pop3:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          query_response:
+            - expect: "^\\+OK"
+          preferred_ip_protocol: ip4
+
+      # POP3 TLS
+      tcp_pop3_tls:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          tls_config:
+            insecure_skip_verify: false
+          query_response:
+            - expect: "^\\+OK"
+          preferred_ip_protocol: ip4
+
+      # Redis
+      tcp_redis:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          query_response:
+            - send: "PING\r\n"
+            - expect: "^\\+PONG"
+          preferred_ip_protocol: ip4
+
+      # PostgreSQL
+      tcp_postgres:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          preferred_ip_protocol: ip4
+
+      # MySQL
+      tcp_mysql:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          preferred_ip_protocol: ip4
+
+      # SSH
+      tcp_ssh:
+        prober: tcp
+        timeout: 10s
+        tcp:
+          query_response:
+            - expect: "^SSH-2.0-"
+          preferred_ip_protocol: ip4
+
+      # ============================================================
+      # ICMP (PING) CHECKS
+      # ============================================================
+      icmp:
+        prober: icmp
+        timeout: 10s
+        icmp:
+          preferred_ip_protocol: ip4
+          ip_protocol_fallback: false
+
+      # ============================================================
+      # DNS CHECKS
+      # ============================================================
+      dns_query:
+        prober: dns
+        timeout: 10s
+        dns:
+          preferred_ip_protocol: ip4
+          query_name: "kubernetes.default.svc.cluster.local"
+          query_type: "A"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+  labels:
+    app: blackbox-exporter
+    version: v0.25.0
+spec:
+  replicas: 0 #temps que je teste le déploiement, à mettre à 1 ensuite
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: blackbox-exporter
+  template:
+    metadata:
+      labels:
+        app: blackbox-exporter
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9115"
+    spec:
+      serviceAccountName: blackbox-exporter
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      
+      containers:
+        - name: blackbox-exporter
+          image: prom/blackbox-exporter:v0.25.0
+          imagePullPolicy: IfNotPresent
+          
+          args:
+            - --config.file=/config/blackbox.yml
+            - --history.limit=100
+          
+          ports:
+            - name: http
+              containerPort: 9115
+              protocol: TCP
+          
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+          
+          # Health checks
+          livenessProbe:
+            httpGet:
+              path: /-/healthy
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          
+          readinessProbe:
+            httpGet:
+              path: /-/ready
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          
+          # Resource limits
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          
+          # Security context
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - NET_RAW  # Nécessaire pour ICMP (ping)
+      
+      # Volume pour la configuration
+      volumes:
+        - name: config
+          configMap:
+            name: blackbox-exporter
+            defaultMode: 0444
+      
+      # Node affinity pour nodes stables
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: node-type
+                    operator: In
+                    values:
+                      - monitoring
+                      - master
+
+      # Tolerations pour nodes avec taints
+      tolerations:
+        - key: monitoring
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+  labels:
+    app: blackbox-exporter
+spec:
+  type: ClusterIP
+  selector:
+    app: blackbox-exporter
+  ports:
+    - name: http
+      port: 9115
+      targetPort: 9115
+      protocol: TCP
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+
+---
+# ============================================================
+# PROMETHEUS SERVICEMONITOR
+# Découverte automatique des probes Blackbox
+# ============================================================
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+  labels:
+    app: blackbox-exporter
+spec:
+  selector:
+    matchLabels:
+      app: blackbox-exporter
+  endpoints:
+    - port: http
+      interval: 30s
+      scrapeTimeout: 10s
+      path: /metrics
+
+---
+# ============================================================
+# PROMETHEUS PROBE CONFIG (ScrapeConfig)
+# À ajouter dans ta config Prometheus
+# ============================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-probe-config
+  namespace: monitoring
+data:
+  probe-scrape-config.yaml: |
+    # ============================================================
+    # HTTP Probes - Tes services web
+    # ============================================================
+    - job_name: 'blackbox-http'
+      metrics_path: /probe
+      params:
+        module: [http_2xx]
+      scrape_interval: 1m
+      scrape_timeout: 10s
+      static_configs:
+        - targets:
+          # Services web (duhaz.fr)
+          - 'https://duhaz.fr'
+          - 'https://duhaz.fr/api/health'
+          - 'https://defiscoquins.fr'
+          - 'https://admin.duhaz.fr'
+          - 'https://api.duhaz.fr'
+          - 'https://monitoring.duhaz.fr'
+          labels:
+            service_type: 'web'
+            environment: 'production'
+      relabel_configs:
+        - source_labels: [__address__]
+          target_label: __param_target
+        - source_labels: [__param_target]
+          target_label: instance
+        - target_label: __address__
+          replacement: blackbox-exporter.monitoring.svc.cluster.local:9115
+
+    # ============================================================
+    # SMTP Probes - mail.duhaz.fr
+    # ============================================================
+    - job_name: 'blackbox-smtp'
+      metrics_path: /probe
+      params:
+        module: [tcp_smtp]
+      scrape_interval: 1m
+      scrape_timeout: 10s
+      static_configs:
+        - targets:
+          - 'mail.duhaz.fr:25'  # SMTP plain
+          labels:
+            service: 'smtp'
+            port: '25'
+            environment: 'production'
+      relabel_configs:
+        - source_labels: [__address__]
+          target_label: __param_target
+        - source_labels: [__param_target]
+          target_label: instance
+        - target_label: __address__
+          replacement: blackbox-exporter.monitoring.svc.cluster.local:9115
+
+    - job_name: 'blackbox-smtp-tls'
+      metrics_path: /probe
+      params:
+        module: [tcp_smtp_tls]
+      scrape_interval: 1m
+      scrape_timeout: 10s
+      static_configs:
+        - targets:
+          - 'mail.duhaz.fr:587'  # SMTP TLS
+          labels:
+            service: 'smtp'
+            port: '587'
+            environment: 'production'
+      relabel_configs:
+        - source_labels: [__address__]
+          target_label: __param_target
+        - source_labels: [__param_target]
+          target_label: instance
+        - target_label: __address__
+          replacement: blackbox-exporter.monitoring.svc.cluster.local:9115
+
+    # ============================================================
+    # IMAP Probes - mail.duhaz.fr
+    # ============================================================
+    - job_name: 'blackbox-imap'
+      metrics_path: /probe
+      params:
+        module: [tcp_imap]
+      scrape_interval: 1m
+      scrape_timeout: 10s
+      static_configs:
+        - targets:
+          - 'mail.duhaz.fr:143'  # IMAP plain
+          labels:
+            service: 'imap'
+            port: '143'
+            environment: 'production'
+      relabel_configs:
+        - source_labels: [__address__]
+          target_label: __param_target
+        - source_labels: [__param_target]
+          target_label: instance
+        - target_label: __address__
+          replacement: blackbox-exporter.monitoring.svc.cluster.local:9115
+
+    - job_name: 'blackbox-imaps'
+      metrics_path: /probe
+      params:
+        module: [tcp_imap_tls]
+      scrape_interval: 1m
+      scrape_timeout: 10s
+      static_configs:
+        - targets:
+          - 'mail.duhaz.fr:993'  # IMAP SSL
+          labels:
+            service: 'imaps'
+            port: '993'
+            environment: 'production'
+      relabel_configs:
+        - source_labels: [__address__]
+          target_label: __param_target
+        - source_labels: [__param_target]
+          target_label: instance
+        - target_label: __address__
+          replacement: blackbox-exporter.monitoring.svc.cluster.local:9115
+
+    # ============================================================
+    # POP3 Probes - mail.duhaz.fr
+    # ============================================================
+    - job_name: 'blackbox-pop3'
+      metrics_path: /probe
+      params:
+        module: [tcp_pop3]
+      scrape_interval: 1m
+      scrape_timeout: 10s
+      static_configs:
+        - targets:
+          - 'mail.duhaz.fr:110'  # POP3 plain
+          labels:
+            service: 'pop3'
+            port: '110'
+            environment: 'production'
+      relabel_configs:
+        - source_labels: [__address__]
+          target_label: __param_target
+        - source_labels: [__param_target]
+          target_label: instance
+        - target_label: __address__
+          replacement: blackbox-exporter.monitoring.svc.cluster.local:9115
+
+    - job_name: 'blackbox-pop3s'
+      metrics_path: /probe
+      params:
+        module: [tcp_pop3_tls]
+      scrape_interval: 1m
+      scrape_timeout: 10s
+      static_configs:
+        - targets:
+          - 'mail.duhaz.fr:995'  # POP3 SSL
+          labels:
+            service: 'pop3s'
+            port: '995'
+            environment: 'production'
+      relabel_configs:
+        - source_labels: [__address__]
+          target_label: __param_target
+        - source_labels: [__param_target]
+          target_label: instance
+        - target_label: __address__
+          replacement: blackbox-exporter.monitoring.svc.cluster.local:9115
+
+    # ============================================================
+    # ICMP Probes (Ping) - Nodes en interne
+    # ============================================================
+    - job_name: 'blackbox-icmp'
+      metrics_path: /probe
+      params:
+        module: [icmp]
+      scrape_interval: 30s
+      scrape_timeout: 10s
+      static_configs:
+        - targets:
+          - '192.168.1.1'   # Gateway/Router
+          - '192.168.1.10'  # Node 1
+          - '192.168.1.11'  # Node 2
+          - '192.168.1.12'  # Node 3
+          labels:
+            check_type: 'ping'
+            environment: 'production'
+      relabel_configs:
+        - source_labels: [__address__]
+          target_label: __param_target
+        - source_labels: [__param_target]
+          target_label: instance
+        - target_label: __address__
+          replacement: blackbox-exporter.monitoring.svc.cluster.local:9115
+
+---
+# ============================================================
+# NETWORKPOLICY - Sécuriser Blackbox Exporter
+# ============================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+spec:
+  podSelector:
+    matchLabels:
+      app: blackbox-exporter
+  policyTypes:
+    - Ingress
+    - Egress
+  
+  ingress:
+    # Prometheus peut scraper les métriques
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: monitoring
+          podSelector:
+            matchLabels:
+              app: prometheus
+      ports:
+        - protocol: TCP
+          port: 9115
+  
+  egress:
+    # DNS (pour résoudre les noms)
+    - to:
+        - podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+    
+    # HTTP/HTTPS vers l'extérieur (pour les probes)
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 25   # SMTP
+        - protocol: TCP
+          port: 587  # SMTP TLS
+        - protocol: TCP
+          port: 143  # IMAP
+        - protocol: TCP
+          port: 993  # IMAP SSL
+        - protocol: TCP
+          port: 110  # POP3
+        - protocol: TCP
+          port: 995  # POP3 SSL
+
+---
+
+# ============================================================
+# HORIZONTAL POD AUTOSCALER (optionnel)
+# En cas de charges élevées
+# ============================================================
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: blackbox-exporter
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 15
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15

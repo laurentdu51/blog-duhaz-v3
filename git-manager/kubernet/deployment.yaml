@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: git-manager
+  namespace: git-manager
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: git-manager
+  template:
+    metadata:
+      labels:
+        app: git-manager
+        app.kubernetes.io/part-of: duhaz
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: k8s-worker-2
+      initContainers:
+        - name: init-ssh
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - chmod 700 /root/.ssh && chmod 600 /root/.ssh/github /root/.ssh/id_ed25519 /root/.ssh/authorized_keys 2>/dev/null || true
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: ssh
+              mountPath: /root/.ssh
+      containers:
+        - name: django
+          image: 192.168.1.250:5000/git-manager:latest
+          imagePullPolicy: Always
+          command: ["/bin/sh", "/entrypoint-custom.sh"]
+          envFrom:
+            - configMapRef:
+                name: git-manager-config
+            - secretRef:
+                name: git-manager-secret
+          resources:
+            requests:
+              cpu: 100m
+              memory: 200Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          ports:
+            - containerPort: 8000
+              name: web
+            - containerPort: 22
+              name: ssh
+          volumeMounts:
+            - name: custom-entrypoint
+              mountPath: /entrypoint-custom.sh
+              subPath: entrypoint.sh
+            - name: sqlite
+              mountPath: /app/data
+            - name: ssh
+              mountPath: /root/.ssh
+            - name: repos
+              mountPath: /repos
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 45
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: duhaz
+      volumes:
+        - name: custom-entrypoint
+          configMap:
+            name: git-manager-entrypoint
+            defaultMode: 0755
+        - name: sqlite
+          persistentVolumeClaim:
+            claimName: git-manager-sqlite
+        - name: ssh
+          persistentVolumeClaim:
+            claimName: git-manager-ssh
+        - name: repos
+          persistentVolumeClaim:
+            claimName: git-manager-repos

@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: dovecot-internal
+  namespace: mailserver
+spec:
+  selector:
+    app: dovecot
+  ports:
+    - name: imap
+      protocol: TCP
+      port: 143
+      targetPort: 143
+    - name: lmtp
+      protocol: TCP
+      port: 24
+      targetPort: 24
+    - name: auth
+      protocol: TCP
+      port: 12345
+      targetPort: 12345
+    - name: sieve
+      protocol: TCP
+      port: 4190
+      targetPort: 4190
+  type: ClusterIP

@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: haproxy
+
+resources:
+  - namespace.yaml
+  - cluster-issuer.yaml
+  - certificates.yaml
+  - pvc-shared-certs.yaml
+  - pvc-logs.yaml
+  - haproxy-deployment.yaml
+  - haproxy-service.yaml
+
+configMapGenerator:
+  - name: haproxy-config
+    files:
+      - haproxy.cfg
+      - cert-watch.sh
+      - nginx-stats.conf
+      - log-recv.sh
+      - htlog2combined.awk
+      - goaccess-loop.sh

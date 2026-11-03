@@ -1,0 +1,152 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: studio
+  namespace: supabase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supabase
+      component: studio
+  template:
+    metadata:
+      labels:
+        app: supabase
+        component: studio
+    spec:
+      containers:
+        - name: studio
+          image: supabase/studio:2026.06.03-sha-0bca601
+          ports:
+            - containerPort: 3000
+          env:
+            - name: HOSTNAME
+              value: "::"
+            - name: STUDIO_PG_META_URL
+              value: "http://meta.supabase.svc.cluster.local:8080"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: postgres-password
+            - name: POSTGRES_HOST
+              value: "postgres.supabase.svc.cluster.local"
+            - name: POSTGRES_DB
+              value: "postgres"
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: PG_META_CRYPTO_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: pg-meta-crypto-key
+            - name: PGRST_DB_SCHEMAS
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: PGRST_DB_SCHEMAS
+            - name: PGRST_DB_MAX_ROWS
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: PGRST_DB_MAX_ROWS
+            - name: PGRST_DB_EXTRA_SEARCH_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: PGRST_DB_EXTRA_SEARCH_PATH
+            - name: DEFAULT_ORGANIZATION_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: STUDIO_DEFAULT_ORGANIZATION
+            - name: DEFAULT_PROJECT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: STUDIO_DEFAULT_PROJECT
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: openai-api-key
+            - name: SUPABASE_URL
+              value: "http://kong:8000"
+            - name: SUPABASE_PUBLIC_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: supabase-config
+                  key: SUPABASE_PUBLIC_URL
+            - name: SUPABASE_ANON_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: anon-key
+            - name: SUPABASE_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: service-role-key
+            - name: AUTH_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: jwt-secret
+            - name: LOGFLARE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: logflare-public-token
+            - name: LOGFLARE_PUBLIC_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: logflare-public-token
+            - name: LOGFLARE_PRIVATE_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-secret
+                  key: logflare-private-token
+            - name: LOGFLARE_URL
+              value: "http://analytics:4000"
+            - name: NEXT_PUBLIC_ENABLE_LOGS
+              value: "true"
+            - name: NEXT_ANALYTICS_BACKEND_PROVIDER
+              value: "postgres"
+            - name: EDGE_FUNCTIONS_MANAGEMENT_FOLDER
+              value: "/app/edge-functions"
+            - name: ENABLED_FEATURES_LOGS_ALL
+              value: "true"
+            - name: SNIPPETS_MANAGEMENT_FOLDER
+              value: "/app/snippets"
+          livenessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 5
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+          volumeMounts:
+            - name: edge-functions
+              mountPath: "/app/edge-functions"
+            - name: snippets
+              mountPath: "/app/snippets"
+          resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                cpu: 500m
+                memory: 512Mi
+      volumes:
+        - name: edge-functions
+          persistentVolumeClaim:
+            claimName: supabase-functions
+        - name: snippets
+          emptyDir: {}
