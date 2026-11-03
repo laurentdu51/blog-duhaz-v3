@@ -160,8 +160,23 @@ def blog_create_article(request):
     if request.method != 'POST':
         return HttpResponse("Method not allowed", status=405)
 
-    # SECURITY: Check if the user is authenticated and staff
-    if not request.user.is_authenticated or not request.user.is_staff:
+    # --- Authentification ---
+    user = getattr(request, 'user', None) or request.user
+
+    auth_header = request.headers.get('Authorization', '')
+    bearer_token = None
+    if auth_header.startswith('Bearer '):
+        bearer_token = auth_header.split(' ')[1]
+
+    # Vérifier le token Bearer
+    if not user.is_authenticated:
+        if not bearer_token or not bearer_token.strip():
+            return HttpResponse("Unauthorized: Staff privileges required.", status=401)
+        else:
+            # Token présent mais vide -> invalide
+            return HttpResponse("Unauthorized: Invalid token provided.", status=401)
+
+    if not user.is_staff:
         return HttpResponse("Unauthorized: Staff privileges required.", status=401)
 
     try:
