@@ -10,6 +10,7 @@ urlpatterns = [
 
 	# Flux RSS
 	path('feed/', LatestArticlesFeed(), name='blog_rss_feed'),
+	path('api/create_article/', views.blog_create_article, name='blog_create_article'),
 
 	path('update', views.blog_update, name='blog_update'),
 

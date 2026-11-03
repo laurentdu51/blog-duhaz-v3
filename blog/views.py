@@ -152,22 +152,63 @@ def blog_play(request, bart):
     return HttpResponse(html)
 
 
-def blog_update(request):
+def blog_create_article(request):
     """
-    ATTENTION: Cette fonction est obsolète et dangereuse!
-    À supprimer en production ou protéger avec authentification admin.
+    API Endpoint for creating and optionally publishing a new blog article.
+    Expects POST request with form data (including multipart file uploads).
     """
-    # Cette fonction ne devrait PAS être accessible en production
-    if not request.user.is_staff:
-        return HttpResponse("Accès refusé", status=403)
-    
-    arts = Blog.objects.all()
-    for art in arts:
-        # Nettoyage des caractères mal encodés
-        art.b_contenu = art.b_contenu.replace('é"', 'é').replace('à"', 'à').replace('ê"', 'ê').replace('è"', 'è').replace('ô"', 'ô').replace('«"', '«').replace('»"', '»')
-        art.save()
-    
-    return HttpResponse("Mise à jour terminée")
+    if request.method != 'POST':
+        return HttpResponse("Method not allowed", status=405)
+
+    try:
+        # 1. Get form data
+        form_data = request.POST
+        # Assume necessary fields: b_titre, b_description, b_contenu, b_cat (or related identifiers)
+        b_titre = form_data.get('b_titre')
+        b_description = form_data.get('b_description')
+        b_contenu = form_data.get('b_contenu')
+        
+        # Handle categories (assuming category IDs or slugified names are sent)
+        # For simplicity, let's assume category identifiers are passed in the form data
+        b_cat_identifiers = form_data.get('b_cat', [])
+        
+        # 2. Handle image upload (if present - multipart/form-data)
+        uploaded_file = request.FILES.get('image_file')
+        b_description_img_url = None
+        if uploaded_file:
+            # Reuse UploadStorage logic from core/storage/backends.py
+            from core.storage.backends import UploadStorage
+            storage = UploadStorage()
+            b_description_img_url = storage.upload(uploaded_file)
+            # Note: Need to ensure storage.upload returns the URL/path correctly.
+
+        # 3. Create Blog instance
+        blog_instance = Blog.objects.create(
+            b_titre=b_titre,
+            b_description=b_description,
+            b_contenu=b_contenu,
+            b_description_img=b_description_img_url,
+            b_publier=True  # Set to True to allow AI to publish immediately
+        )
+
+        # 4. Link categories
+        if b_cat_identifiers:
+            # Assuming b_cat_identifiers are slugified category names or IDs
+            # For robustness, we'd query Cat_Blog objects based on identifiers
+            # Simplified lookup:
+            try:
+                categories = Cat_Blog.objects.filter(cb_titre__in=b_cat_identifiers)
+                blog_instance.b_cat.set(categories)
+            except Cat_Blog.DoesNotExist:
+                # Handle case where categories don't exist
+                pass
+
+        blog_instance.save()
+        return HttpResponse(f"Article '{b_titre}' created and published successfully. ID: {blog_instance.pk}", status=201)
+
+    except Exception as e:
+        # Log error properly in a real app
+        return HttpResponse(f"Error creating article: {str(e)}", status=400)
 
 
 
