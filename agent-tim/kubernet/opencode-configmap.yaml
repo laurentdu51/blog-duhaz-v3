@@ -86,9 +86,9 @@ data:
                 "output": 8192
               }
             },
-            "LiquidAI/LFM3-1.7B-GGUF:BF16": {
-              "name": "LFM3-1.7B-GGUF:BF16 (llama.cpp)",
-              "modelID": "LiquidAI/LFM3-1.7B-GGUF:BF16",
+            "LiquidAI/LFM3-1.7B-GGUF:Q4_K_M": {
+              "name": "LFM3-1.7B-GGUF:Q4_K_M (llama.cpp)",
+              "modelID": "LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
               "capabilities": {
                 "tools": true,
                 "input": ["text"],
