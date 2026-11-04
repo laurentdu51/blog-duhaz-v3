@@ -7,6 +7,9 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 import json
 from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
+from django.contrib.auth import get_user_model
+import jwt
 
 from core.views import gen_page_base
 from blog.models import Blog, Cat_Blog, Blog_search_Form
@@ -171,14 +174,22 @@ def blog_create_article(request):
         bearer_token = auth_header.split(' ')[1]
 
     # Vérifier le token Bearer
-    if not user.is_authenticated:
-        if not bearer_token or not bearer_token.strip():
-            return HttpResponse("Unauthorized: Staff privileges required.", status=401)
-        else:
-            # Token présent mais vide -> invalide
-            return HttpResponse("Unauthorized: Invalid token provided.", status=401)
+    token_valid = False
+    token_user_id = None
+    if bearer_token:
+        try:
+            payload = jwt.decode(bearer_token, settings.SECRET_KEY, algorithms=['HS256'])
+            token_valid = True
+            token_user_id = int(payload.get('sub', 0))
+        except Exception:
+            token_valid = False
 
-    if not user.is_staff:
+    if token_valid:
+        try:
+            user = get_user_model().objects.get(pk=token_user_id, is_staff=True)
+        except get_user_model().DoesNotExist:
+            return HttpResponse("Unauthorized: Staff user not found.", status=401)
+    elif not user.is_staff:
         return HttpResponse("Unauthorized: Staff privileges required.", status=401)
 
     try:
