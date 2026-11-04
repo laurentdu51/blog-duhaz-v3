@@ -26,3 +26,6 @@ django-import-export>=3.3  # Test avec Python 3.13
 # Production server (optionnel)
 gunicorn>=21.2
 whitenoise>=6.6
+
+# JWT / Bearer token
+PyJWT>=2.8.0
