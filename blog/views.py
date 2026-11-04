@@ -319,6 +319,7 @@ def blog_get_article(request, pk):
     return HttpResponse(json.dumps(data), content_type='application/json', status=200)
 
 
+@csrf_exempt
 def blog_update_article(request, pk):
     """Met à jour un article (PATCH/PUT) via JSON ou form-data."""
     user, error = _get_staff_user_from_token(request)
