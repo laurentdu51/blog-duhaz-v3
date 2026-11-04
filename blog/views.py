@@ -213,7 +213,7 @@ def blog_create_article(request):
         
         # 2. Handle image upload (if present - multipart/form-data)
         uploaded_file = request.FILES.get('image_file')
-        b_description_img_url = None
+        b_description_img_url = ''
         if uploaded_file:
             # Reuse UploadStorage logic from core/storage/backends.py
             from core.storage.backends import UploadStorage
