@@ -21,6 +21,7 @@ Implémenter la capacité pour une IA de publier des articles sur le blog, inclu
 2. **Endpoint de Publication** : Créer une vue POST (sécurisée/authentifiée) pour créer l'article (`Blog.objects.create(b_publier=False, b_description_img=...)`).
 3. **Routes** : Mettre à jour `blog/urls.py` (`/api/create_article/`).
 4. **Sécurité** : Implémenter token/staff check, CSRF (`@csrf_exempt`), JSON support, JWT Bearer.
+5. **Endpoints CRUD** : Ajouter `/api/articles/`, `/api/article/<int:pk>/`, `/api/article/<int:pk>/update/` (token/staff).
 
 ## 🔐 Authentification & Sécurité (à jour)
 - JWT Bearer via `jwt.decode` + `settings.SECRET_KEY`.
@@ -35,6 +36,6 @@ Implémenter la capacité pour une IA de publier des articles sur le blog, inclu
 3. **Injection** : L'IA construit-elle les balises HTML (`<img src>`) ou le backend ?
 
 ## 📌 État actuel
-- Derniers commits : `f752c1b`, `f356e1`, `1a22c22`, `e1e915e`, etc.
+- Derniers commits : `b60ba1a`, `f752c1b`, `f356e1`, `1a22c22`, `e1e915e`, etc.
 - Push effectué vers `origin/main`.
 - Dernière action : test API → **201 Created`.
