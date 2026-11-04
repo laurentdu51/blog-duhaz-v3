@@ -194,11 +194,20 @@ def blog_create_article(request):
 
     try:
         # 1. Get form data
-        form_data = request.POST
-        # Assume necessary fields: b_titre, b_description, b_contenu, b_cat (or related identifiers)
-        b_titre = form_data.get('b_titre')
-        b_description = form_data.get('b_description')
-        b_contenu = form_data.get('b_contenu')
+        content_type = request.headers.get('Content-Type', '')
+        if content_type == 'application/json':
+            data = json.loads(request.body)
+            b_titre = data.get('b_titre')
+            b_description = data.get('b_description')
+            b_contenu = data.get('b_contenu')
+            b_cat_identifiers = data.get('b_cat', [])
+        else:
+            form_data = request.POST
+            # Assume necessary fields: b_titre, b_description, b_contenu, b_cat (or related identifiers)
+            b_titre = form_data.get('b_titre')
+            b_description = form_data.get('b_description')
+            b_contenu = form_data.get('b_contenu')
+            b_cat_identifiers = form_data.get('b_cat', [])
         
         # Handle categories (assuming category IDs or slugified names are sent)
         # For simplicity, let's assume category identifiers are passed in the form data
