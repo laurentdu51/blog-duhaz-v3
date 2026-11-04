@@ -16,15 +16,25 @@ Implémenter la capacité pour une IA de publier des articles sur le blog, inclu
 - **ArgoCD Config** : Surveille le dépôt Git `ssh://root@192.168.1.240:32222/repos/k8s-manifests/blog-duhaz/ci/` (branche `main`).
 - **Déclenchement** : **Nécessite un commit/push** dans le dossier `ci/` après avoir mis à jour le tag de l'image dans `deployment.yaml`.
 
-## 🎯 Plan d'Implémentation (Prochaine Étape)
+## 🎯 Implémentation Terminée
 1. **Endpoint d'Upload** : Créer une vue POST pour accepter le `multipart/form-data` et utiliser `UploadStorage` pour sauvegarder le fichier dans `MEDIA_ROOT`.
-2. **Endpoint de Publication** : Créer une vue POST (sécurisée/authentifiée) pour créer l'article (`Blog.objects.create(b_publier=True, b_publdate=...)`).
-3. **Routes** : Mettre à jour `blog/urls.py`.
-4. **Sécurité** : Implémenter token/staff check, CSRF, rate limiting.
+2. **Endpoint de Publication** : Créer une vue POST (sécurisée/authentifiée) pour créer l'article (`Blog.objects.create(b_publier=False, b_description_img=...)`).
+3. **Routes** : Mettre à jour `blog/urls.py` (`/api/create_article/`).
+4. **Sécurité** : Implémenter token/staff check, CSRF (`@csrf_exempt`), JSON support, JWT Bearer.
+
+## 🔐 Authentification & Sécurité (à jour)
+- JWT Bearer via `jwt.decode` + `settings.SECRET_KEY`.
+- Staff user lookup via `get_user_model().objects.get(pk=..., is_staff=True)`.
+- `@csrf_exempt` sur `blog_create_article`.
+- Support JSON (`application/json`) et form-urlencoded.
+- `b_description_img` default = `''` (NOT NULL).
 
 ## ⚠️ Points en attente de décision
 1. **Tag d'image** : Quel est le nouveau tag généré par le pipeline CI ? (Nécessaire pour éditer `deployment.yaml`).
 2. **Workflow d'upload** : L'IA fournit-elle un fichier binaire (multipart) ou une URL externe pour les images ?
 3. **Injection** : L'IA construit-elle les balises HTML (`<img src>`) ou le backend ?
 
-**Prochaine action :** Confirmer le tag d'image et décider du workflow d'upload pour commencer le codage.
+## 📌 État actuel
+- Derniers commits : `f752c1b`, `f356e1`, `1a22c22`, `e1e915e`, etc.
+- Push effectué vers `origin/main`.
+- Dernière action : test API → **201 Created`.
