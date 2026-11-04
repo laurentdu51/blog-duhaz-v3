@@ -6,6 +6,7 @@ from django.utils.html import strip_tags
 from django.core.paginator import Paginator
 from django.db.models import Q
 import json
+from django.views.decorators.csrf import csrf_exempt
 
 from core.views import gen_page_base
 from blog.models import Blog, Cat_Blog, Blog_search_Form
@@ -152,6 +153,7 @@ def blog_play(request, bart):
     return HttpResponse(html)
 
 
+@csrf_exempt
 def blog_create_article(request):
     """
     API Endpoint for creating and optionally publishing a new blog article.
