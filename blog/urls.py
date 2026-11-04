@@ -11,7 +11,9 @@ urlpatterns = [
 	# Flux RSS
 	path('feed/', LatestArticlesFeed(), name='blog_rss_feed'),
 	path('api/create_article/', views.blog_create_article, name='blog_create_article'),
-
+	path('api/articles/', views.blog_list_articles, name='blog_list_articles'),
+	path('api/article/<int:pk>/', views.blog_get_article, name='blog_get_article'),
+	path('api/article/<int:pk>/update/', views.blog_update_article, name='blog_update_article'),
 	# URLs de catégories (canoniques - sans trailing slash)
 	re_path(r'cat/(?P<bcat>[a-zA-Z0-9_.,-]+)$', views.blog_index, name='blog_cat'),
 	

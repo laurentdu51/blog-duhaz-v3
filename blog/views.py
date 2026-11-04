@@ -251,6 +251,104 @@ def blog_create_article(request):
 
 
 
+def _get_staff_user_from_token(request):
+    """Retourne (user, error_response). user est staff si le token Bearer est valide."""
+    user = getattr(request, 'user', None) or request.user
+    auth_header = request.headers.get('Authorization', '')
+    bearer_token = None
+    if auth_header.startswith('Bearer '):
+        bearer_token = auth_header.split(' ')[1]
+    token_valid = False
+    token_user_id = None
+    if bearer_token:
+        try:
+            payload = jwt.decode(bearer_token, settings.SECRET_KEY, algorithms=['HS256'])
+            token_valid = True
+            token_user_id = int(payload.get('sub', 0))
+        except Exception:
+            token_valid = False
+    if token_valid:
+        try:
+            user = get_user_model().objects.get(pk=token_user_id, is_staff=True)
+        except get_user_model().DoesNotExist:
+            return None, HttpResponse("Unauthorized: Staff user not found.", status=401)
+    elif not user.is_staff:
+        return None, HttpResponse("Unauthorized: Staff privileges required.", status=401)
+    return user, None
+
+
+def blog_list_articles(request):
+    """Liste les articles publiés en JSON."""
+    user, error = _get_staff_user_from_token(request)
+    if error:
+        return error
+    articles = Blog.objects.filter(b_publier=True).order_by('-b_publdate')[:50]
+    data = [
+        {
+            'id': a.pk,
+            'titre': a.b_titre,
+            'slug': a.b_titre_slugify,
+            'description': a.b_description,
+            'contenu': a.b_contenu,
+            'image': a.b_description_img,
+            'publier': a.b_publier,
+        }
+        for a in articles
+    ]
+    return HttpResponse(json.dumps(data), content_type='application/json', status=200)
+
+
+def blog_get_article(request, pk):
+    """Récupère un article par id en JSON."""
+    user, error = _get_staff_user_from_token(request)
+    if error:
+        return error
+    try:
+        article = Blog.objects.get(pk=pk)
+    except Blog.DoesNotExist:
+        return HttpResponse(json.dumps({'error': 'Article not found'}), content_type='application/json', status=404)
+    data = {
+        'id': article.pk,
+        'titre': article.b_titre,
+        'slug': article.b_titre_slugify,
+        'description': article.b_description,
+        'contenu': article.b_contenu,
+        'image': article.b_description_img,
+        'publier': article.b_publier,
+    }
+    return HttpResponse(json.dumps(data), content_type='application/json', status=200)
+
+
+def blog_update_article(request, pk):
+    """Met à jour un article (PATCH/PUT) via JSON ou form-data."""
+    user, error = _get_staff_user_from_token(request)
+    if error:
+        return error
+    if request.method in ('PATCH', 'PUT'):
+        content_type = request.headers.get('Content-Type', '')
+        if content_type.startswith('application/json'):
+            data = json.loads(request.body)
+        else:
+            data = dict(request.POST)
+        try:
+            article = Blog.objects.get(pk=pk)
+        except Blog.DoesNotExist:
+            return HttpResponse(json.dumps({'error': 'Article not found'}), content_type='application/json', status=404)
+        if 'b_titre' in data:
+            article.b_titre = data.get('b_titre')
+        if 'b_description' in data:
+            article.b_description = data.get('b_description')
+        if 'b_contenu' in data:
+            article.b_contenu = data.get('b_contenu')
+        if 'b_description_img' in data:
+            article.b_description_img = data.get('b_description_img') or ''
+        if 'b_publier' in data:
+            article.b_publier = bool(data.get('b_publier'))
+        article.save()
+        return HttpResponse(json.dumps({'status': 'updated', 'id': article.pk}), content_type='application/json', status=200)
+    return HttpResponse("Method not allowed", status=405)
+
+
 def redirect_old_category_url(request, bcat):
     """
     Redirection 301 permanente des anciennes URLs /category/ vers /cat/
