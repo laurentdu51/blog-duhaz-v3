@@ -209,9 +209,7 @@ def blog_create_article(request):
             b_contenu = form_data.get('b_contenu')
             b_cat_identifiers = form_data.get('b_cat', [])
         
-        # Handle categories (assuming category IDs or slugified names are sent)
-        # For simplicity, let's assume category identifiers are passed in the form data
-        b_cat_identifiers = form_data.get('b_cat', [])
+        # Categories already handled above.
         
         # 2. Handle image upload (if present - multipart/form-data)
         uploaded_file = request.FILES.get('image_file')
