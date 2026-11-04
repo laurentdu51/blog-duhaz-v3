@@ -195,7 +195,7 @@ def blog_create_article(request):
     try:
         # 1. Get form data
         content_type = request.headers.get('Content-Type', '')
-        if content_type == 'application/json':
+        if content_type.startswith('application/json'):
             data = json.loads(request.body)
             b_titre = data.get('b_titre')
             b_description = data.get('b_description')
