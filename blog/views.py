@@ -282,7 +282,11 @@ def blog_list_articles(request):
     user, error = _get_staff_user_from_token(request)
     if error:
         return error
-    articles = Blog.objects.filter(b_publier=True).order_by('-b_publdate')[:50]
+    articles = Blog.objects.filter(b_publier=True)
+    cat_slug = request.GET.get('cat')
+    if cat_slug:
+        articles = articles.filter(b_cat__cb_titre_slgify=cat_slug)
+    articles = articles.distinct().order_by('-b_publdate')[:50]
     data = [
         {
             'id': a.pk,
@@ -290,6 +294,23 @@ def blog_list_articles(request):
             'publier': a.b_publier,
         }
         for a in articles
+    ]
+    return HttpResponse(json.dumps(data), content_type='application/json', status=200)
+
+
+def blog_list_categories(request):
+    """Liste les catégories du blog en JSON."""
+    user, error = _get_staff_user_from_token(request)
+    if error:
+        return error
+    categories = Cat_Blog.objects.all()[:100]
+    data = [
+        {
+            'id': c.pk,
+            'titre': c.cb_titre,
+            'slug': c.cb_titre_slgify,
+        }
+        for c in categories
     ]
     return HttpResponse(json.dumps(data), content_type='application/json', status=200)
 
