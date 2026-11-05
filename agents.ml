@@ -4,7 +4,7 @@
 Implémenter la capacité pour une IA de publier des articles sur le blog, incluant l'upload d'images.
 
 ## 📚 Architecture & Modèles
-- **Blog**: Modèle principal (b_titre, b_contenu, b_description, b_publier, b_publdate, b_cat).
+- **Blog**: Modèle principal (b_titre, b_contenu, b_description, b_right, b_publier, b_publdate, b_cat).
 - **Core**: Gère les pages statiques (`Page`), les données dynamiques (`Data`), et le stockage de fichiers (`Fichier`).
 - **Stockage**: Utilise `core/storage/backends.py` (`UploadStorage`) pour le stockage local dans `MEDIA_ROOT/uploads/`, avec des validations (extensions autorisées, max 25MB).
 - **Visibilité**: Filtrée par `b_publier=True` dans les vues publiques.
@@ -22,13 +22,16 @@ Implémenter la capacité pour une IA de publier des articles sur le blog, inclu
 3. **Routes** : Mettre à jour `blog/urls.py` (`/api/create_article/`).
 4. **Sécurité** : Implémenter token/staff check, CSRF (`@csrf_exempt`), JSON support, JWT Bearer.
 5. **Endpoints CRUD** : Ajouter `/api/articles/`, `/api/article/<int:pk>/`, `/api/article/<int:pk>/update/` (token/staff).
+6. **Catégories** : Ajouter `GET /api/categories/` et filtre `GET /api/articles/?cat=<slug>`.
+7. **Champ b_right** : Gérer le « Contenu à droite » (menu) dans create/get/update.
 
 ## 🔐 Authentification & Sécurité (à jour)
 - JWT Bearer via `jwt.decode` + `settings.SECRET_KEY`.
 - Staff user lookup via `get_user_model().objects.get(pk=..., is_staff=True)`.
-- `@csrf_exempt` sur `blog_create_article`.
+- `@csrf_exempt` sur `blog_create_article` **et** `blog_update_article`.
 - Support JSON (`application/json`) et form-urlencoded.
 - `b_description_img` default = `''` (NOT NULL).
+- `b_right` default = `''` (NOT NULL).
 
 ## ⚠️ Points en attente de décision
 1. **Tag d'image** : Quel est le nouveau tag généré par le pipeline CI ? (Nécessaire pour éditer `deployment.yaml`).
@@ -36,6 +39,7 @@ Implémenter la capacité pour une IA de publier des articles sur le blog, inclu
 3. **Injection** : L'IA construit-elle les balises HTML (`<img src>`) ou le backend ?
 
 ## 📌 État actuel
-- Derniers commits : `b60ba1a`, `f752c1b`, `f356e1`, `1a22c22`, `e1e915e`, etc.
+- Derniers commits : `6c83315`, `02149ba`, `fb1c5f9`, `b60ba1a`, `f752c1b`, etc.
 - Push effectué vers `origin/main`.
-- Dernière action : test API → **201 Created`.
+- Dernière action : test API → **201 Created**.
+- Derniers tests : token régénéré (expiré avant) → **200 OK** ; `GET /api/articles/` allégé (id, titre, publier) ; `GET /api/categories/` ; filtre `?cat=<slug>`.
