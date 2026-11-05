@@ -287,10 +287,6 @@ def blog_list_articles(request):
         {
             'id': a.pk,
             'titre': a.b_titre,
-            'slug': a.b_titre_slugify,
-            'description': a.b_description,
-            'contenu': a.b_contenu,
-            'image': a.b_description_img,
             'publier': a.b_publier,
         }
         for a in articles
