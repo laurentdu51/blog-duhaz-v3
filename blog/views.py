@@ -200,6 +200,7 @@ def blog_create_article(request):
             b_titre = data.get('b_titre')
             b_description = data.get('b_description')
             b_contenu = data.get('b_contenu')
+            b_right = data.get('b_right')
             b_cat_identifiers = data.get('b_cat', [])
         else:
             form_data = request.POST
@@ -207,6 +208,7 @@ def blog_create_article(request):
             b_titre = form_data.get('b_titre')
             b_description = form_data.get('b_description')
             b_contenu = form_data.get('b_contenu')
+            b_right = form_data.get('b_right')
             b_cat_identifiers = form_data.get('b_cat', [])
         
         # Categories already handled above.
@@ -226,6 +228,7 @@ def blog_create_article(request):
             b_titre=b_titre,
             b_description=b_description,
             b_contenu=b_contenu,
+            b_right=b_right or '',
             b_description_img=b_description_img_url,
             b_publier=False  # Set to True to allow AI to publish immediately
         )
@@ -330,6 +333,7 @@ def blog_get_article(request, pk):
         'slug': article.b_titre_slugify,
         'description': article.b_description,
         'contenu': article.b_contenu,
+        'b_right': article.b_right or '',
         'image': article.b_description_img,
         'publier': article.b_publier,
     }
@@ -358,6 +362,8 @@ def blog_update_article(request, pk):
             article.b_description = data.get('b_description')
         if 'b_contenu' in data:
             article.b_contenu = data.get('b_contenu')
+        if 'b_right' in data:
+            article.b_right = data.get('b_right') or ''
         if 'b_description_img' in data:
             article.b_description_img = data.get('b_description_img') or ''
         if 'b_publier' in data:
