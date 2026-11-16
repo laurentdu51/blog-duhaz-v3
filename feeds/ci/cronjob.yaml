@@ -79,6 +79,7 @@ spec:
                     --destination=192.168.1.250:5000/feeds-duhaz-v4:${SHA} \
                     --insecure \
                     --cache=true \
+                    --custom-platform=linux/amd64 \
                   && cat /workspace/.head-hash > /state/last-built-hash \
                   && echo "Hash updated: $(cat /state/last-built-hash)"
               volumeMounts:

@@ -15,6 +15,8 @@ spec:
       template:
         spec:
           restartPolicy: Never
+          nodeSelector:
+            kubernetes.io/arch: amd64
           initContainers:
             - name: git-clone
               image: alpine/git:2.45.2
@@ -67,6 +69,7 @@ spec:
                     --destination=192.168.1.250:5000/defiscoquins:${SHA} \
                     --insecure \
                     --cache=true \
+                    --custom-platform=linux/amd64 \
                   && cat /workspace/.head-hash > /state/last-built-hash \
                   && echo "Hash updated: $(cat /state/last-built-hash)"
               volumeMounts:
