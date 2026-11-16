@@ -375,7 +375,7 @@
 	<h4> <i class="fas fa-bomb"></i> Les articles les plus consulté </h4>
 	<p class="card-text">
 	{% for item in page.blog_top10 %}
-		<i class="far fa-play-circle"></i> <a class="text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="{{item.b_titre}}" href="{% url 'blog_play' item.b_titre_slugify %}">{{item.b_titre|truncatechars:40}}</a><br>
+		<i class="far fa-play-circle"></i> <a class="text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="{{item.b_titre}}" href="{% url 'blog_play' item.b_titre_slugify %}">{{item.b_titre|truncatewords:6}}</a><br>
 	{% endfor %}
 	</p>
 

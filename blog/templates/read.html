@@ -216,10 +216,14 @@
 <div class="card-body">
 	
 	{% for item in page.blog_art %}
-	{% if item.b_description_img != "" %}
+	{% if item.b_description_img %}
 		<p><img src="{{item.b_description_img}}"></p>
+	{% endif %}
+	{% if item.b_description %}
 		<h4> Indroduction </h4>
 		<p>{{item.b_description|safe|urlize}}</p>
+	{% endif %}
+	{% if page.p_right != "&nbsp;" %}
 		<p class="card-text">{{page.p_right|safe|urlize}}</p>
 	{% endif %}
 	<p>
