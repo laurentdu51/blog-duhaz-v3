@@ -1,11 +1,10 @@
 from django.contrib import admin
 from django.urls import path, re_path, include
-from django.conf import settings
-from django.views.static import serve
 from django.views.generic.base import RedirectView
 from django.contrib.sitemaps.views import sitemap
 
 from core import views as core
+from core import images
 from blog.sitemaps import BlogSitemap, CategorySitemap, PageSitemap, StaticViewSitemap
 
 # Configuration du sitemap dynamique
@@ -35,9 +34,11 @@ urlpatterns = [
 	path('blog/', include('blog.urls')),
 
 	# Media files - always serve (even in production behind reverse proxy)
-	re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+	re_path(r'^media/(?P<path>.*)$', images.media, name='media'),
+	# Vignettes redimensionnées à la volée (WebP, cache disque + navigateur)
+	re_path(r'^thumbs/(?P<width>\d+)/(?P<path>.*)$', images.thumbnail, name='media_thumb'),
 
-	path('', RedirectView.as_view(url = 'blog/')),
+	path('', RedirectView.as_view(url='blog/', permanent=True)),
 	path('' , core.index, name='core_index'),
 	# url generique
 	re_path(r'page/(?P<p_url>[a-zA-Z0-9_,-/]+)', core.page, name='core_page'),

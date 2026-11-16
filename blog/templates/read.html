@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 {% load static %}
+{% load thumbnails %}
 
 {% block add_meta_description %}
 <!-- Métadonnées SEO enrichies pour Open Graph -->
@@ -217,10 +218,15 @@
 	
 	{% for item in page.blog_art %}
 	{% if item.b_description_img %}
-		<p><img src="{{item.b_description_img}}"></p>
+		<p><img src="{{ item.b_description_img|thumb:560 }}"
+		        {% thumb_srcset item.b_description_img %}
+		        sizes="(max-width: 992px) 100vw, 350px"
+		        alt="{{ item.b_titre }}"
+		        loading="lazy" decoding="async"
+		        style="max-width: 100%; height: auto;"></p>
 	{% endif %}
 	{% if item.b_description %}
-		<h4> Indroduction </h4>
+		<h4> Introduction </h4>
 		<p>{{item.b_description|safe|urlize}}</p>
 	{% endif %}
 	{% if page.p_right != "&nbsp;" %}

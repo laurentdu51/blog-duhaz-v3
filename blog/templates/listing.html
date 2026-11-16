@@ -1,6 +1,7 @@
 {% extends 'base_no_card.html' %}
 {% load crispy_forms_tags %}
 {% load static %}
+{% load thumbnails %}
 
 {% block exted_menu %}
 {% for cat in page.blog_cat %}
@@ -82,6 +83,16 @@
 	object-fit: cover;
 	object-position: center;
 	display: block;
+}
+
+/* Titre de la page (h1 unique du document) */
+.blog-page-title {
+	font-size: 1.75rem;
+	font-weight: 700;
+	color: #343a40;
+	margin-bottom: 1.25rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 2px solid #dee2e6;
 }
 
 .article-image-placeholder {
@@ -186,8 +197,14 @@
 	.article-title {
 		font-size: 1.3rem;
 	}
+	
+	.blog-page-title {
+		font-size: 1.4rem;
+	}
 }
 </style>
+
+<h1 class="blog-page-title">{{ page.p_titre|default:"Les articles du Blog" }}</h1>
 
 {% if page.blog_art %}
 	{% for item in page.blog_art %}
@@ -197,7 +214,12 @@
 				<div class="article-image-container">
 					{% if item.b_description_img %}
 						<a href="{% url 'blog_play' item.b_titre_slugify %}">
-							<img src="{{item.b_description_img}}" alt="{{item.b_titre}}">
+							<img src="{{ item.b_description_img|thumb:560 }}"
+							     {% thumb_srcset item.b_description_img %}
+							     sizes="(max-width: 768px) 100vw, 280px"
+							     alt="{{ item.b_titre }}"
+							     width="280" height="187"
+							     loading="lazy" decoding="async">
 						</a>
 					{% else %}
 						<div class="article-image-placeholder">
@@ -372,7 +394,7 @@
 
 	</p>
 
-	<h4> <i class="fas fa-bomb"></i> Les articles les plus consulté </h4>
+	<h4> <i class="fas fa-bomb"></i> Les articles les plus consultés </h4>
 	<p class="card-text">
 	{% for item in page.blog_top10 %}
 		<i class="far fa-play-circle"></i> <a class="text-dark" data-bs-toggle="tooltip" data-bs-placement="top" title="{{item.b_titre}}" href="{% url 'blog_play' item.b_titre_slugify %}">{{item.b_titre|truncatewords:6}}</a><br>

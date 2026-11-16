@@ -30,6 +30,7 @@ CMD ["sh", "-c", "\
     set -e && \
     python manage.py migrate --noinput && \
     python manage.py collectstatic --noinput && \
+    (python manage.py warm_thumbs || echo 'warm_thumbs ignore (non bloquant)') && \
     exec gunicorn duhaz_blog.wsgi:application \
     --bind 0.0.0.0:${PORT:-8000} \
     --workers 3 \
