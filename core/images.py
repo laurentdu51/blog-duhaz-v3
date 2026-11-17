@@ -175,7 +175,9 @@ def _render(source: Path, target: Path, width: int) -> None:
             img = img.resize((width, height), Image.Resampling.LANCZOS)
 
         target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_name(target.name + ".tmp")
+        # Nom unique par process : plusieurs workers gunicorn (ou warm_thumbs en
+        # tâche de fond) peuvent générer la même vignette en parallèle.
+        tmp = target.with_name(f"{target.name}.{os.getpid()}.tmp")
         try:
             img.save(tmp, "WEBP", quality=WEBP_QUALITY, method=4)
             os.replace(tmp, target)
