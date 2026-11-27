@@ -3,6 +3,5 @@ kind: Kustomization
 namespace: blog-duhaz
 
 resources:
-  - secret.yaml
   - 01-db-create.yaml
   - 02-pgloader.yaml

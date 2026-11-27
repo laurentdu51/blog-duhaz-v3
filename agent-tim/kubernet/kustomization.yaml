@@ -4,9 +4,6 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - pvc.yaml
-  - smb-secret.yaml
-  - opencode-auth-secret.yaml
-  - llama-api-key-secret.yaml
   - smb-pv-pvc.yaml
   - hermes-deployment.yaml
   - hermes-service.yaml

@@ -5,7 +5,6 @@ namespace: mailserver
 resources:
   - namespace.yaml
   - configmap.yaml
-  - secret.yaml
   - pvc-shared-certs.yaml
   - pvc-mail.yaml
   - pvc-postgres.yaml

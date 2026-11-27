@@ -5,7 +5,6 @@ namespace: carb-cycling
 resources:
   - namespace.yaml
   - configmap.yaml
-  - secret.yaml
   - pvc-sqlite.yaml
   - deployment.yaml
   - service.yaml

@@ -5,7 +5,6 @@ namespace: defiscoquins
 resources:
   - namespace.yaml
   - configmap.yaml
-  - secret.yaml
   - registry.yaml
   # - caddy-configmap.yaml  # Caddy est sur Docker, pas en sidecar
   - pv.yaml

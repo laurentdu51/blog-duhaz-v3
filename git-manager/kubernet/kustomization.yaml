@@ -6,7 +6,6 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - entrypoint-cm.yaml
-  - secret.yaml
   - pv-sqlite.yaml
   - pvc-sqlite.yaml
   - pv-ssh.yaml
