@@ -1,8 +1,0 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: checkmk-agent-config
-  namespace: checkmk
-data:
-  addresses: "checkmk.checkmk.svc.cluster.local:80"
-  host_name: ""
